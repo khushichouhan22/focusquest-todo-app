@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0c11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>FocusQuest — Top 3 &amp; Brain Games</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-backdrop">
+    <div class="phone-frame">
+      <!-- Subtle top status/stats bar -->
+      <header class="phone-topbar">
+        <button type="button" id="back-home-btn" class="icon-nav-btn hidden" aria-label="Back to wheel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+
+        <div class="brand-mini" id="brand-mini">FocusQuest</div>
+
+        <button type="button" id="topbar-stats-btn" class="mini-stats-pill" title="View XP & Streak">
+          <span class="mini-dot"></span>
+          <span id="topbar-level">Lv. 1</span>
+          <span class="mini-sep">&middot;</span>
+          <span id="topbar-streak">0d</span>
+        </button>
+      </header>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <!-- SCREEN 0: CURVED ARC WHEEL HUB (Matches Reference Aesthetic) -->
+      <section id="screen-hub" class="screen active">
+        <div class="hub-header">
+          <h1>Choose<br />your focus</h1>
+          <p class="hub-subtitle">Pick a task list or brain game to earn XP &amp; keep your streak alive</p>
+        </div>
+
+        <div class="arc-picker" id="arc-picker" tabindex="0" aria-label="Feature wheel selector">
+          <!-- Matching geometric arc line + active lavender notch -->
+          <svg class="arc-track-svg" viewBox="0 0 380 480" aria-hidden="true">
+            <circle cx="585" cy="240" r="320" fill="none" stroke="rgba(214, 180, 252, 0.24)" stroke-width="1.2" />
+          </svg>
+          <div class="arc-active-notch" aria-hidden="true"></div>
+          <div class="arc-active-glow" aria-hidden="true"></div>
+
+          <!-- Items positioned mathematically along the curve by app.js -->
+          <div id="arc-items-layer" class="arc-items-layer"></div>
+        </div>
+
+        <div class="hub-footer">
+          <button type="button" id="hub-continue-btn" class="cta-pill-btn">
+            Continue
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 1: TODAY'S TOP 3 + BACKLOG -->
+      <section id="screen-todo" class="screen detail-screen">
+        <div class="screen-title-row">
+          <div>
+            <h2 id="todo-screen-title">Today's Top 3</h2>
+            <p class="screen-sub" id="todo-screen-sub">Focus on 3 priorities. Park extra tasks in Backlog.</p>
+          </div>
+          <span id="top3-slots-label" class="lavender-chip">0/3</span>
+        </div>
+
+        <form id="task-form" class="dark-form">
+          <input
+            id="task-input"
+            type="text"
+            placeholder="Add a task..."
+            maxlength="120"
+            autocomplete="off"
+            aria-label="New task description"
+          />
+          <div class="form-bottom-row">
+            <select id="task-bucket" aria-label="Choose list">
+              <option value="top3">Top 3 (+25 XP)</option>
+              <option value="backlog">Backlog (+10 XP)</option>
+            </select>
+            <button type="submit" class="cta-pill-btn btn-compact">Add Task</button>
+          </div>
+        </form>
+
+        <div class="segment-switch" role="tablist" aria-label="Task lists">
+          <button type="button" class="seg-btn active" data-todo-view="top3">Top 3</button>
+          <button type="button" class="seg-btn" data-todo-view="backlog">Backlog</button>
+        </div>
+
+        <div id="panel-top3" class="todo-subpanel active">
+          <ul id="top3-list" class="task-list"></ul>
+        </div>
+
+        <div id="panel-backlog" class="todo-subpanel">
+          <div class="filter-row" role="group" aria-label="Filter backlog tasks">
+            <button type="button" class="filter-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-btn" data-filter="active">Active</button>
+            <button type="button" class="filter-btn" data-filter="completed">Done</button>
+          </div>
+          <ul id="backlog-list" class="task-list"></ul>
+        </div>
+
+        <div class="detail-footer">
+          <span id="remaining-summary">0 active tasks</span>
+          <button type="button" id="clear-completed-btn" class="ghost-link-btn">Clear Done</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: GK QUIZ -->
+      <section id="screen-gk" class="screen detail-screen">
+        <div class="screen-title-row">
+          <div>
+            <h2>GK Quiz</h2>
+            <p class="screen-sub">5-question rounds &middot; +10 XP per right answer</p>
+          </div>
+          <button type="button" id="gk-start-btn" class="ghost-pill-btn">New</button>
+        </div>
+
+        <select id="gk-category" class="full-select" aria-label="Quiz category">
+          <option value="All">All Categories</option>
+          <option value="Science">Science</option>
+          <option value="Geography">Geography</option>
+          <option value="Tech">Tech</option>
+          <option value="World &amp; History">World &amp; History</option>
+        </select>
+
+        <div id="gk-stage" class="game-stage"></div>
+      </section>
+
+      <!-- SCREEN 3: SAY IT BETTER (COMMUNICATION SCENARIOS) -->
+      <section id="screen-sayit" class="screen detail-screen">
+        <div class="screen-title-row">
+          <div>
+            <h2>Say It Better</h2>
+            <p class="screen-sub">Pick the clearest, kindest response (+15 XP)</p>
+          </div>
+          <button type="button" id="comm-next-scenario-btn" class="ghost-pill-btn">Next</button>
+        </div>
+
+        <div id="comm-scenario-stage" class="game-stage"></div>
+      </section>
+
+      <!-- SCREEN 4: 60-SECOND PROMPT -->
+      <section id="screen-prompt" class="screen detail-screen">
+        <div class="screen-title-row">
+          <div>
+            <h2>60s Prompt</h2>
+            <p class="screen-sub">Practice speaking or writing crisply (+20 XP)</p>
+          </div>
+          <button type="button" id="comm-next-prompt-btn" class="ghost-pill-btn">Skip</button>
+        </div>
+
+        <div class="dark-card">
+          <span class="lavender-chip">Speaking Challenge</span>
+          <h3 id="prompt-title" class="card-heading">Prompt Title</h3>
+          <p id="prompt-text" class="prompt-body"></p>
+        </div>
+
+        <div class="timer-bar">
+          <div class="timer-display" id="timer-display">01:00</div>
+          <div class="timer-actions">
+            <button type="button" id="timer-toggle-btn" class="ghost-pill-btn active-tint">Start</button>
+            <button type="button" id="timer-reset-btn" class="ghost-pill-btn">Reset</button>
+          </div>
+        </div>
+
+        <textarea
+          id="prompt-notes"
+          class="dark-textarea"
+          rows="3"
+          placeholder="Optional: jot 2-3 bullet points..."
+          aria-label="Practice notes"
+        ></textarea>
+
+        <div class="self-check">
+          <label><input type="checkbox" class="prompt-check" /> Clear opening sentence</label>
+          <label><input type="checkbox" class="prompt-check" /> One concrete example</label>
+          <label><input type="checkbox" class="prompt-check" /> Confident, polite ending</label>
+        </div>
+
+        <button type="button" id="claim-prompt-xp-btn" class="cta-pill-btn">
+          Complete &amp; Claim +20 XP
+        </button>
+      </section>
+
+      <!-- SCREEN 5: PROGRESS & STREAK STATS -->
+      <section id="screen-stats" class="screen detail-screen">
+        <div class="screen-title-row">
+          <div>
+            <h2>Your Progress</h2>
+            <p class="screen-sub">Earn XP across tasks, GK quizzes &amp; communication games</p>
+          </div>
+        </div>
+
+        <div class="dark-card xp-hero-card">
+          <div class="xp-hero-top">
+            <span id="level-badge" class="lavender-chip">Lv. 1 Starter</span>
+            <span id="xp-text" class="xp-num">0 / 100 XP</span>
+          </div>
+          <div class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-progressbar">
+            <div class="xp-fill" id="xp-fill"></div>
+          </div>
+          <p class="total-xp-note">Total earned: <strong id="total-xp-value">0 XP</strong></p>
+        </div>
+
+        <div class="stats-grid-2">
+          <div class="dark-card stat-box">
+            <span class="stat-kicker">Daily Streak</span>
+            <strong id="streak-value" class="stat-big">0 days</strong>
+          </div>
+          <div class="dark-card stat-box">
+            <span class="stat-kicker">Completed Tasks</span>
+            <strong id="completed-count-value" class="stat-big">0</strong>
+          </div>
+        </div>
+
+        <button type="button" id="stats-back-btn" class="cta-pill-btn">
+          Back to Focus Wheel
+        </button>
+      </section>
+
+      <!-- Home indicator bar -->
+      <div class="home-indicator" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

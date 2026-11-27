@@ -1,0 +1,9 @@
+{
+  "name": "FocusQuest",
+  "short_name": "FocusQuest",
+  "description": "Top 3 To-Do priorities, GK quizzes, and communication mini-games.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0c11",
+  "theme_color": "#0d0c11"
+}
