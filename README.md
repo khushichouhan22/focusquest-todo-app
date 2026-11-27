@@ -2,6 +2,8 @@
 
 A mobile-ready, dark-mode **To-Do & Brain Games** web app built with plain HTML, CSS, and JavaScript. FocusQuest pairs a calm **"Today's Top 3"** priority workflow with gamified XP, daily streaks, General Knowledge quizzes, and short communication mini-games.
 
+**Live Demo:** [https://demo-theta-one-99.vercel.app](https://demo-theta-one-99.vercel.app)
+
 ## Features
 
 - **Curved Arc Wheel Hub:** Mobile-first dark obsidian & pastel lavender UI with an interactive arc selector supporting touch swipe, mouse wheel, click, and keyboard (`ArrowUp` / `ArrowDown` / `Enter`) navigation.
