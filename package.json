@@ -1,0 +1,14 @@
+{
+  "name": "focusquest-todo-app",
+  "version": "1.0.0",
+  "description": "Mobile-ready Top 3 To-Do app with XP/streaks, GK quizzes, and communication mini-games.",
+  "private": true,
+  "scripts": {
+    "test": "node tests/app.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/khushichouhan22/focusquest-todo-app.git"
+  },
+  "license": "MIT"
+}
