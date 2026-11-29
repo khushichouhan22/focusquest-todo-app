@@ -88,6 +88,8 @@ function createInitialState() {
     wellnessCompletions: {},
     scheduleCompletions: {},
     reflections: {},
+    diaryEntries: [],
+    commitments: [],
     spiritualNote: '',
     spiritualReminderMins: 45,
     xp: 0,
@@ -509,6 +511,183 @@ function getRolloverCandidates(state, today = getLocalDateString()) {
 }
 
 // ============================================================================
+// My Diary & Zero-Regret Commitments Helpers
+// ============================================================================
+function addDiaryEntry(
+  state,
+  { type = 'thought', text, reminderAt = null, date = getLocalDateString(), timeLabel = '' }
+) {
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return { state, added: false };
+
+  const validType = ['thought', 'note', 'task'].includes(type) ? type : 'thought';
+  const entry = {
+    id: `diary-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
+    type: validType,
+    text: cleanText.slice(0, 500),
+    date,
+    timeLabel: timeLabel || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    completed: false,
+    reminderAt: reminderAt ? String(reminderAt) : null,
+    reminderFired: false,
+    pinned: false,
+    createdAt: Date.now()
+  };
+
+  return {
+    state: {
+      ...state,
+      diaryEntries: [entry, ...(state.diaryEntries || [])]
+    },
+    added: true,
+    entry
+  };
+}
+
+function toggleDiaryTask(state, entryId) {
+  let toggled = false;
+  const diaryEntries = (state.diaryEntries || []).map((entry) => {
+    if (entry.id !== entryId) return entry;
+    toggled = true;
+    return { ...entry, completed: !entry.completed };
+  });
+  return { state: { ...state, diaryEntries }, toggled };
+}
+
+function toggleDiaryPin(state, entryId) {
+  let toggled = false;
+  const diaryEntries = (state.diaryEntries || []).map((entry) => {
+    if (entry.id !== entryId) return entry;
+    toggled = true;
+    return { ...entry, pinned: !entry.pinned };
+  });
+  return { state: { ...state, diaryEntries }, toggled };
+}
+
+function deleteDiaryEntry(state, entryId) {
+  return {
+    ...state,
+    diaryEntries: (state.diaryEntries || []).filter((e) => e.id !== entryId)
+  };
+}
+
+function filterDiaryEntries(entries, { query = '', typeFilter = 'all' } = {}) {
+  const cleanQuery = String(query || '').trim().toLowerCase();
+  return (entries || []).filter((entry) => {
+    const matchesType = typeFilter === 'all'
+      ? true
+      : typeFilter === 'reminder'
+        ? Boolean(entry.reminderAt)
+        : entry.type === typeFilter;
+    const matchesQuery = !cleanQuery
+      || entry.text.toLowerCase().includes(cleanQuery)
+      || entry.date.includes(cleanQuery);
+    return matchesType && matchesQuery;
+  });
+}
+
+function groupDiaryByDate(entries) {
+  const map = new Map();
+  (entries || []).forEach((entry) => {
+    const key = entry.date || 'Unknown';
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(entry);
+  });
+  return Array.from(map.entries())
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, list]) => ({
+      date,
+      entries: [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || (b.createdAt || 0) - (a.createdAt || 0))
+    }));
+}
+
+function getDueDiaryReminders(entries, nowLocalIso) {
+  return (entries || []).filter(
+    (e) => e.reminderAt && !e.reminderFired && !e.completed && e.reminderAt <= nowLocalIso
+  );
+}
+
+function markDiaryReminderFired(state, entryId) {
+  const diaryEntries = (state.diaryEntries || []).map((e) =>
+    e.id === entryId ? { ...e, reminderFired: true } : e
+  );
+  return { ...state, diaryEntries };
+}
+
+function addCommitment(state, { title, cost = 0, targetPerWeek = 4 }) {
+  const cleanTitle = String(title || '').trim();
+  if (!cleanTitle) return { state, added: false };
+  const safeCost = Math.max(0, Number(cost) || 0);
+  const safeTarget = Math.max(1, Math.min(7, Number(targetPerWeek) || 4));
+  const item = {
+    id: `com-${Date.now()}-${Math.random().toString(16).slice(2, 5)}`,
+    title: cleanTitle.slice(0, 80),
+    cost: safeCost,
+    targetPerWeek: safeTarget,
+    visitDates: [],
+    missedLogs: []
+  };
+  return {
+    state: {
+      ...state,
+      commitments: [item, ...(state.commitments || [])]
+    },
+    added: true,
+    commitment: item
+  };
+}
+
+function logCommitmentVisit(state, commitmentId, today = getLocalDateString()) {
+  let logged = false;
+  const commitments = (state.commitments || []).map((c) => {
+    if (c.id !== commitmentId) return c;
+    const dates = Array.isArray(c.visitDates) ? c.visitDates : [];
+    if (dates.includes(today)) return c;
+    logged = true;
+    return { ...c, visitDates: [...dates, today] };
+  });
+
+  if (!logged) return { state, logged: false, xpEarned: 0 };
+
+  const xpEarned = 20;
+  const streakUpdate = computeNextStreak(state.lastActiveDate, state.streak, today);
+  const dayLog = getDayLog(state, today);
+  return {
+    state: {
+      ...state,
+      commitments,
+      xp: state.xp + xpEarned,
+      streak: streakUpdate.streak,
+      lastActiveDate: streakUpdate.lastActiveDate,
+      dailyLog: {
+        ...(state.dailyLog || {}),
+        [today]: { ...dayLog, tasksDone: dayLog.tasksDone + 1 }
+      }
+    },
+    logged: true,
+    xpEarned
+  };
+}
+
+function logCommitmentMissed(state, commitmentId, reason = 'Low energy / No time', today = getLocalDateString()) {
+  let recorded = false;
+  const commitments = (state.commitments || []).map((c) => {
+    if (c.id !== commitmentId) return c;
+    recorded = true;
+    const logs = Array.isArray(c.missedLogs) ? c.missedLogs : [];
+    return { ...c, missedLogs: [{ date: today, reason: String(reason || 'Missed').trim() }, ...logs] };
+  });
+  return { state: { ...state, commitments }, recorded };
+}
+
+function deleteCommitment(state, commitmentId) {
+  return {
+    ...state,
+    commitments: (state.commitments || []).filter((c) => c.id !== commitmentId)
+  };
+}
+
+// ============================================================================
 // Browser UI Controller
 // ============================================================================
 if (typeof document !== 'undefined') {
@@ -562,6 +741,11 @@ if (typeof document !== 'undefined') {
   let spiritualTimerSeconds = 60;
   let spiritualTimerInterval = null;
   let spiritualReminderInterval = null;
+
+  let diaryComposeType = 'thought';
+  let diaryFilterType = 'all';
+  let diarySearchQuery = '';
+  let diaryReminderInterval = null;
 
   // DOM References
   const toastEl = document.getElementById('toast');
@@ -721,7 +905,24 @@ if (typeof document !== 'undefined') {
   const quickAddInputEl = document.getElementById('quick-add-input');
   const quickAddKindEl = document.getElementById('quick-add-kind');
   const quickAddPillarEl = document.getElementById('quick-add-pillar');
+  const quickAddReminderRowEl = document.getElementById('quick-add-reminder-row');
+  const quickAddReminderInputEl = document.getElementById('quick-add-reminder-input');
   const quickAddCancelBtn = document.getElementById('quick-add-cancel');
+
+  // My Diary DOM
+  const diaryFormEl = document.getElementById('diary-form');
+  const diaryInputEl = document.getElementById('diary-input');
+  const diaryReminderInputEl = document.getElementById('diary-reminder-input');
+  const diaryRemindersStatusEl = document.getElementById('diary-reminders-status');
+  const diarySearchInputEl = document.getElementById('diary-search-input');
+  const diaryEntriesContainerEl = document.getElementById('diary-entries-container');
+
+  // Zero-Regret Commitments DOM
+  const commitmentFormEl = document.getElementById('commitment-form');
+  const commitmentTitleInputEl = document.getElementById('commitment-title-input');
+  const commitmentCostInputEl = document.getElementById('commitment-cost-input');
+  const commitmentTargetSelectEl = document.getElementById('commitment-target-select');
+  const commitmentsListEl = document.getElementById('commitments-list');
 
   const editModalEl = document.getElementById('edit-modal');
   const editTaskFormEl = document.getElementById('edit-task-form');
@@ -769,6 +970,8 @@ if (typeof document !== 'undefined') {
         wellnessCompletions: parsed.wellnessCompletions && typeof parsed.wellnessCompletions === 'object' ? parsed.wellnessCompletions : {},
         scheduleCompletions: parsed.scheduleCompletions && typeof parsed.scheduleCompletions === 'object' ? parsed.scheduleCompletions : {},
         reflections: parsed.reflections && typeof parsed.reflections === 'object' ? parsed.reflections : {},
+        diaryEntries: Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [],
+        commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
         dailyLog: parsed.dailyLog && typeof parsed.dailyLog === 'object' ? parsed.dailyLog : {},
         migratedReadingV1: true,
         migratedSpiritV1: true,
@@ -1557,6 +1760,8 @@ if (typeof document !== 'undefined') {
 
     renderSchedule();
     renderWellnessGuides(today);
+    renderDiary();
+    renderCommitments(today);
 
     levelBadgeEl.textContent = `Lv. ${info.level} ${info.title}`;
     xpTextEl.textContent = `${info.xpInLevel} / ${info.xpForNext} XP`;
@@ -1663,7 +1868,21 @@ if (typeof document !== 'undefined') {
     if (handleAddTask(taskInputEl.value, taskBucketEl.value, taskDurationEl.value)) taskInputEl.value = '';
   });
 
+  function syncQuickAddFields() {
+    const kind = quickAddKindEl.value;
+    const isDiary = kind.startsWith('diary-');
+    quickAddPillarEl.classList.toggle('hidden', kind !== 'habit');
+    quickAddReminderRowEl.classList.toggle('hidden', !isDiary);
+  }
+
+  quickAddKindEl.addEventListener('change', syncQuickAddFields);
+
   fabQuickAddBtn.addEventListener('click', () => {
+    const diaryActive = document.getElementById('view-diary').classList.contains('active');
+    if (diaryActive) {
+      quickAddKindEl.value = `diary-${diaryComposeType}`;
+    }
+    syncQuickAddFields();
     quickAddModalEl.classList.remove('hidden');
     quickAddInputEl.focus();
   });
@@ -1679,7 +1898,19 @@ if (typeof document !== 'undefined') {
     const text = quickAddInputEl.value.trim();
     if (!text) return;
 
-    if (kind === 'habit') {
+    if (kind.startsWith('diary-')) {
+      const diaryType = kind.replace('diary-', '');
+      const reminderVal = quickAddReminderInputEl.value || null;
+      const res = addDiaryEntry(state, { type: diaryType, text, reminderAt: reminderVal });
+      if (res.added) {
+        state = res.state;
+        saveState();
+        renderAll();
+        requestReminderPermissionIfNeeded(reminderVal);
+        showToast(reminderVal ? 'Saved to My Diary with reminder!' : 'Saved to My Diary.');
+      }
+      quickAddReminderInputEl.value = '';
+    } else if (kind === 'habit') {
       const res = addHabitToState(state, text, quickAddPillarEl.value, 'Daily', 15);
       if (res.added) {
         state = res.state;
@@ -1694,6 +1925,315 @@ if (typeof document !== 'undefined') {
     }
     quickAddInputEl.value = '';
     quickAddModalEl.classList.add('hidden');
+  });
+
+  // ==========================================================================
+  // My Diary Controller & Reminders
+  // ==========================================================================
+  function getLocalDateTimeIso() {
+    const now = new Date();
+    const datePart = getLocalDateString(now);
+    const hr = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    return `${datePart}T${hr}:${min}`;
+  }
+
+  function requestReminderPermissionIfNeeded(reminderVal) {
+    if (!reminderVal || typeof Notification === 'undefined') return;
+    if (Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }
+
+  function checkDueDiaryReminders() {
+    const due = getDueDiaryReminders(state.diaryEntries, getLocalDateTimeIso());
+    if (due.length === 0) return;
+
+    due.forEach((entry) => {
+      state = markDiaryReminderFired(state, entry.id);
+      playCompletionChime();
+      showToast(`⏰ Diary Reminder: ${entry.text}`);
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          new Notification('FocusQuest Diary Reminder', { body: entry.text });
+        } catch {
+          // ignore notification error
+        }
+      }
+    });
+    saveState();
+    renderDiary();
+  }
+
+  function formatFriendlyDiaryDate(dateStr) {
+    const today = getLocalDateString();
+    const yesterday = shiftDateString(today, -1);
+    if (dateStr === today) return `Today · ${dateStr}`;
+    if (dateStr === yesterday) return `Yesterday · ${dateStr}`;
+    const parsed = new Date(`${dateStr}T00:00:00`);
+    return Number.isNaN(parsed.getTime())
+      ? dateStr
+      : parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function renderDiary() {
+    const entries = state.diaryEntries || [];
+    const upcomingCount = entries.filter((e) => e.reminderAt && !e.reminderFired && !e.completed).length;
+    diaryRemindersStatusEl.textContent = `${upcomingCount} upcoming reminder${upcomingCount === 1 ? '' : 's'}`;
+
+    const filtered = filterDiaryEntries(entries, { query: diarySearchQuery, typeFilter: diaryFilterType });
+    const grouped = groupDiaryByDate(filtered);
+
+    diaryEntriesContainerEl.innerHTML = '';
+    if (grouped.length === 0) {
+      diaryEntriesContainerEl.innerHTML = `
+        <div class="empty-state">
+          ${entries.length === 0
+            ? 'Your diary is waiting for its first thought, quick note, or important task.'
+            : 'No matching diary entries found.'}
+        </div>`;
+      return;
+    }
+
+    const typeMeta = {
+      thought: { label: '✨ Thought', cls: 'type-thought' },
+      note: { label: '📝 Quick Note', cls: 'type-note' },
+      task: { label: '☑ Task', cls: 'type-task' }
+    };
+
+    grouped.forEach((group) => {
+      const section = document.createElement('div');
+      section.className = 'diary-date-group';
+
+      const heading = document.createElement('h3');
+      heading.className = 'diary-date-heading';
+      heading.textContent = formatFriendlyDiaryDate(group.date);
+      section.appendChild(heading);
+
+      group.entries.forEach((entry) => {
+        const meta = typeMeta[entry.type] || typeMeta.thought;
+        const card = document.createElement('article');
+        card.className = `diary-entry-card ${meta.cls}${entry.completed ? ' done' : ''}`;
+
+        const top = document.createElement('div');
+        top.className = 'row-between wrap-row';
+
+        const badges = document.createElement('div');
+        badges.className = 'inline-actions wrap-row';
+        badges.innerHTML = `<span class="pill-tag pill-sage">${meta.label}</span><span class="muted-xs">${entry.timeLabel || ''}</span>`;
+        if (entry.reminderAt) {
+          const remBadge = document.createElement('span');
+          remBadge.className = `pill-tag ${entry.reminderFired ? 'pill-neutral' : 'pill-gold'}`;
+          remBadge.textContent = `⏰ ${entry.reminderAt.replace('T', ' ')}${entry.reminderFired ? ' (Done)' : ''}`;
+          badges.appendChild(remBadge);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'inline-actions';
+
+        const pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = 'mini-action-btn';
+        pinBtn.textContent = entry.pinned ? '★ Pinned' : '☆ Pin';
+        pinBtn.addEventListener('click', () => {
+          state = toggleDiaryPin(state, entry.id).state;
+          saveState();
+          renderDiary();
+        });
+        actions.appendChild(pinBtn);
+
+        if (entry.type === 'task' && !entry.completed) {
+          const top3Btn = document.createElement('button');
+          top3Btn.type = 'button';
+          top3Btn.className = 'mini-action-btn';
+          top3Btn.textContent = '→ Top 3';
+          top3Btn.addEventListener('click', () => {
+            const added = addTaskToState(state, entry.text, 'top3');
+            if (added.added) {
+              state = added.state;
+              saveState();
+              renderAll();
+              showToast(added.fallbackToBacklog ? 'Top 3 full — added to Backlog.' : 'Sent to Today’s Top 3!');
+            }
+          });
+          actions.appendChild(top3Btn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-action-btn';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => {
+          state = deleteDiaryEntry(state, entry.id);
+          saveState();
+          renderDiary();
+        });
+        actions.appendChild(delBtn);
+
+        top.append(badges, actions);
+
+        const bodyRow = document.createElement('div');
+        bodyRow.className = 'check-main';
+        if (entry.type === 'task') {
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'round-checkbox';
+          cb.checked = Boolean(entry.completed);
+          cb.addEventListener('change', () => {
+            state = toggleDiaryTask(state, entry.id).state;
+            saveState();
+            renderDiary();
+          });
+          bodyRow.appendChild(cb);
+        }
+
+        const p = document.createElement('p');
+        p.className = 'diary-entry-text';
+        p.textContent = entry.text;
+        bodyRow.appendChild(p);
+
+        card.append(top, bodyRow);
+        section.appendChild(card);
+      });
+
+      diaryEntriesContainerEl.appendChild(section);
+    });
+  }
+
+  document.querySelectorAll('[data-diary-compose]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      diaryComposeType = btn.dataset.diaryCompose;
+      document.querySelectorAll('[data-diary-compose]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  diaryFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const reminderVal = diaryReminderInputEl.value || null;
+    const res = addDiaryEntry(state, {
+      type: diaryComposeType,
+      text: diaryInputEl.value,
+      reminderAt: reminderVal
+    });
+    if (!res.added) return;
+    state = res.state;
+    saveState();
+    diaryInputEl.value = '';
+    diaryReminderInputEl.value = '';
+    requestReminderPermissionIfNeeded(reminderVal);
+    renderDiary();
+    showToast(reminderVal ? 'Saved to My Diary with reminder!' : 'Saved to My Diary.');
+  });
+
+  diarySearchInputEl.addEventListener('input', (e) => {
+    diarySearchQuery = e.target.value;
+    renderDiary();
+  });
+
+  document.querySelectorAll('[data-diary-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      diaryFilterType = btn.dataset.diaryFilter;
+      document.querySelectorAll('[data-diary-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderDiary();
+    });
+  });
+
+  // ==========================================================================
+  // Zero-Regret Commitments & Comeback Controller
+  // ==========================================================================
+  function renderCommitments(today) {
+    const items = state.commitments || [];
+    commitmentsListEl.innerHTML = '';
+
+    if (items.length === 0) {
+      commitmentsListEl.innerHTML = '<div class="empty-state">Add any paid goal (like Gym or Course) or personal promise above to track your visits and turn missed days into 10-min comebacks.</div>';
+      return;
+    }
+
+    items.forEach((item) => {
+      const visits = Array.isArray(item.visitDates) ? item.visitDates : [];
+      const missed = Array.isArray(item.missedLogs) ? item.missedLogs : [];
+      const doneToday = visits.includes(today);
+      const totalVisits = visits.length;
+      const perVisit = item.cost > 0 && totalVisits > 0
+        ? `₹${Math.round(item.cost / totalVisits)} / visit`
+        : item.cost > 0
+          ? `₹${item.cost} invested · 0 visits yet`
+          : 'Consistency promise';
+
+      const card = document.createElement('article');
+      card.className = `guide-card${doneToday ? ' is-now' : ''}`;
+      card.innerHTML = `
+        <div class="row-between">
+          <span class="pill-tag pill-sage">${totalVisits} visit${totalVisits === 1 ? '' : 's'} · Goal ${item.targetPerWeek}/wk</span>
+          <span class="muted-xs">${perVisit}</span>
+        </div>
+        <h4>${item.title}</h4>
+        <p class="card-sub">${missed.length > 0 ? `Last blocker: "${missed[0].reason}" (${missed[0].date})` : 'Stay steady—every visit lowers your cost per session & builds pride.'}</p>
+      `;
+
+      const foot = document.createElement('div');
+      foot.className = 'inline-actions wrap-row';
+
+      const visitBtn = document.createElement('button');
+      visitBtn.type = 'button';
+      visitBtn.className = doneToday ? 'btn-dark btn-sm' : 'btn-soft btn-sm';
+      visitBtn.textContent = doneToday ? '✓ Checked In Today' : '✓ Went Today (+20 XP)';
+      visitBtn.disabled = doneToday;
+      visitBtn.addEventListener('click', () => {
+        const res = logCommitmentVisit(state, item.id, today);
+        if (res.logged) {
+          state = res.state;
+          saveState();
+          renderAll();
+          showToast(`Great discipline! +${res.xpEarned} XP`);
+        }
+      });
+
+      const missBtn = document.createElement('button');
+      missBtn.type = 'button';
+      missBtn.className = 'btn-soft btn-sm';
+      missBtn.textContent = 'Missed → 10m Comeback';
+      missBtn.addEventListener('click', () => {
+        const reason = window.prompt('What stopped you today? (e.g., Tired, Busy, Low mood)', 'Busy schedule');
+        if (reason === null) return;
+        state = logCommitmentMissed(state, item.id, reason, today).state;
+        saveState();
+        renderAll();
+        openWellnessTab('pcod');
+        showToast('Logged honestly—try a 10m gentle comeback right here!');
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'mini-action-btn';
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', () => {
+        state = deleteCommitment(state, item.id);
+        saveState();
+        renderAll();
+      });
+
+      foot.append(visitBtn, missBtn, delBtn);
+      card.appendChild(foot);
+      commitmentsListEl.appendChild(card);
+    });
+  }
+
+  commitmentFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const res = addCommitment(state, {
+      title: commitmentTitleInputEl.value,
+      cost: commitmentCostInputEl.value,
+      targetPerWeek: commitmentTargetSelectEl.value
+    });
+    if (!res.added) return;
+    state = res.state;
+    saveState();
+    commitmentTitleInputEl.value = '';
+    commitmentCostInputEl.value = '';
+    renderAll();
+    showToast('Commitment added—let’s make every day count!');
   });
 
   document.querySelectorAll('.filter-btn').forEach((btn) => {
@@ -2414,6 +2954,8 @@ if (typeof document !== 'undefined') {
   renderScenario();
   resetPromptChallenge(false);
   startSpiritualWorkReminderLoop();
+  checkDueDiaryReminders();
+  diaryReminderInterval = setInterval(checkDueDiaryReminders, 30000);
 
   if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     window.addEventListener('load', () => {
@@ -2450,6 +2992,18 @@ if (typeof module !== 'undefined' && module.exports) {
     recordSprintCompletion,
     recordCommPractice,
     recordSpiritualPause,
+    addDiaryEntry,
+    toggleDiaryTask,
+    toggleDiaryPin,
+    deleteDiaryEntry,
+    filterDiaryEntries,
+    groupDiaryByDate,
+    getDueDiaryReminders,
+    markDiaryReminderFired,
+    addCommitment,
+    logCommitmentVisit,
+    logCommitmentMissed,
+    deleteCommitment,
     evaluateBadges,
     getRolloverCandidates
   };

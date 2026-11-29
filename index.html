@@ -49,6 +49,14 @@
             </svg>
             <span>Care &amp; Guides</span>
           </button>
+          <button type="button" class="nav-link" data-view="diary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              <path d="M8 7h8M8 11h6" />
+            </svg>
+            <span>My Diary</span>
+          </button>
           <button type="button" class="nav-link" data-view="focus">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="9" />
@@ -679,6 +687,68 @@
         </section>
 
         <!-- ================================================================
+             VIEW 4B: MY DIARY (Peaceful Thoughts, Notes, Tasks & Reminders)
+             ================================================================ -->
+        <section id="view-diary" class="view">
+          <div class="row-between wrap-row page-head-row">
+            <div>
+              <h1>My Diary</h1>
+              <p class="card-sub">Your quiet, private space for daily thoughts, quick notes, important tasks &amp; reminders.</p>
+            </div>
+            <span class="handwritten-note">Safe &amp; personal<br />always yours ✎</span>
+          </div>
+
+          <article class="soft-card diary-composer-card">
+            <div class="row-between wrap-row">
+              <div class="pill-tab-strip diary-type-strip" role="group" aria-label="Diary entry type">
+                <button type="button" class="pill-tab active" data-diary-compose="thought">✨ Daily Thought</button>
+                <button type="button" class="pill-tab" data-diary-compose="note">📝 Quick Note</button>
+                <button type="button" class="pill-tab" data-diary-compose="task">☑ Important Task</button>
+              </div>
+              <span id="diary-reminders-status" class="pill-tag pill-sage">0 upcoming reminders</span>
+            </div>
+
+            <form id="diary-form" class="diary-form">
+              <textarea
+                id="diary-input"
+                class="soft-textarea diary-textarea"
+                rows="3"
+                maxlength="500"
+                placeholder="Write a beautiful quote, idea, quick note, or something you don't want to forget..."
+                aria-label="Diary entry text"
+                required
+              ></textarea>
+              <div class="diary-form-footer">
+                <label class="diary-reminder-field">
+                  <span class="muted-xs">⏰ Reminder (optional):</span>
+                  <input type="datetime-local" id="diary-reminder-input" aria-label="Optional reminder date and time" />
+                </label>
+                <button type="submit" class="btn-dark btn-sm">Save to Diary</button>
+              </div>
+            </form>
+          </article>
+
+          <div class="diary-toolbar">
+            <input
+              id="diary-search-input"
+              type="search"
+              class="diary-search-input"
+              placeholder="Search thoughts, notes, tasks, or dates..."
+              aria-label="Search diary entries"
+            />
+            <div class="filter-row" role="group" aria-label="Filter diary entries">
+              <button type="button" class="diary-filter-btn active" data-diary-filter="all">All</button>
+              <button type="button" class="diary-filter-btn" data-diary-filter="thought">Thoughts</button>
+              <button type="button" class="diary-filter-btn" data-diary-filter="note">Notes</button>
+              <button type="button" class="diary-filter-btn" data-diary-filter="task">Tasks</button>
+              <button type="button" class="diary-filter-btn" data-diary-filter="reminder">Reminders</button>
+            </div>
+          </div>
+
+          <div id="diary-entries-container" class="diary-timeline"></div>
+        </section>
+
+        <!-- ================================================================
              VIEW 5: PROGRESS, HEATMAP & PROFILE
              ================================================================ -->
         <section id="view-progress" class="view">
@@ -734,6 +804,30 @@
             </article>
 
             <article class="soft-card span-full-row">
+              <div class="row-between wrap-row">
+                <div>
+                  <h3>Zero-Regret Commitments &amp; Value Tracker</h3>
+                  <p class="card-sub">Paid for a gym, course, or self-care goal? Track visits, cost-per-use value, and quick 10m comebacks—no wasted money or guilt.</p>
+                </div>
+                <span class="pill-tag pill-sage">Comeback Mindset</span>
+              </div>
+
+              <form id="commitment-form" class="commitment-form">
+                <input type="text" id="commitment-title-input" maxlength="80" placeholder="e.g., Gym Membership or Coding Course" required aria-label="Commitment title" />
+                <input type="number" id="commitment-cost-input" min="0" step="50" placeholder="Amount paid (e.g. 1500)" aria-label="Amount paid" />
+                <select id="commitment-target-select" aria-label="Weekly goal">
+                  <option value="3">3 days / wk</option>
+                  <option value="4" selected>4 days / wk</option>
+                  <option value="5">5 days / wk</option>
+                  <option value="7">Daily (7/wk)</option>
+                </select>
+                <button type="submit" class="btn-dark btn-sm">Add Goal</button>
+              </form>
+
+              <div id="commitments-list" class="guide-cards-grid"></div>
+            </article>
+
+            <article class="soft-card span-full-row">
               <h3>Achievement Badges</h3>
               <p class="card-sub">Milestones unlocked from steady daily self-care &amp; focus</p>
               <div id="badges-grid" class="badges-grid"></div>
@@ -773,6 +867,9 @@
         <button type="button" class="pill-nav-btn" data-view="wellness" aria-label="Care & Guides">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-11a7 7 0 0 1 14 0c0 6.5-7 11-7 11z"/></svg>
         </button>
+        <button type="button" class="pill-nav-btn" data-view="diary" aria-label="My Diary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </button>
         <button type="button" class="pill-nav-btn" data-view="focus" aria-label="Focus & Voice">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         </button>
@@ -780,21 +877,24 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
         </button>
       </nav>
-      <button type="button" id="fab-quick-add" class="fab-add-btn" title="Quick add task or habit" aria-label="Quick add">+</button>
     </div>
+    <button type="button" id="fab-quick-add" class="fab-add-btn global-fab" title="Quick add to Diary, Tasks, or Habits" aria-label="Quick add">+</button>
   </div>
 
-  <!-- Quick Add Modal -->
+  <!-- Quick Add Modal (Diary Thought, Note, Task+Reminder, Top 3, Habit) -->
   <div id="quick-add-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quick-add-title">
     <div class="modal-card">
-      <h3 id="quick-add-title">Add Task or Daily Habit</h3>
+      <h3 id="quick-add-title">Quick Capture</h3>
       <form id="quick-add-form" class="modal-form">
-        <input type="text" id="quick-add-input" placeholder="e.g., Read 10 pages or 20m brisk walk" maxlength="120" required />
+        <textarea id="quick-add-input" rows="2" placeholder="Write a thought, note, important task, or habit..." maxlength="500" required></textarea>
         <div class="two-col-mini">
           <select id="quick-add-kind" aria-label="Item type">
-            <option value="task-top3">Today's Top 3 (+25 XP)</option>
-            <option value="task-backlog">Backlog Task (+10 XP)</option>
-            <option value="habit">Daily Habit (+15 XP/day)</option>
+            <option value="diary-thought">✨ Diary: Daily Thought</option>
+            <option value="diary-note">📝 Diary: Quick Note</option>
+            <option value="diary-task">☑ Diary: Important Task</option>
+            <option value="task-top3">🎯 Today's Top 3 (+25 XP)</option>
+            <option value="task-backlog">📋 Backlog Task (+10 XP)</option>
+            <option value="habit">🌿 Daily Habit (+15 XP/day)</option>
           </select>
           <select id="quick-add-pillar" aria-label="Category">
             <option value="Focus">Focus / Study</option>
@@ -809,6 +909,10 @@
             <option value="Hygiene">Personal Hygiene</option>
           </select>
         </div>
+        <label id="quick-add-reminder-row" class="diary-reminder-field">
+          <span class="muted-xs">⏰ Reminder (for Diary entries):</span>
+          <input type="datetime-local" id="quick-add-reminder-input" aria-label="Reminder date and time" />
+        </label>
         <div class="modal-actions">
           <button type="button" id="quick-add-cancel" class="btn-soft">Cancel</button>
           <button type="submit" class="btn-dark">Add</button>

@@ -1588,12 +1588,159 @@ textarea:focus {
 }
 
 /* ==========================================================================
+   My Diary, Zero-Regret Commitments & Global "+" FAB
+   ========================================================================== */
+.diary-composer-card {
+  background: var(--bg-card);
+  margin-bottom: 14px;
+}
+
+.diary-type-strip {
+  margin-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.diary-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.diary-textarea {
+  background: var(--bg-paper) !important;
+  line-height: 1.6;
+  border-style: dashed !important;
+}
+
+.diary-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.diary-reminder-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.diary-reminder-field input[type="datetime-local"] {
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.diary-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.diary-search-input {
+  flex: 1;
+  min-width: 210px;
+}
+
+.diary-filter-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.diary-filter-btn.active {
+  background: var(--ink);
+  color: var(--bg-card);
+}
+
+.diary-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.diary-date-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.diary-date-heading {
+  font-family: 'Caveat', cursive;
+  font-size: 1.32rem;
+  color: var(--ink-secondary);
+  margin: 0;
+  padding-left: 4px;
+}
+
+.diary-entry-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--sage);
+  border-radius: 16px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diary-entry-card.type-note {
+  border-left-color: #c29b61;
+}
+
+.diary-entry-card.type-task {
+  border-left-color: var(--ink);
+}
+
+.diary-entry-card.done .diary-entry-text {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.diary-entry-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.commitment-form {
+  display: grid;
+  grid-template-columns: 1.3fr 0.8fr auto auto;
+  gap: 8px;
+}
+
+.global-fab {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 65;
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 920px) {
   .two-col-grid,
   .guide-cards-grid,
   .full-task-form,
+  .commitment-form,
   .options-list {
     grid-template-columns: 1fr;
   }
@@ -1619,7 +1766,7 @@ textarea:focus {
   .mobile-dock {
     position: fixed;
     left: 14px;
-    right: 14px;
+    right: 78px;
     bottom: calc(14px + env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
@@ -1629,15 +1776,20 @@ textarea:focus {
     pointer-events: none;
   }
 
+  .global-fab {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+
   .bottom-pill-nav {
     pointer-events: auto;
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 6px 8px;
+    padding: 6px 6px;
     box-shadow: 0 10px 26px rgba(25, 27, 24, 0.12);
   }
 

@@ -129,4 +129,66 @@ const badges = app.evaluateBadges(s2);
 assert(badges.some((b) => b.id === 'first-step' && b.unlocked === true));
 assert(badges.some((b) => b.id === 'reflective-mind'), 'Reflective Mind badge present');
 
+// 9. Validate My Diary (Thoughts, Notes, Tasks, Reminders, Grouping & Search)
+let s3 = app.createInitialState();
+const d1 = app.addDiaryEntry(s3, {
+  type: 'thought',
+  text: 'Small calm steps beat loud perfection.',
+  date: '2026-11-28',
+  timeLabel: '09:00 AM'
+});
+assert.strictEqual(d1.added, true);
+s3 = d1.state;
+
+const d2 = app.addDiaryEntry(s3, {
+  type: 'task',
+  text: 'Submit assignment PDF before 6 PM',
+  reminderAt: '2026-11-29T17:30',
+  date: '2026-11-29',
+  timeLabel: '10:00 AM'
+});
+s3 = d2.state;
+
+const d3 = app.addDiaryEntry(s3, {
+  type: 'note',
+  text: 'Buy methi seeds and aloe gel',
+  date: '2026-11-29',
+  timeLabel: '11:00 AM'
+});
+s3 = d3.state;
+
+assert.strictEqual(app.filterDiaryEntries(s3.diaryEntries, { query: 'methi' }).length, 1);
+assert.strictEqual(app.filterDiaryEntries(s3.diaryEntries, { typeFilter: 'reminder' }).length, 1);
+
+const grouped = app.groupDiaryByDate(s3.diaryEntries);
+assert.strictEqual(grouped.length, 2);
+assert.strictEqual(grouped[0].date, '2026-11-29');
+
+const due = app.getDueDiaryReminders(s3.diaryEntries, '2026-11-29T17:35');
+assert.strictEqual(due.length, 1);
+s3 = app.markDiaryReminderFired(s3, due[0].id);
+assert.strictEqual(app.getDueDiaryReminders(s3.diaryEntries, '2026-11-29T17:35').length, 0);
+
+s3 = app.toggleDiaryPin(s3, d1.entry.id).state;
+assert.strictEqual(s3.diaryEntries.find((e) => e.id === d1.entry.id).pinned, true);
+s3 = app.toggleDiaryTask(s3, d2.entry.id).state;
+assert.strictEqual(s3.diaryEntries.find((e) => e.id === d2.entry.id).completed, true);
+s3 = app.deleteDiaryEntry(s3, d3.entry.id);
+assert.strictEqual(s3.diaryEntries.length, 2);
+
+// 10. Validate Zero-Regret Commitments & Value Tracker
+const cAdd = app.addCommitment(s3, { title: 'Gym Membership', cost: 1500, targetPerWeek: 4 });
+assert.strictEqual(cAdd.added, true);
+s3 = cAdd.state;
+
+const cVisit = app.logCommitmentVisit(s3, cAdd.commitment.id, '2026-11-29');
+assert.strictEqual(cVisit.logged, true);
+assert.strictEqual(cVisit.xpEarned, 20);
+s3 = cVisit.state;
+
+s3 = app.logCommitmentMissed(s3, cAdd.commitment.id, 'Tired after class', '2026-11-30').state;
+assert.strictEqual(s3.commitments[0].missedLogs.length, 1);
+s3 = app.deleteCommitment(s3, cAdd.commitment.id);
+assert.strictEqual(s3.commitments.length, 0);
+
 console.log('ALL TESTS PASSED');
