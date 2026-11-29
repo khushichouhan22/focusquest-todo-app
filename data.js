@@ -459,10 +459,46 @@ const SPIRITUAL_PRACTICES = [
   }
 ];
 
+const HYGIENE_TIPS = [
+  {
+    id: 'hyg-1',
+    type: 'Morning Freshness',
+    title: 'Oral Care, Tongue Scraper & Breathable Clothes',
+    frequency: 'Every Morning',
+    howTo: 'Brush gently for 2 minutes, use a clean tongue scraper, wash underarms and face, and wear fresh, breathable cotton innerwear and socks.',
+    tip: 'Clean morning hygiene lifts mood, confidence, and skin clarity immediately.'
+  },
+  {
+    id: 'hyg-2',
+    type: 'Intimate & PCOD Care',
+    title: 'Gentle Lukewarm Wash & Cotton Breathability',
+    frequency: 'Daily · Extra Care During Periods',
+    howTo: 'Use plain lukewarm water externally (avoid scented soaps or harsh washes), pat dry with a clean soft towel, and change pads/liners every 4–6 hours.',
+    tip: '100% cotton innerwear helps prevent irritation and keeps you comfortable all day.'
+  },
+  {
+    id: 'hyg-3',
+    type: 'Hands, Nails & Devices',
+    title: 'Clean Nails, Handwash & Weekly Phone Wipe',
+    frequency: 'Daily + Weekly Wipe',
+    howTo: 'Wash hands before every meal and after commuting, keep nails trimmed and clean underneath, and wipe your phone screen & earphones weekly.',
+    tip: 'A clean phone screen prevents transferring oil and bacteria onto your cheeks.'
+  },
+  {
+    id: 'hyg-4',
+    type: 'Night & Linen Reset',
+    title: 'Post-Workout Rinse & Fresh Pillowcase',
+    frequency: 'Evening + Every 3–4 Days',
+    howTo: 'Never stay in sweaty workout clothes—rinse off and change into fresh cotton nightwear, and swap your pillowcase every 3–4 days.',
+    tip: 'Fresh sleepwear and pillowcases protect both clear skin and healthy scalp.'
+  }
+];
+
 const DEFAULT_HABITS = [
   { id: 'hab-spiritual', title: 'Morning & work-break prayer / remembering God', pillar: 'Spirituality', time: '6:45 AM', xp: 15 },
   { id: 'hab-water', title: 'Warm methi/jeera water + 8 glasses hydration', pillar: 'Meals', time: '7:00 AM', xp: 15 },
   { id: 'hab-pcod', title: '20m PCOD low-impact workout & stretches', pillar: 'PCOD Workout', time: '7:30 AM', xp: 25 },
+  { id: 'hab-hygiene', title: 'Daily hygiene check (oral care, fresh clothes, post-workout rinse)', pillar: 'Hygiene', time: '8:05 AM', xp: 15 },
   { id: 'hab-breakfast', title: 'High-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
   { id: 'hab-skin', title: 'AM cleanse + SPF 30+ sunscreen', pillar: 'Clear Skin', time: '9:00 AM', xp: 15 },
   { id: 'hab-reading', title: '15m Reading (10m calm news + 10p self-analysis book)', pillar: 'Reading', time: '9:20 AM', xp: 20 },
@@ -475,12 +511,13 @@ const DEFAULT_SCHEDULE = [
   { id: 'sch-0', time: '6:45 AM', title: 'Morning Prayer & Gratitude', tag: 'Spirituality · 5 min', detail: 'Sit calmly, remember God, offer gratitude for a new day, and set a peaceful intention.', pillar: 'Spirituality' },
   { id: 'sch-1', time: '7:00 AM', title: 'Wake & Methi / Jeera Water', tag: 'Nutrition · 10 min', detail: 'Hydrate first + 5 soaked almonds & 2 walnuts before tea/coffee.', pillar: 'Meals' },
   { id: 'sch-2', time: '7:30 AM', title: 'PCOD Low-Impact Workout', tag: 'Wellness · 25 min', detail: 'Butterfly pose, cat-cow, 15m brisk walk, glute bridges & deep belly breathing.', pillar: 'PCOD Workout' },
+  { id: 'sch-hyg', time: '8:00 AM', title: 'Shower, Oral Care & Personal Hygiene', tag: 'Hygiene · 20 min', detail: 'Post-workout bath, brush + tongue clean, cotton innerwear, clean nails & fresh outfit.', pillar: 'Hygiene' },
   { id: 'sch-3', time: '8:30 AM', title: 'High-Protein Breakfast + AM Skincare', tag: 'Skin & Meals · 30 min', detail: 'Moong dal chilla or oats + flaxseeds. Gentle cleanser + moisturizer + SPF 30+.', pillar: 'Clear Skin' },
   { id: 'sch-4', time: '9:15 AM', title: 'Calm News + Self-Analysis Book Reading', tag: 'Reading · 20 min', detail: 'Read 3 verified news headlines (read 1 paragraph aloud!) + 10 pages of a self-growth book.', pillar: 'Reading' },
   { id: 'sch-5', time: '10:00 AM', title: 'Today’s Top 3 Focus Block + Spiritual Pauses', tag: 'Study / Work · 1h 30m', detail: 'Complete your 3 priorities using 25m Focus Timers with a 60s "Remember God" pause after each.', pillar: 'Focus' },
   { id: 'sch-6', time: '1:30 PM', title: 'Balanced Plate Lunch', tag: 'Nutrition · 30 min', detail: '50% salad/veggies, 25% dal/paneer/curd, 25% multigrain roti or brown rice.', pillar: 'Meals' },
   { id: 'sch-7', time: '5:00 PM', title: 'Spearmint Tea + Introvert Voice Practice', tag: 'Confidence · 20 min', detail: 'Roasted makhana + spearmint tea, then practice 1 calm 60s speaking prompt or gentle social step.', pillar: 'Introvert Care' },
-  { id: 'sch-8', time: '9:00 PM', title: 'Self-Analysis Journal, Night Prayer & Hair Care', tag: 'Night Care · 25 min', detail: 'Wash off SPF, write your 3-line reflection, say a short thank-you prayer, braid hair loosely & prep outfit.', pillar: 'Spirituality' }
+  { id: 'sch-8', time: '9:00 PM', title: 'Night Hygiene, Journal, Prayer & Hair Care', tag: 'Night Care · 25 min', detail: 'Wash off SPF, brush teeth, wipe phone if needed, 3-line reflection, night prayer & loose braid.', pillar: 'Spirituality' }
 ];
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -496,6 +533,7 @@ if (typeof module !== 'undefined' && module.exports) {
     INTROVERT_STEPS,
     SPIRITUAL_REMINDERS,
     SPIRITUAL_PRACTICES,
+    HYGIENE_TIPS,
     DEFAULT_HABITS,
     DEFAULT_SCHEDULE
   };

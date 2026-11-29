@@ -572,7 +572,7 @@ body {
 /* Horizontal Pillars Carousel */
 .pillars-carousel {
   display: grid;
-  grid-template-columns: repeat(7, minmax(168px, 1fr));
+  grid-template-columns: repeat(8, minmax(168px, 1fr));
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 6px;
@@ -609,6 +609,7 @@ body {
 .cover-style { background: linear-gradient(135deg, #e7e4de, #ccc7bc); color: #222; }
 .cover-reading { background: linear-gradient(135deg, #e4dfd5, #c8beae); color: #1f1c18; }
 .cover-spirit { background: linear-gradient(135deg, #dfe6db, #9bb095); color: #182317; }
+.cover-hygiene { background: linear-gradient(135deg, #e3eceb, #b9d1ce); color: #172726; }
 
 .spirit-hero-card {
   background: var(--bg-sage-soft);
@@ -1598,7 +1599,7 @@ textarea:focus {
   }
 
   .pillars-carousel {
-    grid-template-columns: repeat(7, 168px);
+    grid-template-columns: repeat(8, 168px);
   }
 
   .stats-grid-4 {

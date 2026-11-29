@@ -14,6 +14,7 @@ const FALLBACK_DEFAULT_HABITS = [
   { id: 'hab-spiritual', title: 'Morning & work-break prayer / remembering God', pillar: 'Spirituality', time: '6:45 AM', xp: 15 },
   { id: 'hab-water', title: 'Warm methi/jeera water + 8 glasses hydration', pillar: 'Meals', time: '7:00 AM', xp: 15 },
   { id: 'hab-pcod', title: '20m PCOD low-impact workout & stretches', pillar: 'PCOD Workout', time: '7:30 AM', xp: 25 },
+  { id: 'hab-hygiene', title: 'Daily hygiene check (oral care, fresh clothes, post-workout rinse)', pillar: 'Hygiene', time: '8:05 AM', xp: 15 },
   { id: 'hab-breakfast', title: 'High-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
   { id: 'hab-skin', title: 'AM cleanse + SPF 30+ sunscreen', pillar: 'Clear Skin', time: '9:00 AM', xp: 15 },
   { id: 'hab-reading', title: '15m Reading (10m calm news + 10p self-analysis book)', pillar: 'Reading', time: '9:20 AM', xp: 20 },
@@ -96,7 +97,8 @@ function createInitialState() {
     dailyLog: {},
     rolloverDismissedDate: null,
     migratedReadingV1: true,
-    migratedSpiritV1: true
+    migratedSpiritV1: true,
+    migratedHygieneV1: true
   };
 }
 
@@ -522,6 +524,7 @@ if (typeof document !== 'undefined') {
     introvert: typeof INTROVERT_STEPS !== 'undefined' ? INTROVERT_STEPS : [],
     spiritualReminders: typeof SPIRITUAL_REMINDERS !== 'undefined' ? SPIRITUAL_REMINDERS : [],
     spiritualPractices: typeof SPIRITUAL_PRACTICES !== 'undefined' ? SPIRITUAL_PRACTICES : [],
+    hygiene: typeof HYGIENE_TIPS !== 'undefined' ? HYGIENE_TIPS : [],
     schedule: typeof DEFAULT_SCHEDULE !== 'undefined' ? DEFAULT_SCHEDULE : []
   };
 
@@ -608,6 +611,8 @@ if (typeof document !== 'undefined') {
   const pillarReadingBar = document.getElementById('pillar-reading-bar');
   const pillarSpiritPct = document.getElementById('pillar-spirit-pct');
   const pillarSpiritBar = document.getElementById('pillar-spirit-bar');
+  const pillarHygienePct = document.getElementById('pillar-hygiene-pct');
+  const pillarHygieneBar = document.getElementById('pillar-hygiene-bar');
 
   const scheduleMonthLabelEl = document.getElementById('schedule-month-label');
   const weekDateStripEl = document.getElementById('week-date-strip');
@@ -636,6 +641,7 @@ if (typeof document !== 'undefined') {
   const spiritOpenModalBtn = document.getElementById('spirit-open-modal-btn');
   const spiritualReminderSelectEl = document.getElementById('spiritual-reminder-select');
   const spiritualPracticesListEl = document.getElementById('spiritual-practices-list');
+  const hygieneTipsListEl = document.getElementById('hygiene-tips-list');
   const sprintSpiritualToggleEl = document.getElementById('sprint-spiritual-toggle');
 
   const spiritualModalEl = document.getElementById('spiritual-modal');
@@ -748,6 +754,12 @@ if (typeof document !== 'undefined') {
           habits = [spiritHabit, ...habits];
         }
       }
+      if (!parsed.migratedHygieneV1) {
+        const hygieneHabit = FALLBACK_DEFAULT_HABITS.find((h) => h.id === 'hab-hygiene');
+        if (hygieneHabit && !habits.some((existing) => existing.id === hygieneHabit.id)) {
+          habits = [...habits, hygieneHabit];
+        }
+      }
       return {
         ...base,
         ...parsed,
@@ -759,7 +771,8 @@ if (typeof document !== 'undefined') {
         reflections: parsed.reflections && typeof parsed.reflections === 'object' ? parsed.reflections : {},
         dailyLog: parsed.dailyLog && typeof parsed.dailyLog === 'object' ? parsed.dailyLog : {},
         migratedReadingV1: true,
-        migratedSpiritV1: true
+        migratedSpiritV1: true,
+        migratedHygieneV1: true
       };
     } catch {
       return createInitialState();
@@ -1100,6 +1113,12 @@ if (typeof document !== 'undefined') {
     const spiritPct = Math.min(100, Math.round((spiritDone / Math.max(1, appData.spiritualPractices.length)) * 100));
     pillarSpiritPct.textContent = `${spiritPct}%`;
     pillarSpiritBar.style.width = `${spiritPct}%`;
+
+    const hygieneDone = appData.hygiene.filter((item) => doneWellness.includes(item.id)).length
+      + (doneHabits.includes('hab-hygiene') ? 1 : 0);
+    const hygienePct = Math.min(100, Math.round((hygieneDone / Math.max(1, appData.hygiene.length)) * 100));
+    pillarHygienePct.textContent = `${hygienePct}%`;
+    pillarHygieneBar.style.width = `${hygienePct}%`;
   }
 
   function renderSchedule() {
@@ -1416,6 +1435,9 @@ if (typeof document !== 'undefined') {
     // 7. Spirituality & Remembering God Anytime
     spiritualReminderSelectEl.value = String(state.spiritualReminderMins ?? 45);
     renderTipCardList(spiritualPracticesListEl, appData.spiritualPractices, 'Spirituality', today, doneWellness);
+
+    // 8. Personal Hygiene
+    renderTipCardList(hygieneTipsListEl, appData.hygiene, 'Hygiene', today, doneWellness);
   }
 
   function renderHeatmap(container, daysCount = 30) {

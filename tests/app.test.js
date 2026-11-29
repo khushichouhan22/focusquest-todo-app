@@ -17,8 +17,9 @@ assert.strictEqual(data.READING_GUIDE.length, 4);
 assert.strictEqual(data.INTROVERT_STEPS.length, 4);
 assert.strictEqual(data.SPIRITUAL_REMINDERS.length, 4);
 assert.strictEqual(data.SPIRITUAL_PRACTICES.length, 4);
-assert.strictEqual(data.DEFAULT_HABITS.length, 9);
-assert.strictEqual(data.DEFAULT_SCHEDULE.length, 9);
+assert.strictEqual(data.HYGIENE_TIPS.length, 4);
+assert.strictEqual(data.DEFAULT_HABITS.length, 10);
+assert.strictEqual(data.DEFAULT_SCHEDULE.length, 10);
 
 // 2. Validate task creation & Top 3 limit fallback
 let state = app.createInitialState();
@@ -85,7 +86,7 @@ assert.strictEqual(state.tasks.some((t) => t.id === 't4'), false, 'Completed tas
 
 // 7. Validate Habits, Reading & Introvert Self-Reflection Journal
 let s2 = app.createInitialState();
-assert.strictEqual(s2.habits.length, 9, 'Includes Spirituality, PCOD, Skin, Hair, Meals, Reading, Introvert, Style');
+assert.strictEqual(s2.habits.length, 10, 'Includes Spirituality, PCOD, Hygiene, Skin, Hair, Meals, Reading, Introvert, Style');
 const habAdd = app.addHabitToState(s2, 'Read 10m calm news', 'Reading', '9:00 AM', 20);
 assert.strictEqual(habAdd.added, true);
 s2 = habAdd.state;
