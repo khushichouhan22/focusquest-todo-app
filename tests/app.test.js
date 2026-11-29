@@ -162,4 +162,38 @@ assert.strictEqual(speechStats.wordCount, 11);
 assert.strictEqual(speechStats.fillerCount, 3);
 assert.strictEqual(speechStats.wpm, 66);
 
+// 12. Validate Wellness data banks, Daily Habits, Schedule & What-to-Eat-Next
+assert.strictEqual(data.PCOD_WORKOUT_STEPS.length, 5);
+assert.strictEqual(data.SKIN_CARE_TIPS.length, 4);
+assert.strictEqual(data.HAIR_CARE_TIPS.length, 4);
+assert.strictEqual(data.MEAL_TIMELINE.length, 6);
+assert.strictEqual(data.DRESSING_GUIDE.length, 4);
+assert.strictEqual(data.DEFAULT_SCHEDULE.length, 7);
+
+let s5 = app.createInitialState();
+assert(s5.habits.length >= 6, 'Default daily habits initialized');
+const habAdd = app.addHabitToState(s5, 'Drink spearmint tea', 'Meals', '5:00 PM', 15);
+assert.strictEqual(habAdd.added, true);
+s5 = habAdd.state;
+
+const habToggle1 = app.toggleHabitForDate(s5, habAdd.habit.id, '2026-11-29');
+assert.strictEqual(habToggle1.completed, true);
+assert.strictEqual(habToggle1.xpEarned, 15);
+s5 = habToggle1.state;
+
+// Unchecking and rechecking does not crash and respects per-day completion
+const habToggle2 = app.toggleHabitForDate(s5, habAdd.habit.id, '2026-11-29');
+assert.strictEqual(habToggle2.completed, false);
+assert.strictEqual(habToggle2.xpEarned, 0);
+
+// Meal timeline selector picks breakfast at 9 AM and dinner at 8 PM
+assert.strictEqual(app.getNextMealSlot(data.MEAL_TIMELINE, 9).slot, 'Breakfast');
+assert.strictEqual(app.getNextMealSlot(data.MEAL_TIMELINE, 20).slot, 'Light Dinner');
+
+// Wellness & schedule step toggles
+s5 = app.toggleWellnessStepForDate(s5, 'pcod-1', '2026-11-29').state;
+assert(s5.wellnessCompletions['2026-11-29'].includes('pcod-1'));
+s5 = app.toggleScheduleSlotForDate(s5, 'sch-1', '2026-11-29').state;
+assert(s5.scheduleCompletions['2026-11-29'].includes('sch-1'));
+
 console.log('ALL TESTS PASSED');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'focusquest-v2';
+const CACHE_NAME = 'focusquest-v3';
 const ASSETS = [
   './',
   './index.html',

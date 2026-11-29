@@ -1,7 +1,7 @@
 /**
- * FocusQuest 2.0 App Logic
- * Pure state, gamification, quest, and analytics helpers sit at the top for unit testing,
- * followed by the responsive Bento Dashboard UI controller.
+ * FocusQuest — Daily Habits, Wellness & Focus App Logic
+ * Pure state/gamification/habit helpers sit at the top for unit testing,
+ * followed by the warm editorial UI controller.
  */
 
 const STORAGE_KEY = 'focusquest_state_v1';
@@ -10,9 +10,15 @@ const TOP3_LIMIT = 3;
 const XP_PER_LEVEL = 100;
 const LEVEL_TITLES = ['Starter', 'Focused', 'Achiever', 'Builder', 'Master', 'Legend'];
 
-/**
- * Returns local calendar date formatted as YYYY-MM-DD.
- */
+const FALLBACK_DEFAULT_HABITS = [
+  { id: 'hab-water', title: 'Warm methi/jeera water + 8 glasses hydration', pillar: 'Meals', time: '7:00 AM', xp: 15 },
+  { id: 'hab-pcod', title: '20m PCOD low-impact workout & stretches', pillar: 'PCOD Workout', time: '7:30 AM', xp: 25 },
+  { id: 'hab-breakfast', title: 'High-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
+  { id: 'hab-skin', title: 'AM cleanse + SPF 30+ sunscreen', pillar: 'Clear Skin', time: '9:00 AM', xp: 15 },
+  { id: 'hab-outfit', title: 'Prep tomorrow’s outfit & tidy desk', pillar: 'Style', time: '8:30 PM', xp: 15 },
+  { id: 'hab-hair', title: '5m gentle scalp massage / loose night braid', pillar: 'Long Hair', time: '9:15 PM', xp: 15 }
+];
+
 function getLocalDateString(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -20,18 +26,12 @@ function getLocalDateString(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Returns a date string offset by N days from baseDateStr (YYYY-MM-DD).
- */
 function shiftDateString(baseDateStr, deltaDays) {
   const date = new Date(`${baseDateStr}T00:00:00`);
   date.setDate(date.getDate() + deltaDays);
   return getLocalDateString(date);
 }
 
-/**
- * Computes level number, title, and XP progress within the current level.
- */
 function calculateLevelInfo(totalXp) {
   const safeXp = Math.max(0, Number(totalXp) || 0);
   const level = Math.floor(safeXp / XP_PER_LEVEL) + 1;
@@ -46,10 +46,6 @@ function calculateLevelInfo(totalXp) {
   };
 }
 
-/**
- * Computes updated daily streak when the user completes an activity today.
- * If streakFreezes > 0 and exactly 1 day was skipped, consumes 1 freeze to preserve the streak.
- */
 function computeNextStreak(lastActiveDate, currentStreak, today = getLocalDateString(), streakFreezes = 0) {
   if (lastActiveDate === today) {
     return {
@@ -88,9 +84,6 @@ function computeNextStreak(lastActiveDate, currentStreak, today = getLocalDateSt
   };
 }
 
-/**
- * Creates an empty daily activity bucket.
- */
 function createEmptyDayLog() {
   return {
     tasksDone: 0,
@@ -103,20 +96,21 @@ function createEmptyDayLog() {
   };
 }
 
-/**
- * Safely returns a state copy with an initialized dailyLog entry for a given date.
- */
 function getDayLog(state, dateStr) {
   const existing = (state.dailyLog && state.dailyLog[dateStr]) || {};
   return { ...createEmptyDayLog(), ...existing };
 }
 
-/**
- * Creates a fresh default application state.
- */
 function createInitialState() {
+  const defaultHabits = (typeof DEFAULT_HABITS !== 'undefined' ? DEFAULT_HABITS : FALLBACK_DEFAULT_HABITS)
+    .map((h) => ({ ...h }));
   return {
+    userName: 'Khushi',
     tasks: [],
+    habits: defaultHabits,
+    habitCompletions: {},
+    wellnessCompletions: {},
+    scheduleCompletions: {},
     xp: 0,
     streak: 0,
     streakFreezes: 0,
@@ -134,15 +128,12 @@ function createInitialState() {
   };
 }
 
-/**
- * Evaluates the 3 daily quests for a specific date.
- */
 function computeDailyQuests(state, today = getLocalDateString()) {
   const log = getDayLog(state, today);
   const quests = [
     {
       id: 'q-tasks',
-      title: 'Complete 2 tasks today',
+      title: 'Complete 2 tasks or habits today',
       current: Math.min(2, log.tasksDone),
       target: 2,
       done: log.tasksDone >= 2
@@ -172,9 +163,6 @@ function computeDailyQuests(state, today = getLocalDateString()) {
   };
 }
 
-/**
- * Checks if all 3 daily quests just completed and awards +50 XP & +1 Streak Freeze once per day.
- */
 function applyDailyQuestBonus(state, today) {
   const status = computeDailyQuests(state, today);
   if (!status.allCompleted || status.rewarded) {
@@ -196,9 +184,6 @@ function applyDailyQuestBonus(state, today) {
   };
 }
 
-/**
- * Adds a task, automatically falling back to Backlog when Top 3 is full.
- */
 function addTaskToState(
   state,
   rawText,
@@ -239,9 +224,6 @@ function addTaskToState(
   };
 }
 
-/**
- * Edits an existing task's text, duration, and optionally subtasks.
- */
 function editTaskInState(state, taskId, rawText, durationMins = 25, subtasks = null) {
   const text = String(rawText || '').trim();
   if (!text) return { state, edited: false };
@@ -262,9 +244,6 @@ function editTaskInState(state, taskId, rawText, durationMins = 25, subtasks = n
   return { state: { ...state, tasks }, edited };
 }
 
-/**
- * Toggles a subtask checkbox inside a task.
- */
 function toggleSubtaskInState(state, taskId, subtaskId) {
   let toggled = false;
   const tasks = state.tasks.map((task) => {
@@ -279,9 +258,124 @@ function toggleSubtaskInState(state, taskId, subtaskId) {
   return { state: { ...state, tasks }, toggled };
 }
 
-/**
- * Parses messy multi-line or comma-separated brain dump text into structured tasks.
- */
+function addHabitToState(state, rawTitle, pillar = 'Focus', timeLabel = 'Daily', xp = 15) {
+  const title = String(rawTitle || '').trim();
+  if (!title) return { state, added: false };
+
+  const habits = Array.isArray(state.habits) ? state.habits : [];
+  if (habits.some((h) => h.title.toLowerCase() === title.toLowerCase())) {
+    return { state, added: false, duplicate: true };
+  }
+
+  const habit = {
+    id: `hab-${Date.now()}-${Math.random().toString(16).slice(2, 5)}`,
+    title,
+    pillar,
+    time: timeLabel,
+    xp
+  };
+  return {
+    state: { ...state, habits: [...habits, habit] },
+    added: true,
+    habit
+  };
+}
+
+function deleteHabitFromState(state, habitId) {
+  return {
+    ...state,
+    habits: (state.habits || []).filter((h) => h.id !== habitId)
+  };
+}
+
+function toggleHabitForDate(state, habitId, today = getLocalDateString()) {
+  const habits = state.habits || [];
+  const habit = habits.find((h) => h.id === habitId);
+  if (!habit) return { state, completed: false, xpEarned: 0 };
+
+  const map = state.habitCompletions || {};
+  const todayList = Array.isArray(map[today]) ? [...map[today]] : [];
+  const exists = todayList.includes(habitId);
+
+  const nextTodayList = exists
+    ? todayList.filter((id) => id !== habitId)
+    : [...todayList, habitId];
+
+  const xpEarned = exists ? 0 : (habit.xp || 15);
+  const oldLevel = calculateLevelInfo(state.xp).level;
+  const streakUpdate = xpEarned > 0
+    ? computeNextStreak(state.lastActiveDate, state.streak, today, state.streakFreezes || 0)
+    : { streak: state.streak, lastActiveDate: state.lastActiveDate, freezesRemaining: state.streakFreezes || 0 };
+
+  const dayLog = getDayLog(state, today);
+  const nextDailyLog = xpEarned > 0
+    ? {
+        ...(state.dailyLog || {}),
+        [today]: { ...dayLog, tasksDone: dayLog.tasksDone + 1 }
+      }
+    : (state.dailyLog || {});
+
+  const prevSkills = state.skillXp || { execution: 0, knowledge: 0, communication: 0 };
+  let nextState = {
+    ...state,
+    habitCompletions: { ...map, [today]: nextTodayList },
+    xp: state.xp + xpEarned,
+    streak: streakUpdate.streak,
+    streakFreezes: streakUpdate.freezesRemaining,
+    lastActiveDate: streakUpdate.lastActiveDate,
+    dailyLog: nextDailyLog,
+    skillXp: { ...prevSkills, execution: prevSkills.execution + xpEarned }
+  };
+
+  const questResult = xpEarned > 0
+    ? applyDailyQuestBonus(nextState, today)
+    : { state: nextState, questBonusAwarded: false };
+  nextState = questResult.state;
+
+  const newLevel = calculateLevelInfo(nextState.xp).level;
+  return {
+    state: nextState,
+    completed: !exists,
+    xpEarned,
+    leveledUp: newLevel > oldLevel,
+    questBonusAwarded: questResult.questBonusAwarded
+  };
+}
+
+function toggleWellnessStepForDate(state, stepId, today = getLocalDateString()) {
+  const map = state.wellnessCompletions || {};
+  const todayList = Array.isArray(map[today]) ? [...map[today]] : [];
+  const exists = todayList.includes(stepId);
+  const nextList = exists ? todayList.filter((id) => id !== stepId) : [...todayList, stepId];
+  return {
+    state: {
+      ...state,
+      wellnessCompletions: { ...map, [today]: nextList }
+    },
+    completed: !exists
+  };
+}
+
+function toggleScheduleSlotForDate(state, slotId, dateStr = getLocalDateString()) {
+  const map = state.scheduleCompletions || {};
+  const dayList = Array.isArray(map[dateStr]) ? [...map[dateStr]] : [];
+  const exists = dayList.includes(slotId);
+  const nextList = exists ? dayList.filter((id) => id !== slotId) : [...dayList, slotId];
+  return {
+    state: {
+      ...state,
+      scheduleCompletions: { ...map, [dateStr]: nextList }
+    },
+    completed: !exists
+  };
+}
+
+function getNextMealSlot(mealTimeline, hour = new Date().getHours()) {
+  if (!Array.isArray(mealTimeline) || mealTimeline.length === 0) return null;
+  const match = mealTimeline.find((m) => hour >= m.startHour && hour < m.endHour);
+  return match || mealTimeline[0];
+}
+
 function parseBrainDump(rawText) {
   const chunks = String(rawText || '')
     .split(/[\n,;]+/)
@@ -292,18 +386,14 @@ function parseBrainDump(rawText) {
     const minsMatch = chunk.match(/\b(15|25|30|45|60)\s*(?:m|min|mins)\b/i);
     const durationMins = minsMatch ? Number(minsMatch[1]) : 25;
     const isUrgent = /\b(urgent|today|asap|important|must|priority|viva|deadline)\b|!/i.test(chunk);
-    const cleanText = chunk.slice(0, 120);
     return {
-      text: cleanText,
+      text: chunk.slice(0, 120),
       durationMins,
       urgent: isUrgent
     };
   });
 }
 
-/**
- * Adds parsed brain dump items, filling open Top 3 slots with urgent items first.
- */
 function applyBrainDumpToState(state, rawText, today = getLocalDateString()) {
   const parsed = parseBrainDump(rawText);
   if (parsed.length === 0) {
@@ -345,9 +435,6 @@ function applyBrainDumpToState(state, rawText, today = getLocalDateString()) {
   };
 }
 
-/**
- * Detects whether a task matches a helpful Communication or Quiz warmup.
- */
 function detectCoachingMatch(taskText) {
   const lower = String(taskText || '').toLowerCase();
   if (/\b(viva|interview|pitch|intro|introduce|presentation|explain|standup|speech)\b/.test(lower)) {
@@ -362,9 +449,6 @@ function detectCoachingMatch(taskText) {
   return null;
 }
 
-/**
- * Analyzes speaking/writing draft length, pacing (WPM), and common filler words.
- */
 function analyzeSpeakingResponse(transcript, elapsedSeconds = 0) {
   const clean = String(transcript || '').trim();
   const words = clean ? clean.split(/\s+/).filter(Boolean) : [];
@@ -394,9 +478,6 @@ function analyzeSpeakingResponse(transcript, elapsedSeconds = 0) {
   return { wordCount, wpm, fillerCount, tip };
 }
 
-/**
- * Toggles task completion and awards XP once per task.
- */
 function toggleTaskInState(state, taskId, today = getLocalDateString()) {
   let xpEarned = 0;
   let updated = false;
@@ -422,11 +503,7 @@ function toggleTaskInState(state, taskId, today = getLocalDateString()) {
   const oldLevel = calculateLevelInfo(state.xp).level;
   const streakUpdate = xpEarned > 0
     ? computeNextStreak(state.lastActiveDate, state.streak, today, state.streakFreezes || 0)
-    : {
-        streak: state.streak,
-        lastActiveDate: state.lastActiveDate,
-        freezesRemaining: state.streakFreezes || 0
-      };
+    : { streak: state.streak, lastActiveDate: state.lastActiveDate, freezesRemaining: state.streakFreezes || 0 };
 
   const dayLog = getDayLog(state, today);
   const nextDailyLog = xpEarned > 0
@@ -445,10 +522,7 @@ function toggleTaskInState(state, taskId, today = getLocalDateString()) {
     streakFreezes: streakUpdate.freezesRemaining,
     lastActiveDate: streakUpdate.lastActiveDate,
     dailyLog: nextDailyLog,
-    skillXp: {
-      ...prevSkills,
-      execution: prevSkills.execution + xpEarned
-    }
+    skillXp: { ...prevSkills, execution: prevSkills.execution + xpEarned }
   };
 
   const questResult = xpEarned > 0
@@ -465,9 +539,6 @@ function toggleTaskInState(state, taskId, today = getLocalDateString()) {
   };
 }
 
-/**
- * Moves a task between 'top3' and 'backlog' while enforcing the Top 3 limit.
- */
 function moveTaskBucketInState(state, taskId, targetBucket) {
   if (targetBucket === 'top3') {
     const top3Count = state.tasks.filter((t) => t.bucket === 'top3').length;
@@ -480,35 +551,17 @@ function moveTaskBucketInState(state, taskId, targetBucket) {
     task.id === taskId ? { ...task, bucket: targetBucket } : task
   );
 
-  return {
-    state: { ...state, tasks },
-    moved: true
-  };
+  return { state: { ...state, tasks }, moved: true };
 }
 
-/**
- * Removes a single task by ID.
- */
 function deleteTaskFromState(state, taskId) {
-  return {
-    ...state,
-    tasks: state.tasks.filter((task) => task.id !== taskId)
-  };
+  return { ...state, tasks: state.tasks.filter((task) => task.id !== taskId) };
 }
 
-/**
- * Clears all completed tasks.
- */
 function clearCompletedFromState(state) {
-  return {
-    ...state,
-    tasks: state.tasks.filter((task) => !task.completed)
-  };
+  return { ...state, tasks: state.tasks.filter((task) => !task.completed) };
 }
 
-/**
- * Records a completed Focus Sprint (or short break) and unlocks a 2x Brain Break token for work sprints.
- */
 function recordSprintCompletion(state, minutes = 25, isBreak = false, today = getLocalDateString()) {
   const safeMins = Math.max(1, Number(minutes) || 25);
   const xpEarned = isBreak ? 5 : 30;
@@ -532,10 +585,7 @@ function recordSprintCompletion(state, minutes = 25, isBreak = false, today = ge
         focusMinutes: dayLog.focusMinutes + (isBreak ? 0 : safeMins)
       }
     },
-    skillXp: {
-      ...prevSkills,
-      execution: prevSkills.execution + xpEarned
-    }
+    skillXp: { ...prevSkills, execution: prevSkills.execution + xpEarned }
   };
 
   const questResult = applyDailyQuestBonus(nextState, today);
@@ -551,9 +601,6 @@ function recordSprintCompletion(state, minutes = 25, isBreak = false, today = ge
   };
 }
 
-/**
- * Records a GK quiz or communication game outcome, applying the 2x Brain Break token if active.
- */
 function recordGameActivity(state, { kind, baseXp = 0, questionId = null, correct = true, today = getLocalDateString() }) {
   const solvedSet = new Set(state.solvedQuizIds || []);
   let effectiveBase = baseXp;
@@ -571,22 +618,11 @@ function recordGameActivity(state, { kind, baseXp = 0, questionId = null, correc
 
   const streakUpdate = xpEarned > 0
     ? computeNextStreak(state.lastActiveDate, state.streak, today, state.streakFreezes || 0)
-    : {
-        streak: state.streak,
-        lastActiveDate: state.lastActiveDate,
-        freezesRemaining: state.streakFreezes || 0
-      };
+    : { streak: state.streak, lastActiveDate: state.lastActiveDate, freezesRemaining: state.streakFreezes || 0 };
 
   if (kind === 'gk' && questionId && correct) {
     solvedSet.add(questionId);
   }
-
-  const updatedDayLog = {
-    ...dayLog,
-    quizTotal: dayLog.quizTotal + (kind === 'gk' ? 1 : 0),
-    quizCorrect: dayLog.quizCorrect + (kind === 'gk' && correct ? 1 : 0),
-    commDone: dayLog.commDone + (kind === 'comm' ? 1 : 0)
-  };
 
   let nextState = {
     ...state,
@@ -598,7 +634,12 @@ function recordGameActivity(state, { kind, baseXp = 0, questionId = null, correc
     solvedQuizIds: Array.from(solvedSet),
     dailyLog: {
       ...(state.dailyLog || {}),
-      [today]: updatedDayLog
+      [today]: {
+        ...dayLog,
+        quizTotal: dayLog.quizTotal + (kind === 'gk' ? 1 : 0),
+        quizCorrect: dayLog.quizCorrect + (kind === 'gk' && correct ? 1 : 0),
+        commDone: dayLog.commDone + (kind === 'comm' ? 1 : 0)
+      }
     },
     skillXp: {
       ...prevSkills,
@@ -622,9 +663,6 @@ function recordGameActivity(state, { kind, baseXp = 0, questionId = null, correc
   };
 }
 
-/**
- * Evaluates achievement badges from state totals.
- */
 function evaluateBadges(state) {
   const logs = Object.values(state.dailyLog || {});
   const totalSprints = logs.reduce((acc, d) => acc + (d.sprintsDone || 0), 0);
@@ -633,54 +671,15 @@ function evaluateBadges(state) {
   const completedTasks = (state.tasks || []).filter((t) => t.completed).length;
 
   return [
-    {
-      id: 'first-step',
-      icon: '🌱',
-      title: 'First Step',
-      desc: 'Earn your first XP',
-      unlocked: state.xp > 0
-    },
-    {
-      id: 'top3-sweeper',
-      icon: '🎯',
-      title: 'Priority Sweeper',
-      desc: 'Complete 3+ tasks',
-      unlocked: completedTasks >= 3 || logs.some((d) => (d.tasksDone || 0) >= 3)
-    },
-    {
-      id: 'deep-focus',
-      icon: '⏱️',
-      title: 'Deep Focus',
-      desc: 'Finish 2 Focus Sprints',
-      unlocked: totalSprints >= 2
-    },
-    {
-      id: 'quiz-ace',
-      icon: '🧠',
-      title: 'Quiz Ace',
-      desc: 'Answer 10 GK questions right',
-      unlocked: totalQuizCorrect >= 10
-    },
-    {
-      id: 'crisp-speaker',
-      icon: '🎙️',
-      title: 'Crisp Speaker',
-      desc: 'Finish 3 Comm challenges',
-      unlocked: totalCommDone >= 3
-    },
-    {
-      id: 'streak-keeper',
-      icon: '🔥',
-      title: 'Streak Keeper',
-      desc: 'Reach a 3-day streak',
-      unlocked: (state.streak || 0) >= 3
-    }
+    { id: 'first-step', icon: '🌱', title: 'First Step', desc: 'Earn your first XP', unlocked: state.xp > 0 },
+    { id: 'top3-sweeper', icon: '🎯', title: 'Priority Sweeper', desc: 'Complete 3+ tasks', unlocked: completedTasks >= 3 || logs.some((d) => (d.tasksDone || 0) >= 3) },
+    { id: 'deep-focus', icon: '⏱️', title: 'Deep Focus', desc: 'Finish 2 Focus Sprints', unlocked: totalSprints >= 2 },
+    { id: 'quiz-ace', icon: '🧠', title: 'Quiz Ace', desc: 'Answer 10 GK questions', unlocked: totalQuizCorrect >= 10 },
+    { id: 'crisp-speaker', icon: '🎙️', title: 'Crisp Speaker', desc: 'Finish 3 Comm games', unlocked: totalCommDone >= 3 },
+    { id: 'streak-keeper', icon: '🔥', title: 'Streak Keeper', desc: 'Reach a 3-day streak', unlocked: (state.streak || 0) >= 3 }
   ];
 }
 
-/**
- * Returns unfinished Top 3 tasks created before today unless rollover was dismissed today.
- */
 function getRolloverCandidates(state, today = getLocalDateString()) {
   if (state.rolloverDismissedDate === today) return [];
   return (state.tasks || []).filter(
@@ -688,9 +687,6 @@ function getRolloverCandidates(state, today = getLocalDateString()) {
   );
 }
 
-/**
- * Shuffles an array without mutating the original.
- */
 function shuffleArray(items) {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -700,9 +696,6 @@ function shuffleArray(items) {
   return copy;
 }
 
-/**
- * Builds a 5-question GK quiz round for the selected category.
- */
 function createQuizRound(questions, category = 'All', roundSize = 5) {
   const pool = category === 'All'
     ? questions
@@ -711,36 +704,19 @@ function createQuizRound(questions, category = 'All', roundSize = 5) {
 }
 
 // ============================================================================
-// Browser UI Controller (Bento Dashboard + Focus Studio + Voice Games)
+// Browser UI Controller
 // ============================================================================
 if (typeof document !== 'undefined') {
   const appData = {
     gk: typeof GK_QUESTIONS !== 'undefined' ? GK_QUESTIONS : [],
     scenarios: typeof COMMUNICATION_SCENARIOS !== 'undefined' ? COMMUNICATION_SCENARIOS : [],
-    prompts: typeof COMMUNICATION_PROMPTS !== 'undefined' ? COMMUNICATION_PROMPTS : []
-  };
-
-  const VIEW_META = {
-    overview: {
-      title: 'Overview',
-      subtitle: 'Your calm command center for daily focus and brain training.'
-    },
-    tasks: {
-      title: 'Tasks & Top 3',
-      subtitle: 'Keep 3 high-impact priorities in focus and park the rest in Backlog.'
-    },
-    focus: {
-      title: 'Focus Sprint Studio',
-      subtitle: 'Deep work timer with ambient soundscapes and 2x XP rewards.'
-    },
-    games: {
-      title: 'Brain Games',
-      subtitle: 'Sharpen general knowledge and real-world communication in 2 minutes.'
-    },
-    stats: {
-      title: 'Analytics & Backup',
-      subtitle: 'Track your 30-day consistency, skill balance, badges, and JSON backups.'
-    }
+    prompts: typeof COMMUNICATION_PROMPTS !== 'undefined' ? COMMUNICATION_PROMPTS : [],
+    pcod: typeof PCOD_WORKOUT_STEPS !== 'undefined' ? PCOD_WORKOUT_STEPS : [],
+    skin: typeof SKIN_CARE_TIPS !== 'undefined' ? SKIN_CARE_TIPS : [],
+    hair: typeof HAIR_CARE_TIPS !== 'undefined' ? HAIR_CARE_TIPS : [],
+    meals: typeof MEAL_TIMELINE !== 'undefined' ? MEAL_TIMELINE : [],
+    style: typeof DRESSING_GUIDE !== 'undefined' ? DRESSING_GUIDE : [],
+    schedule: typeof DEFAULT_SCHEDULE !== 'undefined' ? DEFAULT_SCHEDULE : []
   };
 
   let state = loadState();
@@ -750,27 +726,25 @@ if (typeof document !== 'undefined') {
   let draftSubtasks = [];
   let soundEnabled = localStorage.getItem('focusquest_sound') !== 'off';
 
-  // Focus Sprint runtime state
+  // Schedule state
+  let selectedScheduleDate = getLocalDateString();
+  let expandedScheduleId = appData.schedule[3] ? appData.schedule[3].id : null;
+
+  // PCOD guided timer state
+  let activePcodStepIdx = 0;
+  let pcodStepSeconds = appData.pcod[0] ? appData.pcod[0].durationSec : 120;
+  let pcodInterval = null;
+
+  // Focus Sprint state
   let sprintTotalSeconds = 25 * 60;
   let sprintRemainingSeconds = 25 * 60;
   let sprintIsBreak = false;
   let sprintInterval = null;
   let linkedTaskId = '';
   let ambientNodes = null;
-  let ambientMode = 'off';
 
-  // GK quiz state
-  let quizState = {
-    questions: [],
-    currentIndex: 0,
-    score: 0,
-    xpEarned: 0,
-    answered: false,
-    selectedIndex: null,
-    finished: false
-  };
-
-  // Communication state
+  // Games state
+  let quizState = { questions: [], currentIndex: 0, score: 0, xpEarned: 0, answered: false, selectedIndex: null, finished: false };
   let scenarioIndex = 0;
   let scenarioAnswered = false;
   let scenarioSelectedIndex = null;
@@ -781,58 +755,75 @@ if (typeof document !== 'undefined') {
   let isRecordingVoice = false;
 
   // DOM References
-  const pageTitleEl = document.getElementById('page-title');
-  const pageSubtitleEl = document.getElementById('page-subtitle');
   const toastEl = document.getElementById('toast');
-  const topbarLevelEl = document.getElementById('topbar-level');
-  const topbarStreakEl = document.getElementById('topbar-streak');
-  const headerTokenBadgeEl = document.getElementById('header-token-badge');
-  const soundToggleBtn = document.getElementById('sound-toggle-btn');
-  const soundToggleIcon = document.getElementById('sound-toggle-icon');
-
   const sideLevelBadgeEl = document.getElementById('side-level-badge');
   const sideXpTextEl = document.getElementById('side-xp-text');
   const sideXpFillEl = document.getElementById('side-xp-fill');
   const sideStreakTextEl = document.getElementById('side-streak-text');
   const sideTokenPillEl = document.getElementById('side-token-pill');
 
-  // Theme controls
+  const headerTokenBadgeEl = document.getElementById('header-token-badge');
+  const soundToggleBtn = document.getElementById('sound-toggle-btn');
+  const soundToggleIcon = document.getElementById('sound-toggle-icon');
   const themeToggleDesktop = document.getElementById('theme-toggle-desktop');
   const themeToggleMobile = document.getElementById('theme-toggle-mobile');
   const themeIconDesktop = document.getElementById('theme-icon-desktop');
   const themeLabelDesktop = document.getElementById('theme-label-desktop');
   const themeIconMobile = document.getElementById('theme-icon-mobile');
+  const avatarBtn = document.getElementById('avatar-btn');
+  const avatarInitialEl = document.getElementById('avatar-initial');
 
-  // Overview DOM
+  // Home View DOM
+  const greetingKickerEl = document.getElementById('greeting-kicker');
+  const userDisplayNameEl = document.getElementById('user-display-name');
   const rolloverBannerEl = document.getElementById('rollover-banner');
   const rolloverTextEl = document.getElementById('rollover-text');
   const rolloverKeepBtn = document.getElementById('rollover-keep-btn');
   const rolloverBacklogBtn = document.getElementById('rollover-backlog-btn');
-  const greetingChipEl = document.getElementById('greeting-chip');
-  const todayDateChipEl = document.getElementById('today-date-chip');
-  const heroGreetingEl = document.getElementById('hero-greeting');
-  const heroRingFgEl = document.getElementById('hero-ring-fg');
-  const heroRingValueEl = document.getElementById('hero-ring-value');
-  const overviewFreezeChipEl = document.getElementById('overview-freeze-chip');
-  const overviewStreakEl = document.getElementById('overview-streak');
-  const overviewFocusMinsEl = document.getElementById('overview-focus-mins');
-  const overviewLevelBadgeEl = document.getElementById('overview-level-badge');
-  const overviewXpTextEl = document.getElementById('overview-xp-text');
-  const overviewXpFillEl = document.getElementById('overview-xp-fill');
-  const overviewTop3SubEl = document.getElementById('overview-top3-sub');
-  const overviewTop3ListEl = document.getElementById('overview-top3-list');
-  const quickTaskFormEl = document.getElementById('quick-task-form');
-  const quickTaskInputEl = document.getElementById('quick-task-input');
-  const quickTaskDurationEl = document.getElementById('quick-task-duration');
-  const dailyQuestsListEl = document.getElementById('daily-quests-list');
-  const questsProgressChipEl = document.getElementById('quests-progress-chip');
-  const brainBreakSubEl = document.getElementById('brain-break-sub');
-  const overviewTokenChipEl = document.getElementById('overview-token-chip');
-  const overviewHeatmapEl = document.getElementById('overview-heatmap');
-  const heatmapSummarySubEl = document.getElementById('heatmap-summary-sub');
+  const heroProgressRatioEl = document.getElementById('hero-progress-ratio');
+  const heroProgressFillEl = document.getElementById('hero-progress-fill');
+  const eatNextSlotChipEl = document.getElementById('eat-next-slot-chip');
+  const eatNextTitleEl = document.getElementById('eat-next-title');
+  const eatNextSuggestionEl = document.getElementById('eat-next-suggestion');
+  const habitsCountLabelEl = document.getElementById('habits-count-label');
+  const homeHabitsListEl = document.getElementById('home-habits-list');
+  const homeTasksCountEl = document.getElementById('home-tasks-count');
+  const homeTasksListEl = document.getElementById('home-tasks-list');
   const loadDemoBtn = document.getElementById('load-demo-btn');
 
-  // Tasks DOM
+  // Pillar Progress DOM
+  const pillarPcodPct = document.getElementById('pillar-pcod-pct');
+  const pillarPcodBar = document.getElementById('pillar-pcod-bar');
+  const pillarSkinPct = document.getElementById('pillar-skin-pct');
+  const pillarSkinBar = document.getElementById('pillar-skin-bar');
+  const pillarHairPct = document.getElementById('pillar-hair-pct');
+  const pillarHairBar = document.getElementById('pillar-hair-bar');
+  const pillarMealsPct = document.getElementById('pillar-meals-pct');
+  const pillarMealsBar = document.getElementById('pillar-meals-bar');
+  const pillarStylePct = document.getElementById('pillar-style-pct');
+  const pillarStyleBar = document.getElementById('pillar-style-bar');
+
+  // Schedule DOM
+  const scheduleMonthLabelEl = document.getElementById('schedule-month-label');
+  const weekDateStripEl = document.getElementById('week-date-strip');
+  const scheduleTimelineEl = document.getElementById('schedule-timeline');
+
+  // Care & Guides DOM
+  const pcodActiveStepTitleEl = document.getElementById('pcod-active-step-title');
+  const pcodActiveStepBenefitEl = document.getElementById('pcod-active-step-benefit');
+  const pcodStepTimerEl = document.getElementById('pcod-step-timer');
+  const pcodTimerToggleBtn = document.getElementById('pcod-timer-toggle-btn');
+  const pcodTimerResetBtn = document.getElementById('pcod-timer-reset-btn');
+  const pcodStepsListEl = document.getElementById('pcod-steps-list');
+  const skinTipsListEl = document.getElementById('skin-tips-list');
+  const hairTipsListEl = document.getElementById('hair-tips-list');
+  const mealsNowHeadingEl = document.getElementById('meals-now-heading');
+  const mealsNowGoalEl = document.getElementById('meals-now-goal');
+  const mealsNowTimeEl = document.getElementById('meals-now-time');
+  const mealsTimelineListEl = document.getElementById('meals-timeline-list');
+  const styleGuideListEl = document.getElementById('style-guide-list');
+
+  // Focus & Games DOM
   const taskFormEl = document.getElementById('task-form');
   const taskInputEl = document.getElementById('task-input');
   const taskDurationEl = document.getElementById('task-duration');
@@ -850,8 +841,8 @@ if (typeof document !== 'undefined') {
   const remainingSummaryEl = document.getElementById('remaining-summary');
   const clearCompletedBtn = document.getElementById('clear-completed-btn');
 
-  // Focus Sprint DOM
   const focusModeChipEl = document.getElementById('focus-mode-chip');
+  const sprintTodayLabelEl = document.getElementById('sprint-today-label');
   const sprintRingFgEl = document.getElementById('sprint-ring-fg');
   const sprintDisplayEl = document.getElementById('sprint-display');
   const sprintTaskLabelEl = document.getElementById('sprint-task-label');
@@ -860,11 +851,7 @@ if (typeof document !== 'undefined') {
   const sprintCompleteBtn = document.getElementById('sprint-complete-btn');
   const sprintTaskSelectEl = document.getElementById('sprint-task-select');
   const ambientStatusChipEl = document.getElementById('ambient-status-chip');
-  const focusSprintsTodayEl = document.getElementById('focus-sprints-today');
-  const focusMinutesTodayEl = document.getElementById('focus-minutes-today');
 
-  // Games DOM
-  const gamesTokenBannerEl = document.getElementById('games-token-banner');
   const gkCategoryEl = document.getElementById('gk-category');
   const gkStartBtn = document.getElementById('gk-start-btn');
   const gkStageEl = document.getElementById('gk-stage');
@@ -886,7 +873,7 @@ if (typeof document !== 'undefined') {
   const promptCheckboxes = Array.from(document.querySelectorAll('.prompt-check'));
   const claimPromptXpBtn = document.getElementById('claim-prompt-xp-btn');
 
-  // Stats & Backup DOM
+  // Progress & Modals DOM
   const levelBadgeEl = document.getElementById('level-badge');
   const xpTextEl = document.getElementById('xp-text');
   const xpProgressbarEl = document.getElementById('xp-progressbar');
@@ -896,21 +883,29 @@ if (typeof document !== 'undefined') {
   const completedCountValueEl = document.getElementById('completed-count-value');
   const totalFocusValueEl = document.getElementById('total-focus-value');
   const quizAccuracyValueEl = document.getElementById('quiz-accuracy-value');
-  const skillExecValEl = document.getElementById('skill-exec-val');
-  const skillExecBarEl = document.getElementById('skill-exec-bar');
-  const skillGkValEl = document.getElementById('skill-gk-val');
-  const skillGkBarEl = document.getElementById('skill-gk-bar');
-  const skillCommValEl = document.getElementById('skill-comm-val');
-  const skillCommBarEl = document.getElementById('skill-comm-bar');
+  const profileNameInputEl = document.getElementById('profile-name-input');
+  const saveNameBtn = document.getElementById('save-name-btn');
+  const questsProgressChipEl = document.getElementById('quests-progress-chip');
+  const dailyQuestsListEl = document.getElementById('daily-quests-list');
   const streakFreezeCountEl = document.getElementById('streak-freeze-count');
   const analyticsHeatmapEl = document.getElementById('analytics-heatmap');
+  const heatmapSummarySubEl = document.getElementById('heatmap-summary-sub');
   const badgesGridEl = document.getElementById('badges-grid');
   const shareCardBtn = document.getElementById('share-card-btn');
   const exportJsonBtn = document.getElementById('export-json-btn');
   const importJsonInput = document.getElementById('import-json-input');
   const resetStateBtn = document.getElementById('reset-state-btn');
 
-  // Edit Modal DOM
+  // Quick Add Modal
+  const fabQuickAddBtn = document.getElementById('fab-quick-add');
+  const quickAddModalEl = document.getElementById('quick-add-modal');
+  const quickAddFormEl = document.getElementById('quick-add-form');
+  const quickAddInputEl = document.getElementById('quick-add-input');
+  const quickAddKindEl = document.getElementById('quick-add-kind');
+  const quickAddPillarEl = document.getElementById('quick-add-pillar');
+  const quickAddCancelBtn = document.getElementById('quick-add-cancel');
+
+  // Edit Modal
   const editModalEl = document.getElementById('edit-modal');
   const editTaskFormEl = document.getElementById('edit-task-form');
   const editTaskInputEl = document.getElementById('edit-task-input');
@@ -921,7 +916,7 @@ if (typeof document !== 'undefined') {
   const editCancelBtn = document.getElementById('edit-cancel-btn');
 
   // ==========================================================================
-  // Persistence & Theme
+  // Persistence, Theme & Helpers
   // ==========================================================================
   function loadState() {
     try {
@@ -933,6 +928,10 @@ if (typeof document !== 'undefined') {
         ...base,
         ...parsed,
         tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+        habits: Array.isArray(parsed.habits) && parsed.habits.length > 0 ? parsed.habits : base.habits,
+        habitCompletions: parsed.habitCompletions && typeof parsed.habitCompletions === 'object' ? parsed.habitCompletions : {},
+        wellnessCompletions: parsed.wellnessCompletions && typeof parsed.wellnessCompletions === 'object' ? parsed.wellnessCompletions : {},
+        scheduleCompletions: parsed.scheduleCompletions && typeof parsed.scheduleCompletions === 'object' ? parsed.scheduleCompletions : {},
         solvedQuizIds: Array.isArray(parsed.solvedQuizIds) ? parsed.solvedQuizIds : [],
         dailyLog: parsed.dailyLog && typeof parsed.dailyLog === 'object' ? parsed.dailyLog : {},
         skillXp: { ...base.skillXp, ...(parsed.skillXp || {}) }
@@ -947,15 +946,15 @@ if (typeof document !== 'undefined') {
   }
 
   function applyTheme(theme) {
-    const safeTheme = theme === 'light' ? 'light' : 'dark';
+    const safeTheme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', safeTheme);
     localStorage.setItem(THEME_STORAGE_KEY, safeTheme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', safeTheme === 'light' ? '#f4f6fb' : '#0b0d14');
+      metaTheme.setAttribute('content', safeTheme === 'dark' ? '#121412' : '#f5f4ef');
     }
-    const icon = safeTheme === 'light' ? '🌙' : '☀';
-    const label = safeTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+    const icon = safeTheme === 'dark' ? '☀' : '🌙';
+    const label = safeTheme === 'dark' ? 'Day Mode' : 'Night Mode';
     themeIconDesktop.textContent = icon;
     themeLabelDesktop.textContent = label;
     themeIconMobile.textContent = icon;
@@ -963,21 +962,27 @@ if (typeof document !== 'undefined') {
 
   function initTheme() {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved) {
-      applyTheme(saved);
-    } else {
-      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-      applyTheme(prefersLight ? 'light' : 'dark');
-    }
+    applyTheme(saved === 'dark' ? 'dark' : 'light');
   }
 
   function toggleTheme() {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
-    applyTheme(current === 'dark' ? 'light' : 'dark');
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(current === 'light' ? 'dark' : 'light');
   }
 
   themeToggleDesktop.addEventListener('click', toggleTheme);
   themeToggleMobile.addEventListener('click', toggleTheme);
+
+  function updateSoundButton() {
+    soundToggleIcon.textContent = soundEnabled ? '🔔' : '🔕';
+  }
+
+  soundToggleBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem('focusquest_sound', soundEnabled ? 'on' : 'off');
+    updateSoundButton();
+    showToast(soundEnabled ? 'Sound chimes enabled.' : 'Sound chimes muted.');
+  });
 
   function showToast(message) {
     toastEl.textContent = message;
@@ -988,29 +993,42 @@ if (typeof document !== 'undefined') {
     }, 2800);
   }
 
+  function formatClock(seconds) {
+    const safe = Math.max(0, seconds);
+    const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+    const secs = String(safe % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
+  }
+
   // ==========================================================================
   // Navigation
   // ==========================================================================
   function navigateToView(viewName) {
-    const meta = VIEW_META[viewName] || VIEW_META.overview;
-    pageTitleEl.textContent = meta.title;
-    pageSubtitleEl.textContent = meta.subtitle;
-
     document.querySelectorAll('.view').forEach((v) => {
       v.classList.toggle('active', v.id === `view-${viewName}`);
     });
-    document.querySelectorAll('.nav-link, .bottom-nav-btn').forEach((btn) => {
+    document.querySelectorAll('.nav-link, .pill-nav-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.view === viewName);
     });
   }
 
-  function openGameTab(tabName) {
-    navigateToView('games');
-    document.querySelectorAll('[data-game-tab]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.gameTab === tabName);
+  function openWellnessTab(tabName) {
+    navigateToView('wellness');
+    document.querySelectorAll('[data-wellness-tab]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.wellnessTab === tabName);
     });
-    document.querySelectorAll('.game-panel').forEach((panel) => {
-      panel.classList.toggle('active', panel.id === `game-panel-${tabName}`);
+    document.querySelectorAll('.wellness-panel').forEach((p) => {
+      p.classList.toggle('active', p.id === `wellness-panel-${tabName}`);
+    });
+  }
+
+  function openFocusTab(tabName) {
+    navigateToView('focus');
+    document.querySelectorAll('[data-focus-tab]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.focusTab === tabName);
+    });
+    document.querySelectorAll('.focus-panel').forEach((p) => {
+      p.classList.toggle('active', p.id === `focus-panel-${tabName}`);
     });
   }
 
@@ -1018,74 +1036,74 @@ if (typeof document !== 'undefined') {
     btn.addEventListener('click', () => navigateToView(btn.dataset.view));
   });
 
-  document.querySelectorAll('[data-game-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => openGameTab(btn.dataset.gameTab));
+  document.querySelectorAll('[data-wellness-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => openWellnessTab(btn.dataset.wellnessTab));
   });
 
-  document.querySelectorAll('[data-open-game]').forEach((btn) => {
-    btn.addEventListener('click', () => openGameTab(btn.dataset.openGame));
+  document.querySelectorAll('[data-focus-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => openFocusTab(btn.dataset.focusTab));
   });
 
-  document.getElementById('topbar-stats-btn').addEventListener('click', () => navigateToView('stats'));
-  document.getElementById('hero-start-sprint-btn').addEventListener('click', () => navigateToView('focus'));
-  document.getElementById('hero-open-tasks-btn').addEventListener('click', () => navigateToView('tasks'));
-  document.getElementById('overview-view-backlog-btn').addEventListener('click', () => navigateToView('tasks'));
-  document.getElementById('overview-open-analytics-btn').addEventListener('click', () => navigateToView('stats'));
+  document.querySelectorAll('[data-open-wellness]').forEach((card) => {
+    card.addEventListener('click', () => openWellnessTab(card.dataset.openWellness));
+  });
+
+  avatarBtn.addEventListener('click', () => navigateToView('progress'));
+  document.getElementById('hero-keep-going-btn').addEventListener('click', () => navigateToView('schedule'));
+  document.getElementById('open-meals-guide-btn').addEventListener('click', () => openWellnessTab('meals'));
+  document.getElementById('see-all-pillars-btn').addEventListener('click', () => openWellnessTab('pcod'));
+  document.getElementById('schedule-back-btn').addEventListener('click', () => navigateToView('home'));
+  document.getElementById('schedule-jump-today-btn').addEventListener('click', () => {
+    selectedScheduleDate = getLocalDateString();
+    renderSchedule();
+  });
 
   // ==========================================================================
-  // Rendering: Tasks, Overview, Quests, Heatmap, Analytics
+  // Rendering: Home, Habits, Pillars, Schedule, Wellness Guides, Tasks & Stats
   // ==========================================================================
-  function formatTimeGreeting() {
+  function getTimeGreetingWord() {
     const hr = new Date().getHours();
-    if (hr < 12) return 'Good morning — ready to win your Top 3?';
-    if (hr < 17) return 'Good afternoon — stay locked on what matters.';
-    return 'Good evening — wrap up strong & unwind with a Brain Break.';
+    if (hr < 12) return 'Good morning,';
+    if (hr < 17) return 'Good afternoon,';
+    return 'Good evening,';
   }
 
   function createTaskElement(task, { compact = false } = {}) {
     const li = document.createElement('li');
-    li.className = `task-item${task.completed ? ' completed' : ''}`;
+    li.className = `check-card${task.completed ? ' done' : ''}`;
 
     const main = document.createElement('div');
-    main.className = 'task-main';
+    main.className = 'check-main';
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
-    checkbox.className = 'task-checkbox';
+    checkbox.className = 'round-checkbox';
     checkbox.checked = task.completed;
-    checkbox.setAttribute('aria-label', `Mark "${task.text}" as complete`);
+    checkbox.setAttribute('aria-label', `Mark "${task.text}" complete`);
     checkbox.addEventListener('change', () => {
-      const result = toggleTaskInState(state, task.id);
-      state = result.state;
+      const res = toggleTaskInState(state, task.id);
+      state = res.state;
       saveState();
       renderAll();
-      if (result.xpEarned > 0) {
-        const info = calculateLevelInfo(state.xp);
-        if (result.questBonusAwarded) {
-          showToast('All 3 Daily Quests done! +50 XP & +1 Streak Freeze!');
-        } else if (result.leveledUp) {
-          showToast(`Level Up! Lv. ${info.level} ${info.title} (+${result.xpEarned} XP)`);
-        } else {
-          showToast(`Task complete! +${result.xpEarned} XP`);
-        }
+      if (res.xpEarned > 0) {
+        showToast(res.questBonusAwarded ? 'Daily Quests Complete! +50 XP & +1 Freeze!' : `Task done! +${res.xpEarned} XP`);
       }
     });
 
     const textWrap = document.createElement('div');
-    textWrap.className = 'task-text-wrap';
+    textWrap.className = 'check-text-wrap';
 
-    const span = document.createElement('span');
-    span.className = 'task-text';
-    span.textContent = task.text;
+    const title = document.createElement('span');
+    title.className = 'check-title';
+    title.textContent = task.text;
 
     const meta = document.createElement('span');
-    meta.className = 'task-meta-tag';
-    const mins = task.durationMins || 25;
+    meta.className = 'check-meta';
     const subCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
     const subDone = subCount > 0 ? task.subtasks.filter((s) => s.done).length : 0;
-    meta.textContent = `${mins}m · ${task.bucket === 'top3' ? '+25 XP' : '+10 XP'}${subCount > 0 ? ` · ${subDone}/${subCount} steps` : ''}`;
+    meta.textContent = `${task.bucket === 'top3' ? 'Top 3' : 'Backlog'} · ${task.durationMins || 25}m${subCount > 0 ? ` · ${subDone}/${subCount} steps` : ''}`;
 
-    textWrap.append(span, meta);
+    textWrap.append(title, meta);
 
     if (!compact && Array.isArray(task.subtasks) && task.subtasks.length > 0) {
       const subWrap = document.createElement('div');
@@ -1101,9 +1119,9 @@ if (typeof document !== 'undefined') {
           saveState();
           renderAll();
         });
-        const subText = document.createElement('span');
-        subText.textContent = sub.text;
-        label.append(subCb, subText);
+        const subTxt = document.createElement('span');
+        subTxt.textContent = sub.text;
+        label.append(subCb, subTxt);
         subWrap.appendChild(label);
       });
       textWrap.appendChild(subWrap);
@@ -1112,7 +1130,7 @@ if (typeof document !== 'undefined') {
     main.append(checkbox, textWrap);
 
     const actions = document.createElement('div');
-    actions.className = 'task-actions';
+    actions.className = 'inline-actions';
 
     const coachMatch = !task.completed ? detectCoachingMatch(task.text) : null;
     if (coachMatch) {
@@ -1120,14 +1138,14 @@ if (typeof document !== 'undefined') {
       coachBtn.type = 'button';
       coachBtn.className = 'coach-chip';
       coachBtn.textContent = coachMatch.label;
-      coachBtn.addEventListener('click', () => openGameTab(coachMatch.tab));
+      coachBtn.addEventListener('click', () => openFocusTab(coachMatch.tab));
       actions.appendChild(coachBtn);
     }
 
     if (!task.completed) {
       const focusBtn = document.createElement('button');
       focusBtn.type = 'button';
-      focusBtn.className = 'mini-action-btn focus-btn';
+      focusBtn.className = 'mini-action-btn';
       focusBtn.textContent = 'Focus';
       focusBtn.addEventListener('click', () => startSprintForTask(task));
       actions.appendChild(focusBtn);
@@ -1140,44 +1158,42 @@ if (typeof document !== 'undefined') {
       editBtn.textContent = 'Edit';
       editBtn.addEventListener('click', () => openEditModal(task));
       actions.appendChild(editBtn);
-    }
 
-    const moveBtn = document.createElement('button');
-    moveBtn.type = 'button';
-    moveBtn.className = 'mini-action-btn';
-    if (task.bucket === 'top3') {
-      moveBtn.textContent = 'Later';
-      moveBtn.addEventListener('click', () => {
-        state = moveTaskBucketInState(state, task.id, 'backlog').state;
-        saveState();
-        renderAll();
-      });
-    } else {
-      moveBtn.textContent = 'Top 3';
-      moveBtn.addEventListener('click', () => {
-        const res = moveTaskBucketInState(state, task.id, 'top3');
-        if (!res.moved) {
-          showToast('Top 3 is full (max 3). Move or clear one first.');
-          return;
-        }
-        state = res.state;
-        saveState();
-        renderAll();
-      });
-    }
-    actions.appendChild(moveBtn);
+      const moveBtn = document.createElement('button');
+      moveBtn.type = 'button';
+      moveBtn.className = 'mini-action-btn';
+      if (task.bucket === 'top3') {
+        moveBtn.textContent = 'Later';
+        moveBtn.addEventListener('click', () => {
+          state = moveTaskBucketInState(state, task.id, 'backlog').state;
+          saveState();
+          renderAll();
+        });
+      } else {
+        moveBtn.textContent = 'Top 3';
+        moveBtn.addEventListener('click', () => {
+          const res = moveTaskBucketInState(state, task.id, 'top3');
+          if (!res.moved) {
+            showToast('Top 3 is full (max 3).');
+            return;
+          }
+          state = res.state;
+          saveState();
+          renderAll();
+        });
+      }
+      actions.appendChild(moveBtn);
 
-    if (!compact) {
-      const deleteBtn = document.createElement('button');
-      deleteBtn.type = 'button';
-      deleteBtn.className = 'mini-action-btn delete';
-      deleteBtn.textContent = 'Del';
-      deleteBtn.addEventListener('click', () => {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'mini-action-btn';
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', () => {
         state = deleteTaskFromState(state, task.id);
         saveState();
         renderAll();
       });
-      actions.appendChild(deleteBtn);
+      actions.appendChild(delBtn);
     }
 
     li.append(main, actions);
@@ -1196,6 +1212,415 @@ if (typeof document !== 'undefined') {
     tasks.forEach((task) => container.appendChild(createTaskElement(task, options)));
   }
 
+  function renderHomeHabits(today) {
+    const doneIds = (state.habitCompletions && state.habitCompletions[today]) || [];
+    const habits = state.habits || [];
+    const doneCount = habits.filter((h) => doneIds.includes(h.id)).length;
+    habitsCountLabelEl.textContent = `${doneCount}/${habits.length} done`;
+
+    homeHabitsListEl.innerHTML = '';
+    habits.forEach((habit) => {
+      const isDone = doneIds.includes(habit.id);
+      const li = document.createElement('li');
+      li.className = `check-card${isDone ? ' done' : ''}`;
+
+      const main = document.createElement('div');
+      main.className = 'check-main';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'round-checkbox';
+      cb.checked = isDone;
+      cb.setAttribute('aria-label', `Mark habit "${habit.title}" complete`);
+      cb.addEventListener('change', () => {
+        const res = toggleHabitForDate(state, habit.id, today);
+        state = res.state;
+        saveState();
+        renderAll();
+        if (res.xpEarned > 0) {
+          showToast(res.questBonusAwarded ? 'Daily Quests Done! +50 XP & +1 Freeze!' : `Habit checked! +${res.xpEarned} XP`);
+        }
+      });
+
+      const wrap = document.createElement('div');
+      wrap.className = 'check-text-wrap';
+      const title = document.createElement('span');
+      title.className = 'check-title';
+      title.textContent = habit.title;
+      const meta = document.createElement('span');
+      meta.className = 'check-meta';
+      meta.textContent = `${habit.pillar} · ${habit.time} · +${habit.xp || 15} XP`;
+      wrap.append(title, meta);
+      main.append(cb, wrap);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'mini-action-btn';
+      delBtn.textContent = '×';
+      delBtn.title = 'Remove habit';
+      delBtn.addEventListener('click', () => {
+        state = deleteHabitFromState(state, habit.id);
+        saveState();
+        renderAll();
+      });
+
+      li.append(main, delBtn);
+      homeHabitsListEl.appendChild(li);
+    });
+  }
+
+  function renderPillarProgress(today) {
+    const doneWellness = (state.wellnessCompletions && state.wellnessCompletions[today]) || [];
+    const doneHabits = (state.habitCompletions && state.habitCompletions[today]) || [];
+
+    const calcPct = (items, prefix) => {
+      if (!items.length) return 0;
+      const done = items.filter((item) => doneWellness.includes(item.id || `${prefix}-${item}`)).length;
+      return Math.round((done / items.length) * 100);
+    };
+
+    const pcodPct = calcPct(appData.pcod, 'pcod');
+    const skinPct = calcPct(appData.skin, 'skin');
+    const hairPct = calcPct(appData.hair, 'hair');
+    const mealsPct = calcPct(appData.meals, 'meal');
+
+    const styleHabitIds = (state.habits || []).filter((h) => h.pillar === 'Style').map((h) => h.id);
+    const styleSteps = doneWellness.filter((id) => id.startsWith('style-')).length;
+    const styleTotal = Math.max(1, appData.style.length);
+    const styleHabitBonus = styleHabitIds.some((id) => doneHabits.includes(id)) ? 1 : 0;
+    const stylePct = Math.min(100, Math.round(((styleSteps + styleHabitBonus) / styleTotal) * 100));
+
+    pillarPcodPct.textContent = `${pcodPct}%`;
+    pillarPcodBar.style.width = `${pcodPct}%`;
+    pillarSkinPct.textContent = `${skinPct}%`;
+    pillarSkinBar.style.width = `${skinPct}%`;
+    pillarHairPct.textContent = `${hairPct}%`;
+    pillarHairBar.style.width = `${hairPct}%`;
+    pillarMealsPct.textContent = `${mealsPct}%`;
+    pillarMealsBar.style.width = `${mealsPct}%`;
+    pillarStylePct.textContent = `${stylePct}%`;
+    pillarStyleBar.style.width = `${stylePct}%`;
+  }
+
+  function renderSchedule() {
+    const todayStr = getLocalDateString();
+    const baseDate = new Date(`${todayStr}T00:00:00`);
+    const dayOfWeek = baseDate.getDay(); // 0=Sun..6=Sat
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const mondayStr = shiftDateString(todayStr, mondayOffset);
+    const monthLabel = new Date(`${selectedScheduleDate}T00:00:00`).toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric'
+    });
+    scheduleMonthLabelEl.textContent = monthLabel;
+
+    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    weekDateStripEl.innerHTML = '';
+    for (let i = 0; i < 7; i += 1) {
+      const dStr = shiftDateString(mondayStr, i);
+      const dayNum = Number(dStr.split('-')[2]);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `day-pill${dStr === selectedScheduleDate ? ' active' : ''}`;
+      btn.innerHTML = `<span>${dayNames[i]}</span><strong>${dayNum}</strong>`;
+      btn.addEventListener('click', () => {
+        selectedScheduleDate = dStr;
+        renderSchedule();
+      });
+      weekDateStripEl.appendChild(btn);
+    }
+
+    const doneSlots = (state.scheduleCompletions && state.scheduleCompletions[selectedScheduleDate]) || [];
+    scheduleTimelineEl.innerHTML = '';
+    appData.schedule.forEach((slot) => {
+      const isDone = doneSlots.includes(slot.id);
+      const isExpanded = expandedScheduleId === slot.id;
+
+      const row = document.createElement('div');
+      row.className = 'timeline-row';
+
+      const hourEl = document.createElement('div');
+      hourEl.className = 'timeline-hour';
+      hourEl.textContent = slot.time;
+
+      const card = document.createElement('div');
+      card.className = `timeline-card${isExpanded ? ' highlighted' : ''}${isDone ? ' done' : ''}`;
+
+      const top = document.createElement('div');
+      top.className = 'row-between';
+
+      const left = document.createElement('div');
+      left.className = 'check-main';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'round-checkbox';
+      cb.checked = isDone;
+      cb.addEventListener('change', () => {
+        state = toggleScheduleSlotForDate(state, slot.id, selectedScheduleDate).state;
+        saveState();
+        renderSchedule();
+      });
+
+      const info = document.createElement('div');
+      info.className = 'check-text-wrap';
+      info.style.cursor = 'pointer';
+      info.innerHTML = `<span class="check-title">${slot.title}</span><span class="check-meta">${slot.tag}</span>`;
+      info.addEventListener('click', () => {
+        expandedScheduleId = isExpanded ? null : slot.id;
+        renderSchedule();
+      });
+
+      left.append(cb, info);
+      const chevron = document.createElement('button');
+      chevron.type = 'button';
+      chevron.className = 'text-link-btn';
+      chevron.textContent = isExpanded ? '▾' : '›';
+      chevron.addEventListener('click', () => {
+        expandedScheduleId = isExpanded ? null : slot.id;
+        renderSchedule();
+      });
+
+      top.append(left, chevron);
+      card.appendChild(top);
+
+      if (isExpanded) {
+        const detail = document.createElement('div');
+        detail.className = 'timeline-detail-box';
+        detail.textContent = slot.detail;
+        card.appendChild(detail);
+      }
+
+      row.append(hourEl, card);
+      scheduleTimelineEl.appendChild(row);
+    });
+  }
+
+  function addGuideItemToHabits(title, pillar, xp = 15) {
+    const res = addHabitToState(state, title, pillar, 'Daily', xp);
+    if (!res.added) {
+      showToast('Already in your Daily Habits!');
+      return;
+    }
+    state = res.state;
+    saveState();
+    renderAll();
+    showToast(`Added "${title}" to Daily Habits!`);
+  }
+
+  function renderWellnessGuides(today) {
+    const doneWellness = (state.wellnessCompletions && state.wellnessCompletions[today]) || [];
+
+    // 1. PCOD Workout Steps
+    const activeStep = appData.pcod[activePcodStepIdx] || appData.pcod[0];
+    if (activeStep) {
+      pcodActiveStepTitleEl.textContent = `Step ${activePcodStepIdx + 1}: ${activeStep.title}`;
+      pcodActiveStepBenefitEl.textContent = `${activeStep.reps} · ${activeStep.benefit}`;
+      pcodStepTimerEl.textContent = formatClock(pcodStepSeconds);
+    }
+
+    pcodStepsListEl.innerHTML = '';
+    appData.pcod.forEach((step, idx) => {
+      const isDone = doneWellness.includes(step.id);
+      const card = document.createElement('article');
+      card.className = `guide-card${isDone ? ' is-now' : ''}`;
+      card.innerHTML = `
+        <div class="row-between">
+          <span class="pill-tag pill-sage">Step ${idx + 1} · ${step.durationLabel}</span>
+          <span class="muted-xs">${step.reps}</span>
+        </div>
+        <h4>${step.title}</h4>
+        <p class="card-sub">${step.benefit}</p>
+      `;
+
+      const foot = document.createElement('div');
+      foot.className = 'inline-actions wrap-row';
+
+      const timerBtn = document.createElement('button');
+      timerBtn.type = 'button';
+      timerBtn.className = 'btn-soft btn-sm';
+      timerBtn.textContent = '⏱ Load Timer';
+      timerBtn.addEventListener('click', () => {
+        stopPcodTimer();
+        activePcodStepIdx = idx;
+        pcodStepSeconds = step.durationSec;
+        renderWellnessGuides(today);
+      });
+
+      const doneBtn = document.createElement('button');
+      doneBtn.type = 'button';
+      doneBtn.className = isDone ? 'btn-dark btn-sm' : 'btn-soft btn-sm';
+      doneBtn.textContent = isDone ? '✓ Done Today' : 'Mark Done';
+      doneBtn.addEventListener('click', () => {
+        state = toggleWellnessStepForDate(state, step.id, today).state;
+        saveState();
+        renderAll();
+      });
+
+      const habBtn = document.createElement('button');
+      habBtn.type = 'button';
+      habBtn.className = 'text-link-btn';
+      habBtn.textContent = '+ Habit';
+      habBtn.addEventListener('click', () => addGuideItemToHabits(step.title, 'PCOD Workout', 20));
+
+      foot.append(timerBtn, doneBtn, habBtn);
+      card.appendChild(foot);
+      pcodStepsListEl.appendChild(card);
+    });
+
+    // 2. Clear Skin Tips
+    skinTipsListEl.innerHTML = '';
+    appData.skin.forEach((item) => {
+      const isDone = doneWellness.includes(item.id);
+      const card = document.createElement('article');
+      card.className = `guide-card${isDone ? ' is-now' : ''}`;
+      card.innerHTML = `
+        <div class="row-between">
+          <span class="pill-tag pill-sage">${item.type}</span>
+          <span class="muted-xs">${item.frequency}</span>
+        </div>
+        <h4>${item.title}</h4>
+        <p class="card-sub">${item.howTo}</p>
+        <p class="muted-xs">Tip: ${item.tip}</p>
+      `;
+      const foot = document.createElement('div');
+      foot.className = 'inline-actions';
+      const doneBtn = document.createElement('button');
+      doneBtn.type = 'button';
+      doneBtn.className = isDone ? 'btn-dark btn-sm' : 'btn-soft btn-sm';
+      doneBtn.textContent = isDone ? '✓ Done Today' : 'Mark Done';
+      doneBtn.addEventListener('click', () => {
+        state = toggleWellnessStepForDate(state, item.id, today).state;
+        saveState();
+        renderAll();
+      });
+      const habBtn = document.createElement('button');
+      habBtn.type = 'button';
+      habBtn.className = 'text-link-btn';
+      habBtn.textContent = '+ Add to Habits';
+      habBtn.addEventListener('click', () => addGuideItemToHabits(item.title, 'Clear Skin', 15));
+      foot.append(doneBtn, habBtn);
+      card.appendChild(foot);
+      skinTipsListEl.appendChild(card);
+    });
+
+    // 3. Long Hair & Hair Fall Tips
+    hairTipsListEl.innerHTML = '';
+    appData.hair.forEach((item) => {
+      const isDone = doneWellness.includes(item.id);
+      const card = document.createElement('article');
+      card.className = `guide-card${isDone ? ' is-now' : ''}`;
+      card.innerHTML = `
+        <div class="row-between">
+          <span class="pill-tag pill-sage">${item.type}</span>
+          <span class="muted-xs">${item.frequency}</span>
+        </div>
+        <h4>${item.title}</h4>
+        <p class="card-sub">${item.howTo}</p>
+        <p class="muted-xs">Why: ${item.tip}</p>
+      `;
+      const foot = document.createElement('div');
+      foot.className = 'inline-actions';
+      const doneBtn = document.createElement('button');
+      doneBtn.type = 'button';
+      doneBtn.className = isDone ? 'btn-dark btn-sm' : 'btn-soft btn-sm';
+      doneBtn.textContent = isDone ? '✓ Done Today' : 'Mark Done';
+      doneBtn.addEventListener('click', () => {
+        state = toggleWellnessStepForDate(state, item.id, today).state;
+        saveState();
+        renderAll();
+      });
+      const habBtn = document.createElement('button');
+      habBtn.type = 'button';
+      habBtn.className = 'text-link-btn';
+      habBtn.textContent = '+ Add to Habits';
+      habBtn.addEventListener('click', () => addGuideItemToHabits(item.title, 'Long Hair', 15));
+      foot.append(doneBtn, habBtn);
+      card.appendChild(foot);
+      hairTipsListEl.appendChild(card);
+    });
+
+    // 4. Meals & What to Eat Next
+    const currentMeal = getNextMealSlot(appData.meals);
+    if (currentMeal) {
+      mealsNowHeadingEl.textContent = currentMeal.slot;
+      mealsNowGoalEl.textContent = `${currentMeal.goal} — Try: ${currentMeal.options[0]}`;
+      mealsNowTimeEl.textContent = currentMeal.timeLabel;
+    }
+
+    mealsTimelineListEl.innerHTML = '';
+    appData.meals.forEach((meal) => {
+      const isNow = currentMeal && currentMeal.id === meal.id;
+      const isDone = doneWellness.includes(meal.id);
+      const card = document.createElement('article');
+      card.className = `guide-card${isNow ? ' is-now' : ''}`;
+
+      const optionsHtml = meal.options.map((opt) => `<li>${opt}</li>`).join('');
+      card.innerHTML = `
+        <div class="row-between">
+          <span class="pill-tag ${isNow ? 'pill-gold' : 'pill-sage'}">${isNow ? 'Eat Next' : meal.slot}</span>
+          <span class="muted-xs">${meal.timeLabel}</span>
+        </div>
+        <h4>${meal.slot}</h4>
+        <p class="card-sub">${meal.goal}</p>
+        <ul>${optionsHtml}</ul>
+        <p class="muted-xs">Avoid: ${meal.avoid}</p>
+      `;
+
+      const foot = document.createElement('div');
+      foot.className = 'inline-actions';
+      const doneBtn = document.createElement('button');
+      doneBtn.type = 'button';
+      doneBtn.className = isDone ? 'btn-dark btn-sm' : 'btn-soft btn-sm';
+      doneBtn.textContent = isDone ? '✓ Logged Today' : 'Log Meal';
+      doneBtn.addEventListener('click', () => {
+        state = toggleWellnessStepForDate(state, meal.id, today).state;
+        saveState();
+        renderAll();
+      });
+      foot.appendChild(doneBtn);
+      card.appendChild(foot);
+      mealsTimelineListEl.appendChild(card);
+    });
+
+    // 5. Dressing Sense
+    styleGuideListEl.innerHTML = '';
+    appData.style.forEach((item) => {
+      const isDone = doneWellness.includes(item.id);
+      const card = document.createElement('article');
+      card.className = `guide-card${isDone ? ' is-now' : ''}`;
+      const swatches = item.palette.map((c) => `<span class="swatch-dot" style="background:${c}"></span>`).join('');
+      card.innerHTML = `
+        <div class="row-between">
+          <span class="pill-tag pill-sage">${item.occasion}</span>
+          <div class="swatches-row" aria-label="Color palette">${swatches}</div>
+        </div>
+        <h4>${item.title}</h4>
+        <p class="card-sub">${item.formula}</p>
+        <p class="muted-xs">Rule: ${item.rule}</p>
+      `;
+      const foot = document.createElement('div');
+      foot.className = 'inline-actions';
+      const doneBtn = document.createElement('button');
+      doneBtn.type = 'button';
+      doneBtn.className = isDone ? 'btn-dark btn-sm' : 'btn-soft btn-sm';
+      doneBtn.textContent = isDone ? '✓ Styled Today' : 'Use This Look';
+      doneBtn.addEventListener('click', () => {
+        state = toggleWellnessStepForDate(state, item.id, today).state;
+        saveState();
+        renderAll();
+      });
+      const habBtn = document.createElement('button');
+      habBtn.type = 'button';
+      habBtn.className = 'text-link-btn';
+      habBtn.textContent = '+ Night Prep Habit';
+      habBtn.addEventListener('click', () => addGuideItemToHabits(`Plan ${item.occasion} outfit the night before`, 'Style', 15));
+      foot.append(doneBtn, habBtn);
+      card.appendChild(foot);
+      styleGuideListEl.appendChild(card);
+    });
+  }
+
   function renderHeatmap(container, daysCount = 30) {
     container.innerHTML = '';
     const today = getLocalDateString();
@@ -1212,7 +1637,7 @@ if (typeof document !== 'undefined') {
       if (score >= 6) cell.classList.add('lvl-3');
       else if (score >= 3) cell.classList.add('lvl-2');
       else if (score >= 1) cell.classList.add('lvl-1');
-      cell.title = `${dateStr}: ${log.tasksDone} tasks, ${log.focusMinutes}m focus, ${log.quizCorrect} quiz, ${log.commDone} comm`;
+      cell.title = `${dateStr}: ${log.tasksDone} tasks/habits, ${log.focusMinutes}m focus`;
       container.appendChild(cell);
     }
 
@@ -1224,79 +1649,63 @@ if (typeof document !== 'undefined') {
     const info = calculateLevelInfo(state.xp);
     const dayLog = getDayLog(state, today);
     const dayLabel = state.streak === 1 ? 'day' : 'days';
+    const name = state.userName || 'Khushi';
 
-    // Topbar & Sidebar
-    topbarLevelEl.textContent = `Lv. ${info.level}`;
-    topbarStreakEl.textContent = `${state.streak}d`;
+    // Sidebar & Topbar
     sideLevelBadgeEl.textContent = `Lv. ${info.level} ${info.title}`;
     sideXpTextEl.textContent = `${info.xpInLevel} / ${info.xpForNext} XP`;
     sideXpFillEl.style.width = `${info.xpInLevel}%`;
     sideStreakTextEl.textContent = `${state.streak}d streak`;
-
     const hasToken = Boolean(state.brainBreakToken);
     headerTokenBadgeEl.classList.toggle('hidden', !hasToken);
     sideTokenPillEl.classList.toggle('hidden', !hasToken);
-    gamesTokenBannerEl.classList.toggle('hidden', !hasToken);
-    overviewTokenChipEl.textContent = hasToken ? '⚡ 2x XP Active' : '1x XP';
-    overviewTokenChipEl.className = hasToken ? 'chip chip-gold' : 'chip chip-soft';
-    brainBreakSubEl.textContent = hasToken
-      ? 'Brain Break Token active! Your next game reward is doubled.'
-      : 'Complete a Focus Sprint to unlock 2x XP!';
 
-    // Rollover Banner
+    // Home Greeting & Hero Progress
+    greetingKickerEl.textContent = getTimeGreetingWord();
+    userDisplayNameEl.textContent = name;
+    avatarInitialEl.textContent = name.charAt(0).toUpperCase();
+    profileNameInputEl.value = name;
+
     const rolloverTasks = getRolloverCandidates(state, today);
     rolloverBannerEl.classList.toggle('hidden', rolloverTasks.length === 0);
     if (rolloverTasks.length > 0) {
       rolloverTextEl.textContent = `You have ${rolloverTasks.length} unfinished Top 3 ${rolloverTasks.length === 1 ? 'task' : 'tasks'} from an earlier day.`;
     }
 
-    // Overview Hero & Momentum
-    todayDateChipEl.textContent = today;
-    heroGreetingEl.textContent = formatTimeGreeting();
-    greetingChipEl.textContent = state.streak > 0 ? `🔥 ${state.streak}-day streak` : 'Daily Focus';
-
+    const doneHabitsToday = (state.habitCompletions && state.habitCompletions[today]) || [];
+    const totalHabits = (state.habits || []).length;
+    const completedHabits = (state.habits || []).filter((h) => doneHabitsToday.includes(h.id)).length;
     const top3Tasks = state.tasks.filter((t) => t.bucket === 'top3');
-    const top3Completed = top3Tasks.filter((t) => t.completed).length;
-    const totalTop3Mins = top3Tasks.reduce((sum, t) => sum + (t.durationMins || 25), 0);
+    const completedTop3 = top3Tasks.filter((t) => t.completed).length;
 
-    const ringProgress = top3Completed / TOP3_LIMIT;
-    const circumference = 314.16;
-    heroRingFgEl.style.strokeDashoffset = String(circumference * (1 - ringProgress));
-    heroRingValueEl.textContent = `${top3Completed}/${TOP3_LIMIT}`;
+    const totalHeroItems = totalHabits + top3Tasks.length;
+    const doneHeroItems = completedHabits + completedTop3;
+    const heroPct = totalHeroItems > 0 ? Math.round((doneHeroItems / totalHeroItems) * 100) : 0;
+    heroProgressRatioEl.textContent = `${doneHeroItems} / ${totalHeroItems}`;
+    heroProgressFillEl.style.width = `${heroPct}%`;
 
-    overviewFreezeChipEl.textContent = `${state.streakFreezes || 0} Freeze${state.streakFreezes === 1 ? '' : 's'}`;
-    overviewStreakEl.textContent = `${state.streak} ${dayLabel}`;
-    overviewFocusMinsEl.textContent = `${dayLog.focusMinutes}m`;
-    overviewLevelBadgeEl.textContent = `Lv. ${info.level} ${info.title}`;
-    overviewXpTextEl.textContent = `${info.xpInLevel} / ${info.xpForNext} XP`;
-    overviewXpFillEl.style.width = `${info.xpInLevel}%`;
-    overviewTop3SubEl.textContent = `${top3Tasks.length}/${TOP3_LIMIT} slots · ~${totalTop3Mins}m planned`;
+    // What to Eat Next on Home
+    const nextMeal = getNextMealSlot(appData.meals);
+    if (nextMeal) {
+      eatNextSlotChipEl.textContent = `Eat Next · ${nextMeal.timeLabel}`;
+      eatNextTitleEl.textContent = nextMeal.slot;
+      eatNextSuggestionEl.textContent = nextMeal.options[0];
+    }
 
+    renderPillarProgress(today);
+    renderHomeHabits(today);
+
+    // Home Today's Tasks
+    homeTasksCountEl.textContent = `${state.tasks.length} ${state.tasks.length === 1 ? 'task' : 'tasks'}`;
     renderTaskList(
-      overviewTop3ListEl,
-      top3Tasks,
-      'No Top 3 priorities yet. Add one above or click "Load Sample Day"!',
+      homeTasksListEl,
+      top3Tasks.length > 0 ? top3Tasks : state.tasks.slice(0, 3),
+      'No tasks yet. Click + to add a priority or click "Load sample"!',
       { compact: true }
     );
 
-    // Daily Quests
-    const questInfo = computeDailyQuests(state, today);
-    questsProgressChipEl.textContent = `${questInfo.completedCount}/3`;
-    dailyQuestsListEl.innerHTML = '';
-    questInfo.quests.forEach((q) => {
-      const li = document.createElement('li');
-      li.className = `quest-row${q.done ? ' done' : ''}`;
-      const title = document.createElement('span');
-      title.className = 'quest-title';
-      title.textContent = `${q.done ? '✓ ' : ''}${q.title}`;
-      const prog = document.createElement('span');
-      prog.className = 'quest-progress';
-      prog.textContent = `${q.current}/${q.target}`;
-      li.append(title, prog);
-      dailyQuestsListEl.appendChild(li);
-    });
-
-    // Tasks View
+    // Focus View: Tasks & Backlog
+    const totalTop3Mins = top3Tasks.reduce((sum, t) => sum + (t.durationMins || 25), 0);
     top3SlotsLabelEl.textContent = `${top3Tasks.length}/${TOP3_LIMIT}`;
     tasksTop3MetaEl.textContent = `Max ${TOP3_LIMIT} priorities · ~${totalTop3Mins}m total · +25 XP each`;
     renderTaskList(top3ListEl, top3Tasks, 'No Top 3 priorities yet. Add one above!');
@@ -1311,16 +1720,11 @@ if (typeof document !== 'undefined') {
       const matchesSearch = !searchQuery || task.text.toLowerCase().includes(searchQuery);
       return matchesFilter && matchesSearch;
     });
-    renderTaskList(
-      backlogListEl,
-      backlogFiltered,
-      searchQuery ? 'No matching backlog tasks.' : 'Backlog is empty.'
-    );
-
+    renderTaskList(backlogListEl, backlogFiltered, searchQuery ? 'No matching backlog tasks.' : 'Backlog is empty.');
     const activeTotal = state.tasks.filter((t) => !t.completed).length;
     remainingSummaryEl.textContent = `${activeTotal} active ${activeTotal === 1 ? 'task' : 'tasks'}`;
 
-    // Focus Sprint Task Dropdown & Today Stats
+    // Sprint Selector
     const activeTasks = state.tasks.filter((t) => !t.completed);
     const prevSelected = sprintTaskSelectEl.value;
     sprintTaskSelectEl.innerHTML = '<option value="">Free Focus (no task linked)</option>';
@@ -1339,14 +1743,13 @@ if (typeof document !== 'undefined') {
       linkedTaskId = '';
     }
     updateSprintTaskLabel();
-    focusSprintsTodayEl.textContent = String(dayLog.sprintsDone);
-    focusMinutesTodayEl.textContent = `${dayLog.focusMinutes}m`;
+    sprintTodayLabelEl.textContent = `${dayLog.sprintsDone} sprint${dayLog.sprintsDone === 1 ? '' : 's'} today`;
 
-    // Analytics & Heatmaps
-    const activeDays30 = renderHeatmap(overviewHeatmapEl, 30);
-    renderHeatmap(analyticsHeatmapEl, 30);
-    heatmapSummarySubEl.textContent = `${activeDays30} active day${activeDays30 === 1 ? '' : 's'} in the last 30 days`;
+    // Schedule & Wellness
+    renderSchedule();
+    renderWellnessGuides(today);
 
+    // Progress & Analytics
     levelBadgeEl.textContent = `Lv. ${info.level} ${info.title}`;
     xpTextEl.textContent = `${info.xpInLevel} / ${info.xpForNext} XP`;
     xpFillEl.style.width = `${info.xpInLevel}%`;
@@ -1363,14 +1766,18 @@ if (typeof document !== 'undefined') {
     totalFocusValueEl.textContent = `${totalFocusMins}m`;
     quizAccuracyValueEl.textContent = totalQuizQ > 0 ? `${Math.round((totalQuizRight / totalQuizQ) * 100)}%` : '—';
 
-    const skills = state.skillXp || { execution: 0, knowledge: 0, communication: 0 };
-    const maxSkill = Math.max(100, skills.execution, skills.knowledge, skills.communication);
-    skillExecValEl.textContent = `${skills.execution} pts`;
-    skillGkValEl.textContent = `${skills.knowledge} pts`;
-    skillCommValEl.textContent = `${skills.communication} pts`;
-    skillExecBarEl.style.width = `${Math.round((skills.execution / maxSkill) * 100)}%`;
-    skillGkBarEl.style.width = `${Math.round((skills.knowledge / maxSkill) * 100)}%`;
-    skillCommBarEl.style.width = `${Math.round((skills.communication / maxSkill) * 100)}%`;
+    const questInfo = computeDailyQuests(state, today);
+    questsProgressChipEl.textContent = `${questInfo.completedCount}/3`;
+    dailyQuestsListEl.innerHTML = '';
+    questInfo.quests.forEach((q) => {
+      const li = document.createElement('li');
+      li.className = `check-card${q.done ? ' done' : ''}`;
+      li.innerHTML = `<span class="check-title">${q.done ? '✓ ' : ''}${q.title}</span><span class="muted-xs">${q.current}/${q.target}</span>`;
+      dailyQuestsListEl.appendChild(li);
+    });
+
+    const activeDays30 = renderHeatmap(analyticsHeatmapEl, 30);
+    heatmapSummarySubEl.textContent = `${activeDays30} active day${activeDays30 === 1 ? '' : 's'} in the last 30 days`;
 
     badgesGridEl.innerHTML = '';
     evaluateBadges(state).forEach((badge) => {
@@ -1388,7 +1795,46 @@ if (typeof document !== 'undefined') {
   }
 
   // ==========================================================================
-  // Task Handlers (Add, Edit Modal, Filter, Search, Rollover, Sample Day)
+  // PCOD Guided Timer
+  // ==========================================================================
+  function stopPcodTimer() {
+    clearInterval(pcodInterval);
+    pcodInterval = null;
+    pcodTimerToggleBtn.textContent = 'Start';
+  }
+
+  pcodTimerToggleBtn.addEventListener('click', () => {
+    if (pcodInterval) {
+      stopPcodTimer();
+      return;
+    }
+    pcodTimerToggleBtn.textContent = 'Pause';
+    pcodInterval = setInterval(() => {
+      pcodStepSeconds -= 1;
+      pcodStepTimerEl.textContent = formatClock(pcodStepSeconds);
+      if (pcodStepSeconds <= 0) {
+        stopPcodTimer();
+        playCompletionChime();
+        const step = appData.pcod[activePcodStepIdx];
+        if (step) {
+          state = toggleWellnessStepForDate(state, step.id).state;
+          saveState();
+          renderAll();
+        }
+        showToast('Workout step complete! Great job!');
+      }
+    }, 1000);
+  });
+
+  pcodTimerResetBtn.addEventListener('click', () => {
+    stopPcodTimer();
+    const step = appData.pcod[activePcodStepIdx];
+    pcodStepSeconds = step ? step.durationSec : 120;
+    pcodStepTimerEl.textContent = formatClock(pcodStepSeconds);
+  });
+
+  // ==========================================================================
+  // Task, Quick-Add, Brain Dump, Edit Modal, Rollover & Demo Handlers
   // ==========================================================================
   function handleAddTask(rawText, bucket, durationMins) {
     const res = addTaskToState(state, rawText, bucket, undefined, durationMins);
@@ -1399,26 +1845,48 @@ if (typeof document !== 'undefined') {
     state = res.state;
     saveState();
     renderAll();
-    if (res.fallbackToBacklog) {
-      showToast('Top 3 is full — added to Backlog!');
-    } else {
-      showToast(`Added to ${res.task.bucket === 'top3' ? 'Top 3' : 'Backlog'}.`);
-    }
+    showToast(res.fallbackToBacklog ? 'Top 3 is full — added to Backlog!' : `Added to ${res.task.bucket === 'top3' ? 'Top 3' : 'Backlog'}.`);
     return true;
   }
-
-  quickTaskFormEl.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (handleAddTask(quickTaskInputEl.value, 'top3', quickTaskDurationEl.value)) {
-      quickTaskInputEl.value = '';
-    }
-  });
 
   taskFormEl.addEventListener('submit', (e) => {
     e.preventDefault();
     if (handleAddTask(taskInputEl.value, taskBucketEl.value, taskDurationEl.value)) {
       taskInputEl.value = '';
     }
+  });
+
+  fabQuickAddBtn.addEventListener('click', () => {
+    quickAddModalEl.classList.remove('hidden');
+    quickAddInputEl.focus();
+  });
+
+  quickAddCancelBtn.addEventListener('click', () => quickAddModalEl.classList.add('hidden'));
+  quickAddModalEl.addEventListener('click', (e) => {
+    if (e.target === quickAddModalEl) quickAddModalEl.classList.add('hidden');
+  });
+
+  quickAddFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const kind = quickAddKindEl.value;
+    const text = quickAddInputEl.value.trim();
+    if (!text) return;
+
+    if (kind === 'habit') {
+      const res = addHabitToState(state, text, quickAddPillarEl.value, 'Daily', 15);
+      if (res.added) {
+        state = res.state;
+        saveState();
+        renderAll();
+        showToast('New daily habit added!');
+      } else {
+        showToast('That habit already exists.');
+      }
+    } else {
+      handleAddTask(text, kind === 'task-top3' ? 'top3' : 'backlog', 25);
+    }
+    quickAddInputEl.value = '';
+    quickAddModalEl.classList.add('hidden');
   });
 
   document.querySelectorAll('.filter-btn').forEach((btn) => {
@@ -1444,20 +1912,15 @@ if (typeof document !== 'undefined') {
     state = clearCompletedFromState(state);
     saveState();
     renderAll();
-    showToast(`Cleared ${completedCount} completed task${completedCount === 1 ? '' : 's'}.`);
+    showToast(`Cleared ${completedCount} completed.`);
   });
 
-  // Brain Dump Drawer
   brainDumpToggleBtn.addEventListener('click', () => {
     brainDumpPanelEl.classList.toggle('hidden');
-    if (!brainDumpPanelEl.classList.contains('hidden')) {
-      brainDumpInputEl.focus();
-    }
+    if (!brainDumpPanelEl.classList.contains('hidden')) brainDumpInputEl.focus();
   });
 
-  brainDumpCloseBtn.addEventListener('click', () => {
-    brainDumpPanelEl.classList.add('hidden');
-  });
+  brainDumpCloseBtn.addEventListener('click', () => brainDumpPanelEl.classList.add('hidden'));
 
   brainDumpApplyBtn.addEventListener('click', () => {
     const res = applyBrainDumpToState(state, brainDumpInputEl.value);
@@ -1470,7 +1933,7 @@ if (typeof document !== 'undefined') {
     renderAll();
     brainDumpInputEl.value = '';
     brainDumpPanelEl.classList.add('hidden');
-    showToast(`Organized ${res.addedCount} tasks (${res.top3Added} in Top 3, ${res.backlogAdded} in Backlog)!`);
+    showToast(`Organized ${res.addedCount} tasks (${res.top3Added} in Top 3)!`);
   });
 
   // Edit Modal + Subtasks
@@ -1483,7 +1946,7 @@ if (typeof document !== 'undefined') {
       txt.textContent = `${sub.done ? '✓ ' : '• '}${sub.text}`;
       const rmBtn = document.createElement('button');
       rmBtn.type = 'button';
-      rmBtn.className = 'mini-action-btn delete';
+      rmBtn.className = 'mini-action-btn';
       rmBtn.textContent = '×';
       rmBtn.addEventListener('click', () => {
         draftSubtasks.splice(idx, 1);
@@ -1497,11 +1960,7 @@ if (typeof document !== 'undefined') {
   function addDraftSubtask() {
     const text = editSubtaskInputEl.value.trim();
     if (!text) return;
-    draftSubtasks.push({
-      id: `sub-${Date.now()}-${Math.random().toString(16).slice(2, 5)}`,
-      text,
-      done: false
-    });
+    draftSubtasks.push({ id: `sub-${Date.now()}-${Math.random().toString(16).slice(2, 5)}`, text, done: false });
     editSubtaskInputEl.value = '';
     renderDraftSubtasks();
   }
@@ -1538,13 +1997,7 @@ if (typeof document !== 'undefined') {
   editTaskFormEl.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!editingTaskId) return;
-    const res = editTaskInState(
-      state,
-      editingTaskId,
-      editTaskInputEl.value,
-      editTaskDurationEl.value,
-      draftSubtasks
-    );
+    const res = editTaskInState(state, editingTaskId, editTaskInputEl.value, editTaskDurationEl.value, draftSubtasks);
     if (res.edited) {
       state = res.state;
       saveState();
@@ -1554,12 +2007,11 @@ if (typeof document !== 'undefined') {
     closeEditModal();
   });
 
-  // Morning Rollover
   rolloverKeepBtn.addEventListener('click', () => {
     state = { ...state, rolloverDismissedDate: getLocalDateString() };
     saveState();
     renderAll();
-    showToast('Keeping your Top 3 locked in for today!');
+    showToast('Keeping your Top 3 for today!');
   });
 
   rolloverBacklogBtn.addEventListener('click', () => {
@@ -1575,43 +2027,35 @@ if (typeof document !== 'undefined') {
     showToast('Moved unfinished tasks to Backlog.');
   });
 
-  // Load Sample Student Day
   loadDemoBtn.addEventListener('click', () => {
-    const sampleTop3 = [
-      { text: 'Finish 25m DBMS normalization review', bucket: 'top3', mins: 25 },
+    const samples = [
+      { text: 'Revise DBMS normalization notes', bucket: 'top3', mins: 25 },
       { text: 'Practice 60s project pitch for viva', bucket: 'top3', mins: 15 },
-      { text: 'Solve 2 JavaScript array problems', bucket: 'top3', mins: 45 }
-    ];
-    const sampleBacklog = [
-      { text: 'Email internship follow-up note', bucket: 'backlog', mins: 15 },
-      { text: 'Clean up GitHub README screenshots', bucket: 'backlog', mins: 25 }
+      { text: 'Prep oats + flaxseed breakfast bowl', bucket: 'top3', mins: 15 },
+      { text: 'Soak methi seeds for tomorrow morning', bucket: 'backlog', mins: 15 }
     ];
     let nextState = state;
-    [...sampleTop3, ...sampleBacklog].forEach((item, idx) => {
-      nextState = addTaskToState(
-        nextState,
-        item.text,
-        item.bucket,
-        `demo-${Date.now()}-${idx}`,
-        item.mins
-      ).state;
+    samples.forEach((item, idx) => {
+      nextState = addTaskToState(nextState, item.text, item.bucket, `demo-${Date.now()}-${idx}`, item.mins).state;
     });
     state = nextState;
     saveState();
     renderAll();
-    showToast('Sample day loaded! Try completing a task or Focus Sprint.');
+    showToast('Sample tasks loaded!');
+  });
+
+  saveNameBtn.addEventListener('click', () => {
+    const name = profileNameInputEl.value.trim();
+    if (!name) return;
+    state = { ...state, userName: name };
+    saveState();
+    renderAll();
+    showToast(`Updated greeting name to ${name}!`);
   });
 
   // ==========================================================================
-  // Focus Sprint Controller + Web Audio Soundscape
+  // Focus Sprint + Web Audio
   // ==========================================================================
-  function formatClock(seconds) {
-    const safe = Math.max(0, seconds);
-    const mins = String(Math.floor(safe / 60)).padStart(2, '0');
-    const secs = String(safe % 60).padStart(2, '0');
-    return `${mins}:${secs}`;
-  }
-
   function updateSprintDisplay() {
     sprintDisplayEl.textContent = formatClock(sprintRemainingSeconds);
     const circumference = 590.62;
@@ -1647,21 +2091,10 @@ if (typeof document !== 'undefined') {
       btn.classList.toggle('active', Number(btn.dataset.minutes) === mins && !btn.dataset.mode);
     });
     setSprintPreset(mins, false);
-    navigateToView('focus');
+    openFocusTab('sprint');
     renderAll();
     showToast(`Ready to focus on "${task.text}"`);
   }
-
-  function updateSoundButton() {
-    soundToggleIcon.textContent = soundEnabled ? '🔔' : '🔕';
-  }
-
-  soundToggleBtn.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    localStorage.setItem('focusquest_sound', soundEnabled ? 'on' : 'off');
-    updateSoundButton();
-    showToast(soundEnabled ? 'Focus chimes enabled.' : 'Focus chimes muted.');
-  });
 
   function playCompletionChime() {
     if (!soundEnabled) return;
@@ -1681,7 +2114,7 @@ if (typeof document !== 'undefined') {
       osc.start();
       osc.stop(ctx.currentTime + 0.56);
     } catch {
-      // Audio playback blocked or unavailable
+      // ignore audio block
     }
   }
 
@@ -1695,14 +2128,7 @@ if (typeof document !== 'undefined') {
     playCompletionChime();
     sprintRemainingSeconds = sprintTotalSeconds;
     updateSprintDisplay();
-
-    if (res.questBonusAwarded) {
-      showToast('Sprint complete + Daily Quests bonus! +80 XP & 2x Brain Break!');
-    } else if (res.tokenGranted) {
-      showToast(`Sprint done! +${res.xpEarned} XP & 2x Brain Break unlocked!`);
-    } else {
-      showToast(`Break complete! +${res.xpEarned} XP`);
-    }
+    showToast(res.tokenGranted ? `Sprint complete! +${res.xpEarned} XP & 2x Brain Break unlocked!` : `Break complete! +${res.xpEarned} XP`);
   }
 
   document.querySelectorAll('.sprint-presets .preset-btn').forEach((btn) => {
@@ -1726,9 +2152,7 @@ if (typeof document !== 'undefined') {
     sprintInterval = setInterval(() => {
       sprintRemainingSeconds -= 1;
       updateSprintDisplay();
-      if (sprintRemainingSeconds <= 0) {
-        finishSprintSession();
-      }
+      if (sprintRemainingSeconds <= 0) finishSprintSession();
     }, 1000);
   });
 
@@ -1740,14 +2164,13 @@ if (typeof document !== 'undefined') {
 
   sprintCompleteBtn.addEventListener('click', finishSprintSession);
 
-  // Synthesized Ambient Soundscape (no external audio files)
   function stopAmbientAudio() {
     if (ambientNodes) {
       try {
         ambientNodes.source.stop();
         ambientNodes.ctx.close();
       } catch {
-        // ignore cleanup errors
+        // ignore cleanup
       }
       ambientNodes = null;
     }
@@ -1755,17 +2178,12 @@ if (typeof document !== 'undefined') {
 
   function startAmbientAudio(mode) {
     stopAmbientAudio();
-    ambientMode = mode;
     if (mode === 'off') {
       ambientStatusChipEl.textContent = 'Off';
       return;
     }
-
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) {
-      showToast('Web Audio is not supported in this browser.');
-      return;
-    }
+    if (!AudioCtx) return;
 
     const ctx = new AudioCtx();
     const bufferSize = ctx.sampleRate * 2;
@@ -1812,7 +2230,7 @@ if (typeof document !== 'undefined') {
   });
 
   // ==========================================================================
-  // Brain Games: GK Quiz, Say It Better, 60s Prompt + Live Voice Mic
+  // Brain Games: GK Quiz, Say It Better, 60s Viva Prompt
   // ==========================================================================
   function startNewQuizRound() {
     quizState = {
@@ -1829,26 +2247,18 @@ if (typeof document !== 'undefined') {
 
   function renderQuizStage() {
     gkStageEl.innerHTML = '';
-
     if (quizState.questions.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'empty-state';
-      empty.textContent = 'No questions in this category.';
-      gkStageEl.appendChild(empty);
+      gkStageEl.innerHTML = '<div class="empty-state">No questions in this category.</div>';
       return;
     }
 
     if (quizState.finished) {
       const summary = document.createElement('div');
-      summary.className = 'quiz-summary';
-      summary.innerHTML = `
-        <h3>Round Complete: ${quizState.score} / ${quizState.questions.length}</h3>
-        <p class="card-sub">You earned +${quizState.xpEarned} XP this round.</p>
-      `;
+      summary.innerHTML = `<h3>Score: ${quizState.score} / ${quizState.questions.length}</h3><p class="card-sub">Earned +${quizState.xpEarned} XP this round.</p>`;
       const replayBtn = document.createElement('button');
       replayBtn.type = 'button';
-      replayBtn.className = 'btn btn-primary';
-      replayBtn.style.marginTop = '12px';
+      replayBtn.className = 'btn-dark';
+      replayBtn.style.marginTop = '10px';
       replayBtn.textContent = 'Play Another Round';
       replayBtn.addEventListener('click', startNewQuizRound);
       summary.appendChild(replayBtn);
@@ -1887,24 +2297,12 @@ if (typeof document !== 'undefined') {
         const isCorrect = idx === q.correctIndex;
         if (isCorrect) quizState.score += 1;
 
-        const res = recordGameActivity(state, {
-          kind: 'gk',
-          baseXp: isCorrect ? 10 : 0,
-          questionId: q.id,
-          correct: isCorrect
-        });
+        const res = recordGameActivity(state, { kind: 'gk', baseXp: isCorrect ? 10 : 0, questionId: q.id, correct: isCorrect });
         state = res.state;
         quizState.xpEarned += res.xpEarned;
         saveState();
         renderAll();
-
-        if (res.xpEarned > 0) {
-          showToast(
-            res.usedDoubleXp
-              ? `2x Brain Break! +${res.xpEarned} XP`
-              : `Correct! +${res.xpEarned} XP`
-          );
-        }
+        if (res.xpEarned > 0) showToast(res.usedDoubleXp ? `2x Brain Break! +${res.xpEarned} XP` : `Correct! +${res.xpEarned} XP`);
         renderQuizStage();
       });
 
@@ -1921,20 +2319,18 @@ if (typeof document !== 'undefined') {
 
       const nextBtn = document.createElement('button');
       nextBtn.type = 'button';
-      nextBtn.className = 'btn btn-primary';
+      nextBtn.className = 'btn-dark';
       const isLast = quizState.currentIndex + 1 >= quizState.questions.length;
       nextBtn.textContent = isLast ? 'See Results' : 'Next Question';
       nextBtn.addEventListener('click', () => {
-        if (isLast) {
-          quizState.finished = true;
-        } else {
+        if (isLast) quizState.finished = true;
+        else {
           quizState.currentIndex += 1;
           quizState.answered = false;
           quizState.selectedIndex = null;
         }
         renderQuizStage();
       });
-
       gkStageEl.append(feedback, nextBtn);
     }
   }
@@ -1949,7 +2345,7 @@ if (typeof document !== 'undefined') {
 
     const meta = document.createElement('div');
     meta.className = 'quiz-meta';
-    meta.innerHTML = `<span class="chip chip-accent">${item.context}</span><span>Scenario ${scenarioIndex + 1} / ${appData.scenarios.length}</span>`;
+    meta.innerHTML = `<span class="pill-tag pill-sage">${item.context}</span><span>Scenario ${scenarioIndex + 1}/${appData.scenarios.length}</span>`;
 
     const question = document.createElement('p');
     question.className = 'quiz-question';
@@ -1975,20 +2371,13 @@ if (typeof document !== 'undefined') {
         scenarioAnswered = true;
         scenarioSelectedIndex = idx;
         const isBest = idx === item.bestIndex;
-        const res = recordGameActivity(state, {
-          kind: 'comm',
-          baseXp: isBest ? 15 : 0,
-          correct: isBest
-        });
+        const res = recordGameActivity(state, { kind: 'comm', baseXp: isBest ? 15 : 0, correct: isBest });
         state = res.state;
         saveState();
         renderAll();
-        if (res.xpEarned > 0) {
-          showToast(res.usedDoubleXp ? `2x Brain Break! +${res.xpEarned} XP` : `Great reply! +${res.xpEarned} XP`);
-        }
+        if (res.xpEarned > 0) showToast(res.usedDoubleXp ? `2x Brain Break! +${res.xpEarned} XP` : `Great reply! +${res.xpEarned} XP`);
         renderScenario();
       });
-
       optionsList.appendChild(btn);
     });
 
@@ -2010,7 +2399,6 @@ if (typeof document !== 'undefined') {
     renderScenario();
   });
 
-  // 60s Prompt + Live Speech Recognition + Delivery Coach + Viva Listen
   function updatePromptWordCount() {
     const elapsed = Math.max(0, 60 - promptTimerSeconds);
     const analysis = analyzeSpeakingResponse(promptNotesEl.value, elapsed);
@@ -2032,16 +2420,12 @@ if (typeof document !== 'undefined') {
 
   function stopVoiceRecognition() {
     if (speechRecognition && isRecordingVoice) {
-      try {
-        speechRecognition.stop();
-      } catch {
-        // ignore stop errors
-      }
+      try { speechRecognition.stop(); } catch { /* ignore */ }
     }
     isRecordingVoice = false;
     voiceMicBtn.classList.remove('btn-recording');
     voiceMicBtn.textContent = '🎙 Voice Mic';
-    voiceStatusTextEl.textContent = 'Type notes or use Live Voice Mic';
+    voiceStatusTextEl.textContent = 'Type notes or use Voice Mic';
   }
 
   function toggleVoiceRecognition() {
@@ -2049,10 +2433,9 @@ if (typeof document !== 'undefined') {
       stopVoiceRecognition();
       return;
     }
-
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      voiceStatusTextEl.textContent = 'Voice dictation requires Chrome/Edge; type your notes instead.';
+      voiceStatusTextEl.textContent = 'Voice mic needs Chrome/Edge; type your notes instead.';
       showToast('Speech recognition is not supported in this browser.');
       return;
     }
@@ -2071,16 +2454,12 @@ if (typeof document !== 'undefined') {
       promptNotesEl.value = `${baseText ? `${baseText} ` : ''}${transcript.trim()}`;
       updatePromptWordCount();
     };
-
     speechRecognition.onerror = () => {
       stopVoiceRecognition();
-      showToast('Microphone permission denied or unavailable.');
+      showToast('Microphone unavailable.');
     };
-
     speechRecognition.onend = () => {
-      if (isRecordingVoice) {
-        stopVoiceRecognition();
-      }
+      if (isRecordingVoice) stopVoiceRecognition();
     };
 
     try {
@@ -2110,9 +2489,7 @@ if (typeof document !== 'undefined') {
     timerDisplayEl.textContent = formatClock(promptTimerSeconds);
     promptNotesEl.value = '';
     updatePromptWordCount();
-    promptCheckboxes.forEach((cb) => {
-      cb.checked = false;
-    });
+    promptCheckboxes.forEach((cb) => { cb.checked = false; });
     if (advance && appData.prompts.length > 0) {
       promptIndex = (promptIndex + 1) % appData.prompts.length;
     }
@@ -2164,7 +2541,7 @@ if (typeof document !== 'undefined') {
   });
 
   // ==========================================================================
-  // Shareable Focus Card PNG Generator + JSON Export, Import & Reset
+  // Share Card PNG + Backup Export / Import / Reset
   // ==========================================================================
   shareCardBtn.addEventListener('click', () => {
     const canvas = document.createElement('canvas');
@@ -2180,26 +2557,26 @@ if (typeof document !== 'undefined') {
     const unlockedCount = evaluateBadges(state).filter((b) => b.unlocked).length;
 
     const grad = ctx.createLinearGradient(0, 0, 900, 480);
-    grad.addColorStop(0, '#0b0d14');
-    grad.addColorStop(1, '#1e1638');
+    grad.addColorStop(0, '#191d1a');
+    grad.addColorStop(1, '#364438');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 900, 480);
 
-    ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+    ctx.strokeStyle = 'rgba(245, 244, 239, 0.25)';
     ctx.lineWidth = 3;
     ctx.strokeRect(24, 24, 852, 432);
 
-    ctx.fillStyle = '#a78bfa';
-    ctx.font = '600 20px Inter, Segoe UI, sans-serif';
-    ctx.fillText('FOCUSQUEST · DAILY MOMENTUM CARD', 56, 78);
+    ctx.fillStyle = '#ced9c9';
+    ctx.font = '600 18px Plus Jakarta Sans, Segoe UI, sans-serif';
+    ctx.fillText('FOCUSQUEST · DAILY WELLNESS & HABITS', 56, 78);
 
-    ctx.fillStyle = '#f3f4f8';
-    ctx.font = '700 44px Inter, Segoe UI, sans-serif';
-    ctx.fillText(`Lv. ${info.level} ${info.title}`, 56, 138);
+    ctx.fillStyle = '#f5f4ef';
+    ctx.font = '700 42px Plus Jakarta Sans, Segoe UI, sans-serif';
+    ctx.fillText(`${state.userName || 'Khushi'} · Lv. ${info.level} ${info.title}`, 56, 138);
 
-    ctx.fillStyle = '#a1a7bb';
-    ctx.font = '500 22px Inter, Segoe UI, sans-serif';
-    ctx.fillText(`Total Earned: ${info.totalXp} XP  ·  ${getLocalDateString()}`, 56, 178);
+    ctx.fillStyle = '#c4c9be';
+    ctx.font = '500 20px Plus Jakarta Sans, Segoe UI, sans-serif';
+    ctx.fillText(`Total XP: ${info.totalXp}  ·  ${getLocalDateString()}`, 56, 178);
 
     const cards = [
       { label: 'DAILY STREAK', value: `${state.streak} days` },
@@ -2210,19 +2587,15 @@ if (typeof document !== 'undefined') {
 
     cards.forEach((c, idx) => {
       const x = 56 + idx * 202;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fillRect(x, 235, 184, 135);
-      ctx.fillStyle = '#a1a7bb';
-      ctx.font = '600 15px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#ced9c9';
+      ctx.font = '600 14px Plus Jakarta Sans, Segoe UI, sans-serif';
       ctx.fillText(c.label, x + 20, 275);
-      ctx.fillStyle = '#f3f4f8';
-      ctx.font = '700 32px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#f5f4ef';
+      ctx.font = '700 30px Plus Jakarta Sans, Segoe UI, sans-serif';
       ctx.fillText(c.value, x + 20, 330);
     });
-
-    ctx.fillStyle = '#70778f';
-    ctx.font = '500 16px Inter, Segoe UI, sans-serif';
-    ctx.fillText('Top 3 Priorities · Focus Sprints · Brain Games', 56, 422);
 
     const link = document.createElement('a');
     link.download = `focusquest-card-${getLocalDateString()}.png`;
@@ -2231,9 +2604,6 @@ if (typeof document !== 'undefined') {
     showToast('Focus Card PNG downloaded!');
   });
 
-  // ==========================================================================
-  // JSON Export, Import & Reset
-  // ==========================================================================
   exportJsonBtn.addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -2252,13 +2622,11 @@ if (typeof document !== 'undefined') {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        if (!parsed || !Array.isArray(parsed.tasks)) {
-          throw new Error('Invalid backup format');
-        }
+        if (!parsed || !Array.isArray(parsed.tasks)) throw new Error('Invalid format');
         state = { ...createInitialState(), ...parsed };
         saveState();
         renderAll();
-        showToast('Backup restored successfully!');
+        showToast('Backup restored!');
       } catch {
         showToast('Invalid FocusQuest JSON file.');
       } finally {
@@ -2269,33 +2637,15 @@ if (typeof document !== 'undefined') {
   });
 
   resetStateBtn.addEventListener('click', () => {
-    if (!window.confirm('Reset all tasks, XP, streaks, and analytics? This cannot be undone.')) {
-      return;
-    }
+    if (!window.confirm('Reset all tasks, habits, XP, and analytics?')) return;
     state = createInitialState();
     saveState();
     renderAll();
     showToast('All data reset.');
   });
 
-  // Keyboard Shortcuts (1-5 views, / to focus quick add)
-  document.addEventListener('keydown', (e) => {
-    const tag = (e.target && e.target.tagName) || '';
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) {
-      return;
-    }
-    const views = ['overview', 'tasks', 'focus', 'games', 'stats'];
-    if (e.key >= '1' && e.key <= '5') {
-      navigateToView(views[Number(e.key) - 1]);
-    } else if (e.key === '/') {
-      e.preventDefault();
-      navigateToView('overview');
-      quickTaskInputEl.focus();
-    }
-  });
-
   // ==========================================================================
-  // Initial Boot & Service Worker
+  // Boot & Service Worker
   // ==========================================================================
   initTheme();
   updateSoundButton();
@@ -2327,6 +2677,12 @@ if (typeof module !== 'undefined' && module.exports) {
     addTaskToState,
     editTaskInState,
     toggleSubtaskInState,
+    addHabitToState,
+    deleteHabitFromState,
+    toggleHabitForDate,
+    toggleWellnessStepForDate,
+    toggleScheduleSlotForDate,
+    getNextMealSlot,
     parseBrainDump,
     applyBrainDumpToState,
     detectCoachingMatch,
