@@ -572,7 +572,7 @@ body {
 /* Horizontal Pillars Carousel */
 .pillars-carousel {
   display: grid;
-  grid-template-columns: repeat(5, minmax(175px, 1fr));
+  grid-template-columns: repeat(6, minmax(168px, 1fr));
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 6px;
@@ -607,6 +607,23 @@ body {
 .cover-hair { background: linear-gradient(135deg, #2a2826, #524b44); color: #fff; }
 .cover-meals { background: linear-gradient(135deg, #dde5d8, #bccbb6); color: #1c281c; }
 .cover-style { background: linear-gradient(135deg, #e7e4de, #ccc7bc); color: #222; }
+.cover-reading { background: linear-gradient(135deg, #e4dfd5, #c8beae); color: #1f1c18; }
+
+.reflection-card {
+  background: var(--bg-sage-soft);
+}
+
+.reflection-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sub-section-title {
+  margin: 6px 0 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
 
 .status-pill {
   display: inline-flex;
@@ -1055,7 +1072,7 @@ textarea:focus {
 
 .full-task-form {
   display: grid;
-  grid-template-columns: 1fr auto auto auto auto;
+  grid-template-columns: 1fr auto auto auto;
   gap: 8px;
 }
 
@@ -1556,7 +1573,7 @@ textarea:focus {
   }
 
   .pillars-carousel {
-    grid-template-columns: repeat(5, 168px);
+    grid-template-columns: repeat(6, 168px);
   }
 
   .stats-grid-4 {

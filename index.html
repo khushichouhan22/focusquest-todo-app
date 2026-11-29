@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>FocusQuest — Daily Habits, Wellness &amp; Top 3</title>
+  <title>FocusQuest — Daily Habits, Wellness &amp; Self-Growth</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -23,7 +23,7 @@
           <div class="brand-mark" aria-hidden="true">FQ</div>
           <div>
             <div class="brand-name">FocusQuest</div>
-            <div class="brand-tag">Habits · Wellness · Focus</div>
+            <div class="brand-tag">Habits · Wellness · Self-Growth</div>
           </div>
         </div>
 
@@ -54,7 +54,7 @@
               <circle cx="12" cy="12" r="9" />
               <path d="M12 7v5l3 2" />
             </svg>
-            <span>Focus &amp; Games</span>
+            <span>Focus &amp; Voice</span>
           </button>
           <button type="button" class="nav-link" data-view="progress">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -77,7 +77,6 @@
           </div>
           <div class="row-between muted-xs">
             <span id="side-streak-text">0d streak</span>
-            <span id="side-token-pill" class="pill-tag pill-gold hidden">2x Brain Break</span>
           </div>
         </div>
 
@@ -90,7 +89,6 @@
 
     <!-- Main Workspace -->
     <div class="workspace">
-      <!-- Botanical Corner Accent (like Schedule mockup) -->
       <svg class="botanical-corner" viewBox="0 0 140 160" aria-hidden="true">
         <path d="M18 158 C24 105, 52 72, 92 48" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.25" />
         <ellipse cx="42" cy="112" rx="18" ry="8" transform="rotate(-35 42 112)" fill="currentColor" opacity="0.16" />
@@ -99,18 +97,16 @@
         <ellipse cx="88" cy="56" rx="14" ry="6" transform="rotate(-40 88 56)" fill="currentColor" opacity="0.14" />
       </svg>
 
-      <!-- Toast -->
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
       <main class="main-content">
         <!-- ================================================================
-             VIEW 1: HOME (Matches Left Reference Mockup)
+             VIEW 1: HOME
              ================================================================ -->
         <section id="view-home" class="view active">
           <header class="editorial-topbar">
             <span class="handwritten-note">Small steps<br />Big results ↗</span>
             <div class="topbar-right-icons">
-              <span id="header-token-badge" class="pill-tag pill-gold hidden">⚡ 2x XP</span>
               <button type="button" id="sound-toggle-btn" class="circle-icon-btn" title="Toggle focus chimes" aria-label="Toggle focus chimes">
                 <span id="sound-toggle-icon">🔔</span>
               </button>
@@ -123,11 +119,10 @@
             </div>
           </header>
 
-          <!-- Greeting -->
           <div class="greeting-block">
             <p class="greeting-kicker" id="greeting-kicker">Good morning,</p>
             <h1 class="greeting-name"><span id="user-display-name">Khushi</span> 👋</h1>
-            <p class="greeting-sub">Build a calm routine for your mind, body &amp; daily goals. One step at a time.</p>
+            <p class="greeting-sub">Build a calm routine for your body, mind, reading &amp; confidence. One step at a time.</p>
           </div>
 
           <!-- Morning Rollover Notice -->
@@ -142,18 +137,18 @@
             </div>
           </div>
 
-          <!-- Dark Hero Banner Card (Matches "This week 3/5" card) -->
-          <article class="hero-dark-card" id="home-hero-card">
+          <!-- Dark Hero Banner Card -->
+          <article class="hero-dark-card">
             <div class="hero-dark-top">
               <div>
-                <span class="hero-eyebrow" id="hero-eyebrow">Today's Routine</span>
+                <span class="hero-eyebrow">Today's Routine</span>
                 <div class="hero-big-stat">
-                  <strong id="hero-progress-ratio">0 / 6</strong>
+                  <strong id="hero-progress-ratio">0 / 8</strong>
                   <span>habits &amp; priorities</span>
                 </div>
               </div>
               <button type="button" id="hero-keep-going-btn" class="hero-link-btn">
-                Keep going &rsaquo;
+                Schedule &rsaquo;
               </button>
             </div>
             <div class="hero-track">
@@ -161,8 +156,8 @@
             </div>
           </article>
 
-          <!-- What to Eat Next Quick Callout -->
-          <article class="eat-next-banner" id="home-eat-next-card">
+          <!-- What to Eat Next Callout -->
+          <article class="eat-next-banner">
             <div class="eat-next-left">
               <span class="pill-tag pill-sage" id="eat-next-slot-chip">What to eat next</span>
               <h3 id="eat-next-title">Balanced Meal</h3>
@@ -171,13 +166,13 @@
             <button type="button" id="open-meals-guide-btn" class="btn-soft btn-sm">Meal Guide &rsaquo;</button>
           </article>
 
-          <!-- Horizontal Current Pillars Carousel (Matches "Current Projects") -->
+          <!-- Horizontal Daily Pillars Carousel -->
           <div class="section-head-row">
             <h2>Daily Pillars</h2>
             <button type="button" id="see-all-pillars-btn" class="text-link-btn">See all &rarr;</button>
           </div>
 
-          <div class="pillars-carousel" id="pillars-carousel">
+          <div class="pillars-carousel">
             <article class="pillar-card" data-open-wellness="pcod">
               <div class="pillar-cover cover-pcod">
                 <span class="status-pill"><span class="dot-sage"></span> Workout</span>
@@ -252,20 +247,35 @@
                 </div>
               </div>
             </article>
+
+            <article class="pillar-card" data-open-wellness="reading">
+              <div class="pillar-cover cover-reading">
+                <span class="status-pill"><span class="dot-sage"></span> Mindset</span>
+                <span class="cover-emoji">📖</span>
+              </div>
+              <div class="pillar-body">
+                <h3>Reading &amp; Introvert</h3>
+                <p>News, books &amp; self-growth</p>
+                <div class="pillar-foot">
+                  <span id="pillar-reading-pct">0%</span>
+                  <div class="thin-track"><div class="thin-fill" id="pillar-reading-bar"></div></div>
+                </div>
+              </div>
+            </article>
           </div>
 
-          <!-- Today's Daily Habits -->
+          <!-- Daily Habits -->
           <div class="section-head-row">
             <h2>Daily Habits</h2>
-            <span class="muted-xs" id="habits-count-label">0/6 done</span>
+            <span class="muted-xs" id="habits-count-label">0/8 done</span>
           </div>
           <ul id="home-habits-list" class="editorial-checklist"></ul>
 
-          <!-- Today's Tasks (Matches "Today's Tasks") -->
+          <!-- Today's Tasks -->
           <div class="section-head-row">
             <h2>Today's Tasks</h2>
             <div class="inline-actions">
-              <button type="button" id="load-demo-btn" class="text-link-btn">Load sample</button>
+              <button type="button" id="home-manage-tasks-btn" class="text-link-btn">Manage &rarr;</button>
               <span class="muted-xs" id="home-tasks-count">0 tasks</span>
             </div>
           </div>
@@ -275,7 +285,7 @@
         </section>
 
         <!-- ================================================================
-             VIEW 2: SCHEDULE (Matches Right Reference Mockup)
+             VIEW 2: SCHEDULE
              ================================================================ -->
         <section id="view-schedule" class="view">
           <div class="schedule-header-row">
@@ -292,22 +302,17 @@
             <span class="handwritten-note">Good<br />day :)</span>
           </div>
 
-          <!-- Horizontal 7-Day Strip (Mon..Sun) -->
           <div id="week-date-strip" class="week-date-strip" role="tablist" aria-label="Select day"></div>
-
-          <!-- Timeline Rows -->
           <div id="schedule-timeline" class="schedule-timeline"></div>
         </section>
 
         <!-- ================================================================
-             VIEW 3: CARE & GUIDES (PCOD, Clear Skin, Long Hair, Meals, Dressing)
+             VIEW 3: CARE & GUIDES (PCOD, Skin, Hair, Meals, Style, Reading & Introvert)
              ================================================================ -->
         <section id="view-wellness" class="view">
           <div class="page-head-row">
-            <div>
-              <h1>Care &amp; Lifestyle Guides</h1>
-              <p class="card-sub">Gentle, natural, practical routines you can check off or add to today's habits.</p>
-            </div>
+            <h1>Care, Reading &amp; Lifestyle Guides</h1>
+            <p class="card-sub">Gentle, natural, practical routines you can check off or add to today's habits.</p>
           </div>
 
           <div class="pill-tab-strip" role="tablist" aria-label="Wellness categories">
@@ -316,6 +321,7 @@
             <button type="button" class="pill-tab" data-wellness-tab="hair">💆‍♀️ Long Hair</button>
             <button type="button" class="pill-tab" data-wellness-tab="meals">🥣 Meals &amp; Eat Next</button>
             <button type="button" class="pill-tab" data-wellness-tab="style">👗 Dressing Sense</button>
+            <button type="button" class="pill-tab" data-wellness-tab="reading">📖 Reading &amp; Introvert</button>
           </div>
 
           <!-- Panel: PCOD & PCOS Workout -->
@@ -357,7 +363,7 @@
             <article class="soft-card meal-highlight-card">
               <div class="row-between wrap-row">
                 <div>
-                  <span class="pill-tag pill-gold" id="meals-current-badge">Recommended Now</span>
+                  <span class="pill-tag pill-gold">Recommended Now</span>
                   <h3 id="meals-now-heading">Breakfast</h3>
                   <p id="meals-now-goal" class="card-sub"></p>
                 </div>
@@ -371,35 +377,59 @@
           <div id="wellness-panel-style" class="wellness-panel">
             <div id="style-guide-list" class="guide-cards-grid"></div>
           </div>
+
+          <!-- Panel: Daily Reading (News + Self-Analysis) & Introvert Growth -->
+          <div id="wellness-panel-reading" class="wellness-panel">
+            <article class="soft-card reflection-card">
+              <div class="row-between wrap-row">
+                <div>
+                  <span class="pill-tag pill-sage">Evening Self-Analysis Journal</span>
+                  <h3>3-Line Quiet Check-In (For Introvert &amp; Solo Growth)</h3>
+                  <p class="card-sub">Turn alone time into clarity. Saved automatically for today.</p>
+                </div>
+                <span id="reflection-saved-chip" class="pill-tag pill-neutral">Not saved yet</span>
+              </div>
+              <form id="reflection-form" class="reflection-form">
+                <input type="text" id="reflection-good-input" maxlength="160" placeholder="1. One good thing or reading insight today..." aria-label="One good thing today" />
+                <input type="text" id="reflection-drain-input" maxlength="160" placeholder="2. What drained my energy or worried me?" aria-label="What drained energy" />
+                <input type="text" id="reflection-step-input" maxlength="160" placeholder="3. One calm, brave micro-step for tomorrow..." aria-label="One brave micro-step for tomorrow" />
+                <div class="inline-actions right-align">
+                  <button type="submit" class="btn-dark btn-sm">Save Today's Reflection (+15 XP)</button>
+                </div>
+              </form>
+            </article>
+
+            <h3 class="sub-section-title">Daily News &amp; Self-Analysis Books</h3>
+            <div id="reading-guide-list" class="guide-cards-grid"></div>
+
+            <h3 class="sub-section-title">Introvert &amp; Solo Confidence Steps</h3>
+            <div id="introvert-steps-list" class="guide-cards-grid"></div>
+          </div>
         </section>
 
         <!-- ================================================================
-             VIEW 4: FOCUS & BRAIN GAMES (Tasks, Brain Dump, Pomodoro, Quiz, Voice)
+             VIEW 4: FOCUS & VOICE CONFIDENCE (Streamlined)
              ================================================================ -->
         <section id="view-focus" class="view">
           <div class="page-head-row">
-            <div>
-              <h1>Focus &amp; Brain Games</h1>
-              <p class="card-sub">Top 3 priorities, Brain Dump organizer, Focus Sprint timer &amp; communication games.</p>
-            </div>
+            <h1>Focus &amp; Solo Confidence</h1>
+            <p class="card-sub">Top 3 priorities, distraction-free Focus Timer, and calm voice/communication practice.</p>
           </div>
 
-          <div class="pill-tab-strip" role="tablist" aria-label="Focus and games tools">
+          <div class="pill-tab-strip" role="tablist" aria-label="Focus and confidence tools">
             <button type="button" class="pill-tab active" data-focus-tab="tasks">☑ Top 3 &amp; Backlog</button>
-            <button type="button" class="pill-tab" data-focus-tab="sprint">⏱ Focus Sprint</button>
-            <button type="button" class="pill-tab" data-focus-tab="gk">🧠 GK Quiz</button>
-            <button type="button" class="pill-tab" data-focus-tab="sayit">💬 Say It Better</button>
-            <button type="button" class="pill-tab" data-focus-tab="prompt">🎙 60s Viva</button>
+            <button type="button" class="pill-tab" data-focus-tab="sprint">⏱ Focus Timer</button>
+            <button type="button" class="pill-tab" data-focus-tab="comm">🎙 Introvert Comm &amp; Voice</button>
           </div>
 
-          <!-- Sub-panel: Tasks + Brain Dump -->
+          <!-- Sub-panel: Tasks -->
           <div id="focus-panel-tasks" class="focus-panel active">
             <article class="soft-card">
               <form id="task-form" class="full-task-form">
                 <input
                   id="task-input"
                   type="text"
-                  placeholder="Add a task (e.g., Practice viva pitch or revise notes)..."
+                  placeholder="Add a task (e.g., Practice reading news aloud or revise notes)..."
                   maxlength="120"
                   autocomplete="off"
                   aria-label="New task description"
@@ -415,22 +445,7 @@
                   <option value="backlog">Backlog (+10 XP)</option>
                 </select>
                 <button type="submit" class="btn-dark">Add Task</button>
-                <button type="button" id="brain-dump-toggle-btn" class="btn-soft">✨ Brain Dump</button>
               </form>
-
-              <div id="brain-dump-panel" class="brain-dump-panel hidden">
-                <div class="row-between">
-                  <div>
-                    <h3>Smart Brain Dump → Top 3 + Backlog</h3>
-                    <p class="card-sub">Paste comma-separated or multi-line tasks. Urgent items fill Top 3 first.</p>
-                  </div>
-                  <button type="button" id="brain-dump-close-btn" class="text-link-btn">Close</button>
-                </div>
-                <textarea id="brain-dump-input" class="soft-textarea" rows="3" placeholder="Fix project bug urgent!&#10;Practice 60s pitch&#10;Buy methi seeds 15m"></textarea>
-                <div class="inline-actions right-align">
-                  <button type="button" id="brain-dump-apply-btn" class="btn-dark btn-sm">Auto-Organize</button>
-                </div>
-              </div>
             </article>
 
             <div class="two-col-grid">
@@ -449,7 +464,7 @@
                 <div class="row-between">
                   <div>
                     <h3>Backlog</h3>
-                    <p class="card-sub">Park upcoming tasks (+10 XP each)</p>
+                    <p class="card-sub">Upcoming tasks (+10 XP each)</p>
                   </div>
                   <button type="button" id="clear-completed-btn" class="text-link-btn">Clear done</button>
                 </div>
@@ -469,7 +484,7 @@
             </div>
           </div>
 
-          <!-- Sub-panel: Focus Sprint -->
+          <!-- Sub-panel: Focus Timer -->
           <div id="focus-panel-sprint" class="focus-panel">
             <div class="two-col-grid">
               <article class="soft-card center-card">
@@ -478,7 +493,7 @@
                   <span class="muted-xs" id="sprint-today-label">0 sprints today</span>
                 </div>
 
-                <div class="sprint-presets" role="group" aria-label="Sprint duration presets">
+                <div class="sprint-presets" role="group" aria-label="Timer duration presets">
                   <button type="button" class="preset-btn" data-minutes="15">15m</button>
                   <button type="button" class="preset-btn active" data-minutes="25">25m</button>
                   <button type="button" class="preset-btn" data-minutes="45">45m</button>
@@ -497,17 +512,17 @@
                 </div>
 
                 <div class="inline-actions center-actions">
-                  <button type="button" id="sprint-toggle-btn" class="btn-dark">Start Sprint</button>
+                  <button type="button" id="sprint-toggle-btn" class="btn-dark">Start Timer</button>
                   <button type="button" id="sprint-reset-btn" class="btn-soft">Reset</button>
-                  <button type="button" id="sprint-complete-btn" class="btn-soft">Complete Early</button>
+                  <button type="button" id="sprint-complete-btn" class="btn-soft">Finish Early</button>
                 </div>
               </article>
 
               <div class="stack-col">
                 <article class="soft-card">
                   <h3>Link a Task</h3>
-                  <p class="card-sub">Attach a task to stay locked on one goal (+30 XP &amp; 2x Brain Break).</p>
-                  <select id="sprint-task-select" class="full-select" aria-label="Select task for focus sprint">
+                  <p class="card-sub">Attach a study, reading, or work task (+30 XP on completion).</p>
+                  <select id="sprint-task-select" class="full-select" aria-label="Select task for focus timer">
                     <option value="">Free Focus (no task linked)</option>
                   </select>
                 </article>
@@ -515,8 +530,8 @@
                 <article class="soft-card">
                   <div class="row-between">
                     <div>
-                      <h3>Ambient Soundscape</h3>
-                      <p class="card-sub">Offline Web Audio noise</p>
+                      <h3>Calm Background Sound</h3>
+                      <p class="card-sub">Offline Web Audio noise for deep reading &amp; study</p>
                     </div>
                     <span id="ambient-status-chip" class="pill-tag pill-neutral">Off</span>
                   </div>
@@ -530,52 +545,16 @@
             </div>
           </div>
 
-          <!-- Sub-panel: GK Quiz -->
-          <div id="focus-panel-gk" class="focus-panel">
-            <article class="soft-card">
-              <div class="row-between wrap-row">
-                <div>
-                  <h3>General Knowledge Quiz</h3>
-                  <p class="card-sub">5-question rounds · +10 XP per new right answer</p>
-                </div>
-                <div class="inline-actions">
-                  <select id="gk-category" aria-label="Quiz category">
-                    <option value="All">All Categories</option>
-                    <option value="Science">Science</option>
-                    <option value="Geography">Geography</option>
-                    <option value="Tech">Tech</option>
-                    <option value="World &amp; History">World &amp; History</option>
-                  </select>
-                  <button type="button" id="gk-start-btn" class="btn-soft btn-sm">New Round</button>
-                </div>
-              </div>
-              <div id="gk-stage" class="game-stage"></div>
-            </article>
-          </div>
-
-          <!-- Sub-panel: Say It Better -->
-          <div id="focus-panel-sayit" class="focus-panel">
-            <article class="soft-card">
-              <div class="row-between">
-                <div>
-                  <h3>Say It Better</h3>
-                  <p class="card-sub">Choose the clearest, kindest reply (+15 XP)</p>
-                </div>
-                <button type="button" id="comm-next-scenario-btn" class="btn-soft btn-sm">Next Scenario</button>
-              </div>
-              <div id="comm-scenario-stage" class="game-stage"></div>
-            </article>
-          </div>
-
-          <!-- Sub-panel: 60s Viva Prompt -->
-          <div id="focus-panel-prompt" class="focus-panel">
+          <!-- Sub-panel: Introvert Comm & Solo Voice Practice -->
+          <div id="focus-panel-comm" class="focus-panel">
             <div class="two-col-grid">
+              <!-- Solo Voice Confidence Warmup -->
               <article class="soft-card">
                 <div class="row-between">
-                  <span class="pill-tag pill-sage">Viva &amp; Speaking Simulator</span>
+                  <span class="pill-tag pill-sage">60s Solo Voice Warmup</span>
                   <div class="inline-actions">
                     <button type="button" id="prompt-speak-btn" class="btn-soft btn-sm">🔊 Listen</button>
-                    <button type="button" id="comm-next-prompt-btn" class="btn-soft btn-sm">Skip</button>
+                    <button type="button" id="comm-next-prompt-btn" class="btn-soft btn-sm">Next</button>
                   </div>
                 </div>
                 <h3 id="prompt-title" class="prompt-heading">Prompt Title</h3>
@@ -584,7 +563,7 @@
                 <div class="timer-bar">
                   <div>
                     <div class="timer-display" id="timer-display">01:00</div>
-                    <div id="voice-status-text" class="muted-xs">Type notes or use Voice Mic</div>
+                    <div id="voice-status-text" class="muted-xs">Practice speaking calmly out loud</div>
                   </div>
                   <div class="inline-actions">
                     <button type="button" id="voice-mic-btn" class="btn-soft btn-sm">🎙 Voice Mic</button>
@@ -595,39 +574,47 @@
 
                 <div class="speech-feedback-box">
                   <div class="row-between">
-                    <strong>Live Delivery Coach</strong>
+                    <strong>Calm Delivery Coach</strong>
                     <span id="speech-pace-chip" class="pill-tag pill-neutral">Pace: —</span>
                   </div>
-                  <p id="speech-coach-tip" class="card-sub">Start speaking or writing for pacing &amp; filler-word feedback.</p>
+                  <p id="speech-coach-tip" class="card-sub">Speak or write to check pacing &amp; filler words.</p>
                 </div>
-              </article>
 
-              <article class="soft-card">
                 <div class="row-between">
-                  <h3>Practice Draft &amp; Self-Check</h3>
+                  <span class="muted-xs">Your practice draft</span>
                   <span id="prompt-word-count" class="pill-tag pill-neutral">0 words</span>
                 </div>
-                <textarea id="prompt-notes" class="soft-textarea" rows="5" placeholder="Speak with Voice Mic or jot bullet points..."></textarea>
+                <textarea id="prompt-notes" class="soft-textarea" rows="3" placeholder="Speak with Voice Mic or jot 2-3 clear points..."></textarea>
                 <div class="self-check">
                   <label><input type="checkbox" class="prompt-check" /> Clear opening sentence</label>
                   <label><input type="checkbox" class="prompt-check" /> One concrete example</label>
-                  <label><input type="checkbox" class="prompt-check" /> Confident, polite ending</label>
+                  <label><input type="checkbox" class="prompt-check" /> Calm, confident ending</label>
                 </div>
-                <button type="button" id="claim-prompt-xp-btn" class="btn-dark full-width">Complete &amp; Claim +20 XP</button>
+                <button type="button" id="claim-prompt-xp-btn" class="btn-dark full-width">Complete Practice (+20 XP)</button>
+              </article>
+
+              <!-- Say It Better Real-Life Scenarios -->
+              <article class="soft-card">
+                <div class="row-between">
+                  <div>
+                    <h3>Say It Better</h3>
+                    <p class="card-sub">Calm, polite wording for real situations (+15 XP)</p>
+                  </div>
+                  <button type="button" id="comm-next-scenario-btn" class="btn-soft btn-sm">Next</button>
+                </div>
+                <div id="comm-scenario-stage" class="game-stage"></div>
               </article>
             </div>
           </div>
         </section>
 
         <!-- ================================================================
-             VIEW 5: PROGRESS, ANALYTICS & PROFILE
+             VIEW 5: PROGRESS, HEATMAP & PROFILE
              ================================================================ -->
         <section id="view-progress" class="view">
           <div class="page-head-row">
-            <div>
-              <h1>Progress &amp; Profile</h1>
-              <p class="card-sub">Consistency heatmap, daily quests, badges, and JSON backup.</p>
-            </div>
+            <h1>Progress &amp; Profile</h1>
+            <p class="card-sub">Your 30-day habit consistency, reflections, badges, and backup.</p>
           </div>
 
           <div class="two-col-grid">
@@ -655,8 +642,8 @@
                   <strong id="total-focus-value">0m</strong>
                 </div>
                 <div class="metric-tile">
-                  <span class="muted-xs">Quiz Acc.</span>
-                  <strong id="quiz-accuracy-value">—</strong>
+                  <span class="muted-xs">Reflections</span>
+                  <strong id="reflections-count-value">0</strong>
                 </div>
               </div>
 
@@ -669,28 +656,16 @@
             <article class="soft-card">
               <div class="row-between">
                 <div>
-                  <h3>Daily Quests</h3>
-                  <p class="card-sub">All 3 = +50 XP &amp; +1 Streak Freeze</p>
-                </div>
-                <span id="quests-progress-chip" class="pill-tag pill-sage">0/3</span>
-              </div>
-              <ul id="daily-quests-list" class="editorial-checklist"></ul>
-              <span id="streak-freeze-count" class="pill-tag pill-neutral">0 Streak Freezes</span>
-            </article>
-
-            <article class="soft-card">
-              <div class="row-between">
-                <div>
                   <h3>30-Day Consistency Heatmap</h3>
-                  <p class="card-sub" id="heatmap-summary-sub">Habits, tasks, sprints &amp; games</p>
+                  <p class="card-sub" id="heatmap-summary-sub">Habits, tasks, reading &amp; focus</p>
                 </div>
               </div>
               <div id="analytics-heatmap" class="heatmap-grid"></div>
             </article>
 
-            <article class="soft-card">
+            <article class="soft-card span-full-row">
               <h3>Achievement Badges</h3>
-              <p class="card-sub">Unlocked from real habits &amp; focus</p>
+              <p class="card-sub">Milestones unlocked from steady daily self-care &amp; focus</p>
               <div id="badges-grid" class="badges-grid"></div>
             </article>
 
@@ -716,7 +691,7 @@
       </main>
     </div>
 
-    <!-- Floating Pill Bottom Nav + Circular "+" FAB (Matches Reference Mockup) -->
+    <!-- Floating Pill Bottom Nav + Circular "+" FAB -->
     <div class="mobile-dock">
       <nav class="bottom-pill-nav" aria-label="Mobile navigation">
         <button type="button" class="pill-nav-btn active" data-view="home" aria-label="Home">
@@ -728,7 +703,7 @@
         <button type="button" class="pill-nav-btn" data-view="wellness" aria-label="Care & Guides">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-11a7 7 0 0 1 14 0c0 6.5-7 11-7 11z"/></svg>
         </button>
-        <button type="button" class="pill-nav-btn" data-view="focus" aria-label="Focus & Games">
+        <button type="button" class="pill-nav-btn" data-view="focus" aria-label="Focus & Voice">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         </button>
         <button type="button" class="pill-nav-btn" data-view="progress" aria-label="Progress">
@@ -739,12 +714,12 @@
     </div>
   </div>
 
-  <!-- Quick Add Modal (Triggered by "+" FAB) -->
+  <!-- Quick Add Modal -->
   <div id="quick-add-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quick-add-title">
     <div class="modal-card">
       <h3 id="quick-add-title">Add Task or Daily Habit</h3>
       <form id="quick-add-form" class="modal-form">
-        <input type="text" id="quick-add-input" placeholder="e.g., 20m brisk walk or Finish JS notes" maxlength="120" required />
+        <input type="text" id="quick-add-input" placeholder="e.g., Read 10 pages or 20m brisk walk" maxlength="120" required />
         <div class="two-col-mini">
           <select id="quick-add-kind" aria-label="Item type">
             <option value="task-top3">Today's Top 3 (+25 XP)</option>
@@ -758,6 +733,8 @@
             <option value="Long Hair">Long Hair</option>
             <option value="Meals">Meals</option>
             <option value="Style">Dressing Sense</option>
+            <option value="Reading">Reading (News &amp; Books)</option>
+            <option value="Introvert Care">Introvert Growth</option>
           </select>
         </div>
         <div class="modal-actions">

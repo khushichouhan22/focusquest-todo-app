@@ -1,187 +1,6 @@
 /**
- * Question bank and communication challenges for FocusQuest.
- * Beginner-friendly data file: you can easily add more questions or prompts here!
+ * Wellness, Habit, Reading, Introvert Growth & Communication Data for FocusQuest.
  */
-
-const GK_QUESTIONS = [
-  // Science (5)
-  {
-    id: 'sci-1',
-    category: 'Science',
-    question: 'Which planet in our solar system is known as the "Red Planet"?',
-    options: ['Venus', 'Mars', 'Jupiter', 'Mercury'],
-    correctIndex: 1,
-    explanation: 'Mars looks reddish because its surface is rich in iron oxide (rust).'
-  },
-  {
-    id: 'sci-2',
-    category: 'Science',
-    question: 'What gas do plants primarily absorb from the air for photosynthesis?',
-    options: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'],
-    correctIndex: 2,
-    explanation: 'Plants use carbon dioxide, water, and sunlight to produce glucose and oxygen.'
-  },
-  {
-    id: 'sci-3',
-    category: 'Science',
-    question: 'What is the chemical symbol for Gold?',
-    options: ['Go', 'Gd', 'Ag', 'Au'],
-    correctIndex: 3,
-    explanation: 'Au comes from the Latin word for gold, "aurum".'
-  },
-  {
-    id: 'sci-4',
-    category: 'Science',
-    question: 'How many bones does an adult human body typically have?',
-    options: ['186', '206', '226', '256'],
-    correctIndex: 1,
-    explanation: 'Babies are born with about 270 bones, many of which fuse together into 206 by adulthood.'
-  },
-  {
-    id: 'sci-5',
-    category: 'Science',
-    question: 'Which part of a cell is often called its "powerhouse"?',
-    options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Cytoplasm'],
-    correctIndex: 2,
-    explanation: 'Mitochondria generate most of the chemical energy (ATP) needed by the cell.'
-  },
-
-  // Geography (5)
-  {
-    id: 'geo-1',
-    category: 'Geography',
-    question: 'Which is the largest ocean on Earth?',
-    options: ['Atlantic Ocean', 'Indian Ocean', 'Arctic Ocean', 'Pacific Ocean'],
-    correctIndex: 3,
-    explanation: 'The Pacific Ocean covers roughly one-third of Earth’s entire surface.'
-  },
-  {
-    id: 'geo-2',
-    category: 'Geography',
-    question: 'Which country has the city of Kyoto, famous for its historic temples?',
-    options: ['South Korea', 'Japan', 'Thailand', 'China'],
-    correctIndex: 1,
-    explanation: 'Kyoto served as Japan’s imperial capital for more than a thousand years.'
-  },
-  {
-    id: 'geo-3',
-    category: 'Geography',
-    question: 'Which desert is the largest hot desert in the world?',
-    options: ['Gobi Desert', 'Kalahari Desert', 'Sahara Desert', 'Thar Desert'],
-    correctIndex: 2,
-    explanation: 'The Sahara spans roughly 9.2 million square kilometers across North Africa.'
-  },
-  {
-    id: 'geo-4',
-    category: 'Geography',
-    question: 'What is the capital city of Australia?',
-    options: ['Sydney', 'Melbourne', 'Canberra', 'Perth'],
-    correctIndex: 2,
-    explanation: 'Canberra was chosen as Australia’s capital in 1908 as a compromise between Sydney and Melbourne.'
-  },
-  {
-    id: 'geo-5',
-    category: 'Geography',
-    question: 'Through which continent does the Amazon River flow?',
-    options: ['Africa', 'South America', 'Asia', 'Europe'],
-    correctIndex: 1,
-    explanation: 'The Amazon flows mainly through Peru and Brazil in South America.'
-  },
-
-  // Tech (5)
-  {
-    id: 'tech-1',
-    category: 'Tech',
-    question: 'What does "HTML" stand for in web development?',
-    options: [
-      'HyperText Markup Language',
-      'High Tech Machine Learning',
-      'Hyperlink Text Management Layer',
-      'Home Tool Markup Language'
-    ],
-    correctIndex: 0,
-    explanation: 'HTML stands for HyperText Markup Language and defines the structure of web pages.'
-  },
-  {
-    id: 'tech-2',
-    category: 'Tech',
-    question: 'Which data structure follows the "Last In, First Out" (LIFO) rule?',
-    options: ['Queue', 'Stack', 'Array', 'Hash Map'],
-    correctIndex: 1,
-    explanation: 'Think of a stack of plates: the last plate placed on top is the first one taken off.'
-  },
-  {
-    id: 'tech-3',
-    category: 'Tech',
-    question: 'In computing, how many bits make up one byte?',
-    options: ['4', '8', '16', '32'],
-    correctIndex: 1,
-    explanation: 'One byte equals 8 bits, capable of representing 256 different values.'
-  },
-  {
-    id: 'tech-4',
-    category: 'Tech',
-    question: 'What does "HTTP" stand for?',
-    options: [
-      'HyperText Transfer Protocol',
-      'High Transfer Text Process',
-      'Host Tracking Transport Path',
-      'Hyperlink Terminal Transfer Program'
-    ],
-    correctIndex: 0,
-    explanation: 'HTTP is the protocol web browsers and servers use to exchange web pages and data.'
-  },
-  {
-    id: 'tech-5',
-    category: 'Tech',
-    question: 'Which company originally created the TypeScript programming language?',
-    options: ['Google', 'Meta', 'Microsoft', 'Apple'],
-    correctIndex: 2,
-    explanation: 'Microsoft released TypeScript in 2012 to add optional static typing to JavaScript.'
-  },
-
-  // World & History (5)
-  {
-    id: 'his-1',
-    category: 'World & History',
-    question: 'In which year did humans first land on the Moon during the Apollo 11 mission?',
-    options: ['1965', '1969', '1972', '1959'],
-    correctIndex: 1,
-    explanation: 'Neil Armstrong and Buzz Aldrin walked on the Moon on July 20, 1969.'
-  },
-  {
-    id: 'his-2',
-    category: 'World & History',
-    question: 'Who painted the famous artwork "The Starry Night"?',
-    options: ['Pablo Picasso', 'Claude Monet', 'Vincent van Gogh', 'Leonardo da Vinci'],
-    correctIndex: 2,
-    explanation: 'Vincent van Gogh painted The Starry Night in 1889.'
-  },
-  {
-    id: 'his-3',
-    category: 'World & History',
-    question: 'Which ancient civilization built Machu Picchu in the Andes mountains?',
-    options: ['Maya', 'Aztec', 'Inca', 'Roman'],
-    correctIndex: 2,
-    explanation: 'Machu Picchu was built by the Inca Empire in the 15th century in modern-day Peru.'
-  },
-  {
-    id: 'his-4',
-    category: 'World & History',
-    question: 'Which invention is Johannes Gutenberg famous for introducing in Europe around 1440?',
-    options: ['Steam engine', 'Movable-type printing press', 'Compass', 'Telescope'],
-    correctIndex: 1,
-    explanation: 'Gutenberg’s printing press made books widely accessible and accelerated the spread of knowledge.'
-  },
-  {
-    id: 'his-5',
-    category: 'World & History',
-    question: 'How often are the Summer Olympic Games normally held?',
-    options: ['Every 2 years', 'Every 3 years', 'Every 4 years', 'Every 5 years'],
-    correctIndex: 2,
-    explanation: 'The Summer Olympics take place once every four years, known as an Olympiad.'
-  }
-];
 
 const COMMUNICATION_SCENARIOS = [
   {
@@ -528,12 +347,84 @@ const DRESSING_GUIDE = [
   }
 ];
 
+const READING_GUIDE = [
+  {
+    id: 'read-news',
+    type: 'Daily News (10 min)',
+    title: 'Calm Morning Headlines — No Doomscrolling',
+    frequency: 'Every Morning',
+    howTo: 'Spend 10 minutes reading 3–5 verified headlines (tech, economy, or world affairs) from one calm newsletter or newspaper—avoid infinite social media feeds.',
+    tip: 'Summarize 1 news story in 2 sentences out loud; this builds awareness and interview confidence.'
+  },
+  {
+    id: 'read-atomic',
+    type: 'Self-Analysis Book',
+    title: 'Atomic Habits — James Clear',
+    frequency: '10 pages / day',
+    howTo: 'Learn how tiny 1% daily habits compound and how to design your environment so good routines feel effortless.',
+    tip: 'Pick 1 habit cue from today’s reading and attach it to your morning water or night skincare.'
+  },
+  {
+    id: 'read-quiet',
+    type: 'Introvert Strength',
+    title: 'Quiet — Susan Cain',
+    frequency: '10 pages / day',
+    howTo: 'Understand why deep thinking, listening, and calm preparation are superpowers—not flaws—for introverted people.',
+    tip: 'Write down 1 quiet strength you noticed in yourself today.'
+  },
+  {
+    id: 'read-mountain',
+    type: 'Self-Analysis & Healing',
+    title: 'The Mountain Is You — Brianna Wiest',
+    frequency: '10 pages / day',
+    howTo: 'Explore emotional patterns, overthinking, and self-sabotage gently, turning alone time into clarity instead of self-criticism.',
+    tip: 'Highlight 1 line that resonated and journal 2 lines on how it applies to your week.'
+  }
+];
+
+const INTROVERT_STEPS = [
+  {
+    id: 'intro-1',
+    type: 'Solo Voice Warmup',
+    title: 'Read 1 News Paragraph Aloud (2 Min)',
+    frequency: 'Daily · Alone at Home',
+    howTo: 'Stand or sit straight in your room and read 1 short news paragraph or book page aloud clearly and slowly.',
+    tip: 'Trains your vocal cord comfort so speaking in class, meetings, or interviews feels natural instead of sudden.'
+  },
+  {
+    id: 'intro-2',
+    type: 'Gentle Social Step',
+    title: 'One Low-Pressure Connection',
+    frequency: '1 tiny step / day',
+    howTo: 'Choose one easy step: reply warmly to a friend’s message, ask 1 specific question in class/chat, or smile and say "Good morning" to someone.',
+    tip: 'Introverts thrive with depth and small steps—you never need to be the loudest person in the room.'
+  },
+  {
+    id: 'intro-3',
+    type: 'Energy Protection',
+    title: 'Guilt-Free Quiet Recharge (20 Min)',
+    frequency: 'Every Evening',
+    howTo: 'Give yourself 20 quiet minutes without social pressure or scrolling—stretch, sip spearmint tea, read, or listen to soft music.',
+    tip: 'Recharging alone is how introverts restore focus and emotional balance.'
+  },
+  {
+    id: 'intro-4',
+    type: 'Confidence Prep',
+    title: 'Prepare 2 Talking Points Before Any Event',
+    frequency: 'Before Meetings / Class',
+    howTo: 'Before joining a group discussion or viva, jot down 2 short points or questions in your notes so you never freeze on the spot.',
+    tip: 'Preparation replaces social anxiety with calm readiness.'
+  }
+];
+
 const DEFAULT_HABITS = [
   { id: 'hab-water', title: 'Warm methi/jeera water + 8 glasses hydration', pillar: 'Meals', time: '7:00 AM', xp: 15 },
   { id: 'hab-pcod', title: '20m PCOD low-impact workout & stretches', pillar: 'PCOD Workout', time: '7:30 AM', xp: 25 },
   { id: 'hab-breakfast', title: 'High-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
   { id: 'hab-skin', title: 'AM cleanse + SPF 30+ sunscreen', pillar: 'Clear Skin', time: '9:00 AM', xp: 15 },
-  { id: 'hab-outfit', title: 'Prep tomorrow’s outfit & tidy desk', pillar: 'Style', time: '8:30 PM', xp: 15 },
+  { id: 'hab-reading', title: '15m Reading (10m calm news + 10p self-analysis book)', pillar: 'Reading', time: '9:20 AM', xp: 20 },
+  { id: 'hab-introvert', title: '1 Introvert growth step (read aloud 2m or 1 kind check-in)', pillar: 'Introvert Care', time: '5:15 PM', xp: 20 },
+  { id: 'hab-outfit', title: 'Prep tomorrow’s outfit + 3-line self-reflection', pillar: 'Style', time: '8:45 PM', xp: 15 },
   { id: 'hab-hair', title: '5m gentle scalp massage / loose night braid', pillar: 'Long Hair', time: '9:15 PM', xp: 15 }
 ];
 
@@ -541,15 +432,15 @@ const DEFAULT_SCHEDULE = [
   { id: 'sch-1', time: '7:00 AM', title: 'Wake & Methi / Jeera Water', tag: 'Nutrition · 10 min', detail: 'Hydrate first + 5 soaked almonds & 2 walnuts before tea/coffee.', pillar: 'Meals' },
   { id: 'sch-2', time: '7:30 AM', title: 'PCOD Low-Impact Workout', tag: 'Wellness · 25 min', detail: 'Butterfly pose, cat-cow, 15m brisk walk, glute bridges & deep belly breathing.', pillar: 'PCOD Workout' },
   { id: 'sch-3', time: '8:30 AM', title: 'High-Protein Breakfast + AM Skincare', tag: 'Skin & Meals · 30 min', detail: 'Moong dal chilla or oats + flaxseeds. Gentle cleanser + moisturizer + SPF 30+.', pillar: 'Clear Skin' },
-  { id: 'sch-4', time: '10:00 AM', title: 'Today’s Top 3 Focus Block', tag: 'Study / Work · 1h 30m', detail: 'Complete your 3 must-do tasks using 25m Focus Sprints.', pillar: 'Focus' },
-  { id: 'sch-5', time: '1:30 PM', title: 'Balanced Plate Lunch', tag: 'Nutrition · 30 min', detail: '50% salad/veggies, 25% dal/paneer/curd, 25% multigrain roti or brown rice.', pillar: 'Meals' },
-  { id: 'sch-6', time: '5:00 PM', title: 'Spearmint Tea + Brain Break', tag: 'PCOS & Mind · 20 min', detail: 'Roasted makhana + spearmint tea, then 1 round of GK Quiz or 60s Prompt.', pillar: 'Brain Games' },
-  { id: 'sch-7', time: '9:00 PM', title: 'PM Skin Wash, Hair Braid & Outfit Prep', tag: 'Night Care · 20 min', detail: 'Wash off SPF, apply soothing aloe if needed, braid hair loosely, pick tomorrow’s outfit.', pillar: 'Long Hair' }
+  { id: 'sch-4', time: '9:15 AM', title: 'Calm News + Self-Analysis Book Reading', tag: 'Reading · 20 min', detail: 'Read 3 verified news headlines (read 1 paragraph aloud!) + 10 pages of a self-growth book.', pillar: 'Reading' },
+  { id: 'sch-5', time: '10:00 AM', title: 'Today’s Top 3 Focus Block', tag: 'Study / Work · 1h 30m', detail: 'Complete your 3 must-do priorities using 25m Focus Sprints.', pillar: 'Focus' },
+  { id: 'sch-6', time: '1:30 PM', title: 'Balanced Plate Lunch', tag: 'Nutrition · 30 min', detail: '50% salad/veggies, 25% dal/paneer/curd, 25% multigrain roti or brown rice.', pillar: 'Meals' },
+  { id: 'sch-7', time: '5:00 PM', title: 'Spearmint Tea + Introvert Voice Practice', tag: 'Confidence · 20 min', detail: 'Roasted makhana + spearmint tea, then practice 1 calm 60s speaking prompt or gentle social step.', pillar: 'Introvert Care' },
+  { id: 'sch-8', time: '9:00 PM', title: 'Self-Analysis Journal, Hair Braid & Outfit Prep', tag: 'Night Care · 20 min', detail: 'Wash off SPF, write your 3-line evening reflection, braid hair loosely, prep tomorrow’s outfit.', pillar: 'Long Hair' }
 ];
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    GK_QUESTIONS,
     COMMUNICATION_SCENARIOS,
     COMMUNICATION_PROMPTS,
     PCOD_WORKOUT_STEPS,
@@ -557,6 +448,8 @@ if (typeof module !== 'undefined' && module.exports) {
     HAIR_CARE_TIPS,
     MEAL_TIMELINE,
     DRESSING_GUIDE,
+    READING_GUIDE,
+    INTROVERT_STEPS,
     DEFAULT_HABITS,
     DEFAULT_SCHEDULE
   };
