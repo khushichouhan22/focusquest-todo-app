@@ -87,6 +87,7 @@ function createInitialState() {
     habitCompletions: {},
     wellnessCompletions: {},
     scheduleCompletions: {},
+    customSchedule: [],
     reflections: {},
     diaryEntries: [],
     commitments: [],
@@ -564,6 +565,77 @@ function toggleDiaryPin(state, entryId) {
   return { state: { ...state, diaryEntries }, toggled };
 }
 
+function editDiaryEntry(state, entryId, { text, type, reminderAt }) {
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return { state, edited: false };
+
+  let edited = false;
+  const diaryEntries = (state.diaryEntries || []).map((entry) => {
+    if (entry.id !== entryId) return entry;
+    edited = true;
+    const nextType = ['thought', 'note', 'task'].includes(type) ? type : entry.type;
+    const nextReminder = reminderAt ? String(reminderAt) : null;
+    const reminderChanged = nextReminder !== (entry.reminderAt || null);
+    return {
+      ...entry,
+      text: cleanText.slice(0, 500),
+      type: nextType,
+      reminderAt: nextReminder,
+      reminderFired: reminderChanged ? false : Boolean(entry.reminderFired)
+    };
+  });
+
+  return { state: { ...state, diaryEntries }, edited };
+}
+
+function parseTimeLabelToMinutes(timeStr) {
+  const match = String(timeStr || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if (!match) return 1440;
+  let hours = Number(match[1]);
+  const mins = Number(match[2]);
+  const period = (match[3] || '').toUpperCase();
+  if (period === 'PM' && hours < 12) hours += 12;
+  if (period === 'AM' && hours === 12) hours = 0;
+  return hours * 60 + mins;
+}
+
+function addScheduleSlot(state, { time, title, tag = 'Custom Routine', detail = '' }) {
+  const cleanTitle = String(title || '').trim();
+  const cleanTime = String(time || '').trim();
+  if (!cleanTitle || !cleanTime) return { state, added: false };
+
+  const slot = {
+    id: `csch-${Date.now()}-${Math.random().toString(16).slice(2, 5)}`,
+    time: cleanTime.slice(0, 16),
+    title: cleanTitle.slice(0, 80),
+    tag: String(tag || 'Custom Routine').trim().slice(0, 40),
+    detail: String(detail || '').trim().slice(0, 240) || 'Custom daily routine block.',
+    custom: true
+  };
+
+  return {
+    state: {
+      ...state,
+      customSchedule: [...(state.customSchedule || []), slot]
+    },
+    added: true,
+    slot
+  };
+}
+
+function deleteScheduleSlot(state, slotId) {
+  return {
+    ...state,
+    customSchedule: (state.customSchedule || []).filter((s) => s.id !== slotId)
+  };
+}
+
+function getMergedSchedule(defaultSchedule, customSchedule) {
+  return [...(defaultSchedule || []), ...(customSchedule || [])].sort(
+    (a, b) => parseTimeLabelToMinutes(a.time) - parseTimeLabelToMinutes(b.time)
+  );
+}
+
 function deleteDiaryEntry(state, entryId) {
   return {
     ...state,
@@ -746,6 +818,7 @@ if (typeof document !== 'undefined') {
   let diaryFilterType = 'all';
   let diarySearchQuery = '';
   let diaryReminderInterval = null;
+  let editingDiaryId = null;
 
   // DOM References
   const toastEl = document.getElementById('toast');
@@ -924,6 +997,23 @@ if (typeof document !== 'undefined') {
   const commitmentTargetSelectEl = document.getElementById('commitment-target-select');
   const commitmentsListEl = document.getElementById('commitments-list');
 
+  // Schedule Add Block & Diary Edit Modal DOM
+  const scheduleAddToggleBtn = document.getElementById('schedule-add-toggle-btn');
+  const scheduleFormCardEl = document.getElementById('schedule-form-card');
+  const scheduleAddFormEl = document.getElementById('schedule-add-form');
+  const scheduleTimeInputEl = document.getElementById('schedule-time-input');
+  const scheduleTagInputEl = document.getElementById('schedule-tag-input');
+  const scheduleTitleInputEl = document.getElementById('schedule-title-input');
+  const scheduleDetailInputEl = document.getElementById('schedule-detail-input');
+  const scheduleAddCancelBtn = document.getElementById('schedule-add-cancel-btn');
+
+  const diaryEditModalEl = document.getElementById('diary-edit-modal');
+  const diaryEditFormEl = document.getElementById('diary-edit-form');
+  const diaryEditTypeEl = document.getElementById('diary-edit-type');
+  const diaryEditTextEl = document.getElementById('diary-edit-text');
+  const diaryEditReminderEl = document.getElementById('diary-edit-reminder');
+  const diaryEditCancelBtn = document.getElementById('diary-edit-cancel');
+
   const editModalEl = document.getElementById('edit-modal');
   const editTaskFormEl = document.getElementById('edit-task-form');
   const editTaskInputEl = document.getElementById('edit-task-input');
@@ -969,6 +1059,7 @@ if (typeof document !== 'undefined') {
         habitCompletions: parsed.habitCompletions && typeof parsed.habitCompletions === 'object' ? parsed.habitCompletions : {},
         wellnessCompletions: parsed.wellnessCompletions && typeof parsed.wellnessCompletions === 'object' ? parsed.wellnessCompletions : {},
         scheduleCompletions: parsed.scheduleCompletions && typeof parsed.scheduleCompletions === 'object' ? parsed.scheduleCompletions : {},
+        customSchedule: Array.isArray(parsed.customSchedule) ? parsed.customSchedule : [],
         reflections: parsed.reflections && typeof parsed.reflections === 'object' ? parsed.reflections : {},
         diaryEntries: Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [],
         commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
@@ -1353,8 +1444,9 @@ if (typeof document !== 'undefined') {
     }
 
     const doneSlots = (state.scheduleCompletions && state.scheduleCompletions[selectedScheduleDate]) || [];
+    const mergedSchedule = getMergedSchedule(appData.schedule, state.customSchedule);
     scheduleTimelineEl.innerHTML = '';
-    appData.schedule.forEach((slot) => {
+    mergedSchedule.forEach((slot) => {
       const isDone = doneSlots.includes(slot.id);
       const isExpanded = expandedScheduleId === slot.id;
 
@@ -1394,6 +1486,23 @@ if (typeof document !== 'undefined') {
       });
 
       left.append(cb, info);
+
+      const rightActions = document.createElement('div');
+      rightActions.className = 'inline-actions';
+      if (slot.custom) {
+        const delSlotBtn = document.createElement('button');
+        delSlotBtn.type = 'button';
+        delSlotBtn.className = 'mini-action-btn';
+        delSlotBtn.textContent = '×';
+        delSlotBtn.title = 'Delete custom block';
+        delSlotBtn.addEventListener('click', () => {
+          state = deleteScheduleSlot(state, slot.id);
+          saveState();
+          renderSchedule();
+        });
+        rightActions.appendChild(delSlotBtn);
+      }
+
       const chevron = document.createElement('button');
       chevron.type = 'button';
       chevron.className = 'text-link-btn';
@@ -1402,8 +1511,9 @@ if (typeof document !== 'undefined') {
         expandedScheduleId = isExpanded ? null : slot.id;
         renderSchedule();
       });
+      rightActions.appendChild(chevron);
 
-      top.append(left, chevron);
+      top.append(left, rightActions);
       card.appendChild(top);
 
       if (isExpanded) {
@@ -2059,6 +2169,13 @@ if (typeof document !== 'undefined') {
           actions.appendChild(top3Btn);
         }
 
+        const editDiaryBtn = document.createElement('button');
+        editDiaryBtn.type = 'button';
+        editDiaryBtn.className = 'mini-action-btn';
+        editDiaryBtn.textContent = 'Edit';
+        editDiaryBtn.addEventListener('click', () => openDiaryEditModal(entry));
+        actions.appendChild(editDiaryBtn);
+
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'mini-action-btn';
@@ -2136,6 +2253,77 @@ if (typeof document !== 'undefined') {
       document.querySelectorAll('[data-diary-filter]').forEach((b) => b.classList.toggle('active', b === btn));
       renderDiary();
     });
+  });
+
+  // Diary Edit Modal Handlers
+  function openDiaryEditModal(entry) {
+    editingDiaryId = entry.id;
+    diaryEditTypeEl.value = entry.type || 'thought';
+    diaryEditTextEl.value = entry.text || '';
+    diaryEditReminderEl.value = entry.reminderAt || '';
+    diaryEditModalEl.classList.remove('hidden');
+    diaryEditTextEl.focus();
+  }
+
+  function closeDiaryEditModal() {
+    editingDiaryId = null;
+    diaryEditModalEl.classList.add('hidden');
+  }
+
+  diaryEditCancelBtn.addEventListener('click', closeDiaryEditModal);
+  diaryEditModalEl.addEventListener('click', (e) => {
+    if (e.target === diaryEditModalEl) closeDiaryEditModal();
+  });
+
+  diaryEditFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!editingDiaryId) return;
+    const reminderVal = diaryEditReminderEl.value || null;
+    const res = editDiaryEntry(state, editingDiaryId, {
+      text: diaryEditTextEl.value,
+      type: diaryEditTypeEl.value,
+      reminderAt: reminderVal
+    });
+    if (res.edited) {
+      state = res.state;
+      saveState();
+      requestReminderPermissionIfNeeded(reminderVal);
+      renderDiary();
+      showToast('Diary entry updated.');
+    }
+    closeDiaryEditModal();
+  });
+
+  // Custom Schedule Time Block Handlers
+  scheduleAddToggleBtn.addEventListener('click', () => {
+    scheduleFormCardEl.classList.toggle('hidden');
+    if (!scheduleFormCardEl.classList.contains('hidden')) {
+      scheduleTimeInputEl.focus();
+    }
+  });
+
+  scheduleAddCancelBtn.addEventListener('click', () => {
+    scheduleFormCardEl.classList.add('hidden');
+  });
+
+  scheduleAddFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const res = addScheduleSlot(state, {
+      time: scheduleTimeInputEl.value,
+      title: scheduleTitleInputEl.value,
+      tag: scheduleTagInputEl.value || 'Custom Routine',
+      detail: scheduleDetailInputEl.value
+    });
+    if (!res.added) return;
+    state = res.state;
+    saveState();
+    scheduleTimeInputEl.value = '';
+    scheduleTitleInputEl.value = '';
+    scheduleTagInputEl.value = '';
+    scheduleDetailInputEl.value = '';
+    scheduleFormCardEl.classList.add('hidden');
+    renderSchedule();
+    showToast('Added custom time block to Schedule!');
   });
 
   // ==========================================================================
@@ -2993,6 +3181,7 @@ if (typeof module !== 'undefined' && module.exports) {
     recordCommPractice,
     recordSpiritualPause,
     addDiaryEntry,
+    editDiaryEntry,
     toggleDiaryTask,
     toggleDiaryPin,
     deleteDiaryEntry,
@@ -3000,6 +3189,9 @@ if (typeof module !== 'undefined' && module.exports) {
     groupDiaryByDate,
     getDueDiaryReminders,
     markDiaryReminderFired,
+    addScheduleSlot,
+    deleteScheduleSlot,
+    getMergedSchedule,
     addCommitment,
     logCommitmentVisit,
     logCommitmentMissed,

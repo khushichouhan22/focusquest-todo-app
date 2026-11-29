@@ -344,6 +344,26 @@
           </div>
 
           <div id="week-date-strip" class="week-date-strip" role="tablist" aria-label="Select day"></div>
+
+          <div class="schedule-add-bar">
+            <button type="button" id="schedule-add-toggle-btn" class="btn-soft btn-sm">+ Add Time Block</button>
+          </div>
+
+          <article id="schedule-form-card" class="soft-card schedule-form-card hidden">
+            <form id="schedule-add-form" class="schedule-add-form">
+              <div class="two-col-mini">
+                <input type="text" id="schedule-time-input" placeholder="Time (e.g., 4:00 PM)" maxlength="16" required aria-label="Time label" />
+                <input type="text" id="schedule-tag-input" placeholder="Tag (e.g., Study · 30 min)" maxlength="40" aria-label="Tag" />
+              </div>
+              <input type="text" id="schedule-title-input" placeholder="What routine or block is this?" maxlength="80" required aria-label="Schedule title" />
+              <input type="text" id="schedule-detail-input" placeholder="Optional details or notes..." maxlength="240" aria-label="Schedule details" />
+              <div class="inline-actions right-align">
+                <button type="button" id="schedule-add-cancel-btn" class="btn-soft btn-sm">Cancel</button>
+                <button type="submit" class="btn-dark btn-sm">Add to Schedule</button>
+              </div>
+            </form>
+          </article>
+
           <div id="schedule-timeline" class="schedule-timeline"></div>
         </section>
 
@@ -982,6 +1002,29 @@
         <button type="button" id="spiritual-next-quote-btn" class="btn-soft btn-sm">Next Prompt</button>
         <button type="button" id="spiritual-complete-btn" class="btn-dark btn-sm">Done Remembering (+10 XP)</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Edit Diary Entry Modal -->
+  <div id="diary-edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="diary-edit-title">
+    <div class="modal-card">
+      <h3 id="diary-edit-title">Edit Diary Entry</h3>
+      <form id="diary-edit-form" class="modal-form">
+        <select id="diary-edit-type" aria-label="Diary entry type">
+          <option value="thought">✨ Daily Thought</option>
+          <option value="note">📝 Quick Note</option>
+          <option value="task">☑ Important Task</option>
+        </select>
+        <textarea id="diary-edit-text" rows="4" maxlength="500" required aria-label="Diary entry text"></textarea>
+        <label class="diary-reminder-field">
+          <span class="muted-xs">⏰ Reminder:</span>
+          <input type="datetime-local" id="diary-edit-reminder" aria-label="Edit reminder" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="diary-edit-cancel" class="btn-soft">Cancel</button>
+          <button type="submit" class="btn-dark">Save Entry</button>
+        </div>
+      </form>
     </div>
   </div>
 

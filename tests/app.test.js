@@ -171,12 +171,38 @@ assert.strictEqual(app.getDueDiaryReminders(s3.diaryEntries, '2026-11-29T17:35')
 
 s3 = app.toggleDiaryPin(s3, d1.entry.id).state;
 assert.strictEqual(s3.diaryEntries.find((e) => e.id === d1.entry.id).pinned, true);
+const dEdit = app.editDiaryEntry(s3, d1.entry.id, {
+  text: 'Small calm steps beat loud perfection every day.',
+  type: 'note',
+  reminderAt: '2026-11-30T08:00'
+});
+assert.strictEqual(dEdit.edited, true);
+s3 = dEdit.state;
+assert.strictEqual(s3.diaryEntries.find((e) => e.id === d1.entry.id).type, 'note');
 s3 = app.toggleDiaryTask(s3, d2.entry.id).state;
 assert.strictEqual(s3.diaryEntries.find((e) => e.id === d2.entry.id).completed, true);
 s3 = app.deleteDiaryEntry(s3, d3.entry.id);
 assert.strictEqual(s3.diaryEntries.length, 2);
 
-// 10. Validate Zero-Regret Commitments & Value Tracker
+// 10. Validate Custom Schedule Blocks & Time Sorting
+const schAdd = app.addScheduleSlot(s3, {
+  time: '3:30 PM',
+  title: 'Evening Walk',
+  tag: 'Wellness · 20 min',
+  detail: 'Fresh air break'
+});
+assert.strictEqual(schAdd.added, true);
+s3 = schAdd.state;
+const mergedSch = app.getMergedSchedule(data.DEFAULT_SCHEDULE, s3.customSchedule);
+assert.strictEqual(mergedSch.length, 11);
+const walkIdx = mergedSch.findIndex((s) => s.id === schAdd.slot.id);
+const lunchIdx = mergedSch.findIndex((s) => s.id === 'sch-6');
+const teaIdx = mergedSch.findIndex((s) => s.id === 'sch-7');
+assert(walkIdx > lunchIdx && walkIdx < teaIdx, '3:30 PM block sorted between 1:30 PM and 5:00 PM');
+s3 = app.deleteScheduleSlot(s3, schAdd.slot.id);
+assert.strictEqual(s3.customSchedule.length, 0);
+
+// 11. Validate Zero-Regret Commitments & Value Tracker
 const cAdd = app.addCommitment(s3, { title: 'Gym Membership', cost: 1500, targetPerWeek: 4 });
 assert.strictEqual(cAdd.added, true);
 s3 = cAdd.state;
