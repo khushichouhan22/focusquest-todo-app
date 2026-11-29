@@ -107,6 +107,9 @@
           <header class="editorial-topbar">
             <span class="handwritten-note">Small steps<br />Big results ↗</span>
             <div class="topbar-right-icons">
+              <button type="button" id="open-spiritual-pause-btn" class="btn-soft btn-sm spiritual-pill-btn" title="Take a 60s pause to remember God anytime during work">
+                🙏 Remember God
+              </button>
               <button type="button" id="sound-toggle-btn" class="circle-icon-btn" title="Toggle focus chimes" aria-label="Toggle focus chimes">
                 <span id="sound-toggle-icon">🔔</span>
               </button>
@@ -262,6 +265,21 @@
                 </div>
               </div>
             </article>
+
+            <article class="pillar-card" data-open-wellness="spirit">
+              <div class="pillar-cover cover-spirit">
+                <span class="status-pill"><span class="dot-sage"></span> Peace</span>
+                <span class="cover-emoji">🙏</span>
+              </div>
+              <div class="pillar-body">
+                <h3>Spirituality</h3>
+                <p>Remember God anytime</p>
+                <div class="pillar-foot">
+                  <span id="pillar-spirit-pct">0%</span>
+                  <div class="thin-track"><div class="thin-fill" id="pillar-spirit-bar"></div></div>
+                </div>
+              </div>
+            </article>
           </div>
 
           <!-- Daily Habits -->
@@ -322,6 +340,7 @@
             <button type="button" class="pill-tab" data-wellness-tab="meals">🥣 Meals &amp; Eat Next</button>
             <button type="button" class="pill-tab" data-wellness-tab="style">👗 Dressing Sense</button>
             <button type="button" class="pill-tab" data-wellness-tab="reading">📖 Reading &amp; Introvert</button>
+            <button type="button" class="pill-tab" data-wellness-tab="spirit">🙏 Spirituality</button>
           </div>
 
           <!-- Panel: PCOD & PCOS Workout -->
@@ -404,6 +423,30 @@
 
             <h3 class="sub-section-title">Introvert &amp; Solo Confidence Steps</h3>
             <div id="introvert-steps-list" class="guide-cards-grid"></div>
+          </div>
+
+          <!-- Panel: Spirituality & Remembering God Anytime -->
+          <div id="wellness-panel-spirit" class="wellness-panel">
+            <article class="soft-card spirit-hero-card">
+              <div class="row-between wrap-row">
+                <div>
+                  <span class="pill-tag pill-sage">Peace During Work</span>
+                  <h3>Remember God Anytime</h3>
+                  <p class="card-sub">Pause for 60 seconds during study, work, or stress—breathe, pray, chant, or give quiet thanks.</p>
+                </div>
+                <button type="button" id="spirit-open-modal-btn" class="btn-dark btn-sm">🙏 Start 60s Pause</button>
+              </div>
+              <div class="row-between wrap-row">
+                <label for="spiritual-reminder-select" class="card-sub">Gentle reminder while working in this app:</label>
+                <select id="spiritual-reminder-select" aria-label="Spiritual work reminder interval">
+                  <option value="0">Manual only (tap 🙏 anytime)</option>
+                  <option value="30">Every 30 minutes</option>
+                  <option value="45" selected>Every 45 minutes</option>
+                  <option value="60">Every 60 minutes</option>
+                </select>
+              </div>
+            </article>
+            <div id="spiritual-practices-list" class="guide-cards-grid"></div>
           </div>
         </section>
 
@@ -516,6 +559,11 @@
                   <button type="button" id="sprint-reset-btn" class="btn-soft">Reset</button>
                   <button type="button" id="sprint-complete-btn" class="btn-soft">Finish Early</button>
                 </div>
+
+                <label class="spirit-check-label">
+                  <input type="checkbox" id="sprint-spiritual-toggle" checked />
+                  🙏 Open a 60s Remember God pause when timer finishes
+                </label>
               </article>
 
               <div class="stack-col">
@@ -735,6 +783,7 @@
             <option value="Style">Dressing Sense</option>
             <option value="Reading">Reading (News &amp; Books)</option>
             <option value="Introvert Care">Introvert Growth</option>
+            <option value="Spirituality">Spirituality &amp; Prayer</option>
           </select>
         </div>
         <div class="modal-actions">
@@ -770,6 +819,42 @@
           <button type="submit" class="btn-dark">Save</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Peaceful "Remember God" Spiritual Pause Modal -->
+  <div id="spiritual-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="spiritual-modal-title">
+    <div class="modal-card spiritual-modal-card">
+      <div class="row-between">
+        <span class="pill-tag pill-sage">🙏 Spiritual Pause</span>
+        <button type="button" id="spiritual-close-btn" class="text-link-btn" aria-label="Close">✕</button>
+      </div>
+      <h3 id="spiritual-modal-title">Pause &amp; Remember God</h3>
+      <p id="spiritual-quote-text" class="card-sub"></p>
+
+      <div class="timer-bar">
+        <div>
+          <div class="timer-display" id="spiritual-timer-display">01:00</div>
+          <span class="muted-xs" id="spiritual-pauses-today-label">0 pauses today</span>
+        </div>
+        <div class="inline-actions">
+          <button type="button" id="spiritual-timer-toggle" class="btn-dark btn-sm">Start 60s</button>
+          <button type="button" id="spiritual-timer-reset" class="btn-soft btn-sm">Reset</button>
+        </div>
+      </div>
+
+      <input
+        type="text"
+        id="spiritual-personal-note"
+        maxlength="120"
+        placeholder="Your personal prayer, mantra, or gratitude line (saved)..."
+        aria-label="Personal prayer or gratitude line"
+      />
+
+      <div class="modal-actions">
+        <button type="button" id="spiritual-next-quote-btn" class="btn-soft btn-sm">Next Prompt</button>
+        <button type="button" id="spiritual-complete-btn" class="btn-dark btn-sm">Done Remembering (+10 XP)</button>
+      </div>
     </div>
   </div>
 

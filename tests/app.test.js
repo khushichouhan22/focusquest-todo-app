@@ -15,8 +15,10 @@ assert.strictEqual(data.MEAL_TIMELINE.length, 6);
 assert.strictEqual(data.DRESSING_GUIDE.length, 4);
 assert.strictEqual(data.READING_GUIDE.length, 4);
 assert.strictEqual(data.INTROVERT_STEPS.length, 4);
-assert.strictEqual(data.DEFAULT_HABITS.length, 8);
-assert.strictEqual(data.DEFAULT_SCHEDULE.length, 8);
+assert.strictEqual(data.SPIRITUAL_REMINDERS.length, 4);
+assert.strictEqual(data.SPIRITUAL_PRACTICES.length, 4);
+assert.strictEqual(data.DEFAULT_HABITS.length, 9);
+assert.strictEqual(data.DEFAULT_SCHEDULE.length, 9);
 
 // 2. Validate task creation & Top 3 limit fallback
 let state = app.createInitialState();
@@ -83,7 +85,7 @@ assert.strictEqual(state.tasks.some((t) => t.id === 't4'), false, 'Completed tas
 
 // 7. Validate Habits, Reading & Introvert Self-Reflection Journal
 let s2 = app.createInitialState();
-assert.strictEqual(s2.habits.length, 8, 'Includes PCOD, Skin, Hair, Meals, Reading, Introvert, Style');
+assert.strictEqual(s2.habits.length, 9, 'Includes Spirituality, PCOD, Skin, Hair, Meals, Reading, Introvert, Style');
 const habAdd = app.addHabitToState(s2, 'Read 10m calm news', 'Reading', '9:00 AM', 20);
 assert.strictEqual(habAdd.added, true);
 s2 = habAdd.state;
@@ -105,9 +107,13 @@ const refRes2 = app.saveReflectionForDate(refRes1.state, {
 assert.strictEqual(refRes2.xpEarned, 0, 'Reflection XP awarded only once per day');
 s2 = refRes2.state;
 
-// 8. Validate Focus Timer, Comm Practice, Meal Slot, Speaking Analyzer & Badges
+// 8. Validate Focus Timer, Comm Practice, Spiritual Pause, Meal Slot & Badges
 s2 = app.recordSprintCompletion(s2, 25, false, '2026-11-29').state;
 s2 = app.recordCommPractice(s2, 20, '2026-11-29').state;
+const spiritRes = app.recordSpiritualPause(s2, '2026-11-29');
+assert.strictEqual(spiritRes.xpEarned, 10);
+assert.strictEqual(spiritRes.pausesToday, 1);
+s2 = spiritRes.state;
 assert.strictEqual(app.getNextMealSlot(data.MEAL_TIMELINE, 9).slot, 'Breakfast');
 assert.strictEqual(app.getNextMealSlot(data.MEAL_TIMELINE, 20).slot, 'Light Dinner');
 assert.strictEqual(app.detectCoachingMatch('Read news aloud for 2 mins').tab, 'comm');

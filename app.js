@@ -11,6 +11,7 @@ const XP_PER_LEVEL = 100;
 const LEVEL_TITLES = ['Starter', 'Focused', 'Achiever', 'Builder', 'Master', 'Legend'];
 
 const FALLBACK_DEFAULT_HABITS = [
+  { id: 'hab-spiritual', title: 'Morning & work-break prayer / remembering God', pillar: 'Spirituality', time: '6:45 AM', xp: 15 },
   { id: 'hab-water', title: 'Warm methi/jeera water + 8 glasses hydration', pillar: 'Meals', time: '7:00 AM', xp: 15 },
   { id: 'hab-pcod', title: '20m PCOD low-impact workout & stretches', pillar: 'PCOD Workout', time: '7:30 AM', xp: 25 },
   { id: 'hab-breakfast', title: 'High-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
@@ -65,6 +66,7 @@ function createEmptyDayLog() {
     sprintsDone: 0,
     focusMinutes: 0,
     commDone: 0,
+    spiritualPauses: 0,
     reflectionSaved: false
   };
 }
@@ -85,13 +87,16 @@ function createInitialState() {
     wellnessCompletions: {},
     scheduleCompletions: {},
     reflections: {},
+    spiritualNote: '',
+    spiritualReminderMins: 45,
     xp: 0,
     streak: 0,
     lastActiveDate: null,
     filter: 'all',
     dailyLog: {},
     rolloverDismissedDate: null,
-    migratedReadingV1: true
+    migratedReadingV1: true,
+    migratedSpiritV1: true
   };
 }
 
@@ -454,6 +459,29 @@ function recordCommPractice(state, baseXp = 15, today = getLocalDateString()) {
   };
 }
 
+function recordSpiritualPause(state, today = getLocalDateString()) {
+  const dayLog = getDayLog(state, today);
+  const xpEarned = 10;
+  const streakUpdate = computeNextStreak(state.lastActiveDate, state.streak, today);
+
+  const nextState = {
+    ...state,
+    xp: state.xp + xpEarned,
+    streak: streakUpdate.streak,
+    lastActiveDate: streakUpdate.lastActiveDate,
+    dailyLog: {
+      ...(state.dailyLog || {}),
+      [today]: { ...dayLog, spiritualPauses: (dayLog.spiritualPauses || 0) + 1 }
+    }
+  };
+
+  return {
+    state: nextState,
+    xpEarned,
+    pausesToday: nextState.dailyLog[today].spiritualPauses
+  };
+}
+
 function evaluateBadges(state) {
   const logs = Object.values(state.dailyLog || {});
   const totalSprints = logs.reduce((acc, d) => acc + (d.sprintsDone || 0), 0);
@@ -492,6 +520,8 @@ if (typeof document !== 'undefined') {
     style: typeof DRESSING_GUIDE !== 'undefined' ? DRESSING_GUIDE : [],
     reading: typeof READING_GUIDE !== 'undefined' ? READING_GUIDE : [],
     introvert: typeof INTROVERT_STEPS !== 'undefined' ? INTROVERT_STEPS : [],
+    spiritualReminders: typeof SPIRITUAL_REMINDERS !== 'undefined' ? SPIRITUAL_REMINDERS : [],
+    spiritualPractices: typeof SPIRITUAL_PRACTICES !== 'undefined' ? SPIRITUAL_PRACTICES : [],
     schedule: typeof DEFAULT_SCHEDULE !== 'undefined' ? DEFAULT_SCHEDULE : []
   };
 
@@ -525,6 +555,11 @@ if (typeof document !== 'undefined') {
   let speechRecognition = null;
   let isRecordingVoice = false;
 
+  let spiritualQuoteIdx = 0;
+  let spiritualTimerSeconds = 60;
+  let spiritualTimerInterval = null;
+  let spiritualReminderInterval = null;
+
   // DOM References
   const toastEl = document.getElementById('toast');
   const sideLevelBadgeEl = document.getElementById('side-level-badge');
@@ -532,6 +567,7 @@ if (typeof document !== 'undefined') {
   const sideXpFillEl = document.getElementById('side-xp-fill');
   const sideStreakTextEl = document.getElementById('side-streak-text');
 
+  const openSpiritualPauseBtn = document.getElementById('open-spiritual-pause-btn');
   const soundToggleBtn = document.getElementById('sound-toggle-btn');
   const soundToggleIcon = document.getElementById('sound-toggle-icon');
   const themeToggleDesktop = document.getElementById('theme-toggle-desktop');
@@ -570,6 +606,8 @@ if (typeof document !== 'undefined') {
   const pillarStyleBar = document.getElementById('pillar-style-bar');
   const pillarReadingPct = document.getElementById('pillar-reading-pct');
   const pillarReadingBar = document.getElementById('pillar-reading-bar');
+  const pillarSpiritPct = document.getElementById('pillar-spirit-pct');
+  const pillarSpiritBar = document.getElementById('pillar-spirit-bar');
 
   const scheduleMonthLabelEl = document.getElementById('schedule-month-label');
   const weekDateStripEl = document.getElementById('week-date-strip');
@@ -595,6 +633,21 @@ if (typeof document !== 'undefined') {
   const reflectionGoodInputEl = document.getElementById('reflection-good-input');
   const reflectionDrainInputEl = document.getElementById('reflection-drain-input');
   const reflectionStepInputEl = document.getElementById('reflection-step-input');
+  const spiritOpenModalBtn = document.getElementById('spirit-open-modal-btn');
+  const spiritualReminderSelectEl = document.getElementById('spiritual-reminder-select');
+  const spiritualPracticesListEl = document.getElementById('spiritual-practices-list');
+  const sprintSpiritualToggleEl = document.getElementById('sprint-spiritual-toggle');
+
+  const spiritualModalEl = document.getElementById('spiritual-modal');
+  const spiritualCloseBtn = document.getElementById('spiritual-close-btn');
+  const spiritualQuoteTextEl = document.getElementById('spiritual-quote-text');
+  const spiritualTimerDisplayEl = document.getElementById('spiritual-timer-display');
+  const spiritualPausesTodayLabelEl = document.getElementById('spiritual-pauses-today-label');
+  const spiritualTimerToggleBtn = document.getElementById('spiritual-timer-toggle');
+  const spiritualTimerResetBtn = document.getElementById('spiritual-timer-reset');
+  const spiritualPersonalNoteEl = document.getElementById('spiritual-personal-note');
+  const spiritualNextQuoteBtn = document.getElementById('spiritual-next-quote-btn');
+  const spiritualCompleteBtn = document.getElementById('spiritual-complete-btn');
 
   const taskFormEl = document.getElementById('task-form');
   const taskInputEl = document.getElementById('task-input');
@@ -689,6 +742,12 @@ if (typeof document !== 'undefined') {
           if (!habits.some((existing) => existing.id === h.id)) habits = [...habits, h];
         });
       }
+      if (!parsed.migratedSpiritV1) {
+        const spiritHabit = FALLBACK_DEFAULT_HABITS.find((h) => h.id === 'hab-spiritual');
+        if (spiritHabit && !habits.some((existing) => existing.id === spiritHabit.id)) {
+          habits = [spiritHabit, ...habits];
+        }
+      }
       return {
         ...base,
         ...parsed,
@@ -699,7 +758,8 @@ if (typeof document !== 'undefined') {
         scheduleCompletions: parsed.scheduleCompletions && typeof parsed.scheduleCompletions === 'object' ? parsed.scheduleCompletions : {},
         reflections: parsed.reflections && typeof parsed.reflections === 'object' ? parsed.reflections : {},
         dailyLog: parsed.dailyLog && typeof parsed.dailyLog === 'object' ? parsed.dailyLog : {},
-        migratedReadingV1: true
+        migratedReadingV1: true,
+        migratedSpiritV1: true
       };
     } catch {
       return createInitialState();
@@ -1033,6 +1093,13 @@ if (typeof document !== 'undefined') {
     pillarStyleBar.style.width = `${stylePct}%`;
     pillarReadingPct.textContent = `${readingPct}%`;
     pillarReadingBar.style.width = `${readingPct}%`;
+
+    const spiritDone = appData.spiritualPractices.filter((item) => doneWellness.includes(item.id)).length
+      + (doneHabits.includes('hab-spiritual') ? 1 : 0)
+      + (getDayLog(state, today).spiritualPauses > 0 ? 1 : 0);
+    const spiritPct = Math.min(100, Math.round((spiritDone / Math.max(1, appData.spiritualPractices.length)) * 100));
+    pillarSpiritPct.textContent = `${spiritPct}%`;
+    pillarSpiritBar.style.width = `${spiritPct}%`;
   }
 
   function renderSchedule() {
@@ -1345,6 +1412,10 @@ if (typeof document !== 'undefined') {
       reflectionSavedChipEl.textContent = 'Not saved yet';
       reflectionSavedChipEl.className = 'pill-tag pill-neutral';
     }
+
+    // 7. Spirituality & Remembering God Anytime
+    spiritualReminderSelectEl.value = String(state.spiritualReminderMins ?? 45);
+    renderTipCardList(spiritualPracticesListEl, appData.spiritualPractices, 'Spirituality', today, doneWellness);
   }
 
   function renderHeatmap(container, daysCount = 30) {
@@ -1355,7 +1426,7 @@ if (typeof document !== 'undefined') {
     for (let i = daysCount - 1; i >= 0; i -= 1) {
       const dateStr = shiftDateString(today, -i);
       const log = getDayLog(state, dateStr);
-      const score = log.tasksDone * 2 + log.sprintsDone * 2 + log.commDone + (log.reflectionSaved ? 2 : 0);
+      const score = log.tasksDone * 2 + log.sprintsDone * 2 + log.commDone + (log.reflectionSaved ? 2 : 0) + (log.spiritualPauses || 0);
       if (score > 0) activeDays += 1;
 
       const cell = document.createElement('div');
@@ -1800,7 +1871,106 @@ if (typeof document !== 'undefined') {
     sprintRemainingSeconds = sprintTotalSeconds;
     updateSprintDisplay();
     showToast(`Focus session complete! +${res.xpEarned} XP`);
+    if (!sprintIsBreak && sprintSpiritualToggleEl && sprintSpiritualToggleEl.checked) {
+      openSpiritualModal();
+    }
   }
+
+  // ==========================================================================
+  // "Remember God" Spiritual Pause & Work-Time Gentle Reminder
+  // ==========================================================================
+  function stopSpiritualTimer() {
+    clearInterval(spiritualTimerInterval);
+    spiritualTimerInterval = null;
+    spiritualTimerToggleBtn.textContent = 'Start 60s';
+  }
+
+  function openSpiritualModal() {
+    stopSpiritualTimer();
+    spiritualTimerSeconds = 60;
+    spiritualTimerDisplayEl.textContent = formatClock(spiritualTimerSeconds);
+    const quotes = appData.spiritualReminders;
+    spiritualQuoteTextEl.textContent = quotes[spiritualQuoteIdx % Math.max(1, quotes.length)]
+      || 'Take one deep breath and remember God peacefully before continuing your work.';
+    spiritualPersonalNoteEl.value = state.spiritualNote || '';
+    const pausesToday = getDayLog(state, getLocalDateString()).spiritualPauses || 0;
+    spiritualPausesTodayLabelEl.textContent = `${pausesToday} pause${pausesToday === 1 ? '' : 's'} today`;
+    spiritualModalEl.classList.remove('hidden');
+  }
+
+  function closeSpiritualModal() {
+    stopSpiritualTimer();
+    spiritualModalEl.classList.add('hidden');
+  }
+
+  function startSpiritualWorkReminderLoop() {
+    clearInterval(spiritualReminderInterval);
+    spiritualReminderInterval = null;
+    const mins = Number(state.spiritualReminderMins ?? 45);
+    if (mins <= 0) return;
+    spiritualReminderInterval = setInterval(() => {
+      playCompletionChime();
+      showToast('🙏 Work pause: Take 30s to remember God & breathe.');
+    }, mins * 60 * 1000);
+  }
+
+  openSpiritualPauseBtn.addEventListener('click', openSpiritualModal);
+  spiritOpenModalBtn.addEventListener('click', openSpiritualModal);
+  spiritualCloseBtn.addEventListener('click', closeSpiritualModal);
+  spiritualModalEl.addEventListener('click', (e) => {
+    if (e.target === spiritualModalEl) closeSpiritualModal();
+  });
+
+  spiritualNextQuoteBtn.addEventListener('click', () => {
+    spiritualQuoteIdx = (spiritualQuoteIdx + 1) % Math.max(1, appData.spiritualReminders.length);
+    spiritualQuoteTextEl.textContent = appData.spiritualReminders[spiritualQuoteIdx] || '';
+  });
+
+  spiritualPersonalNoteEl.addEventListener('input', (e) => {
+    state = { ...state, spiritualNote: e.target.value };
+    saveState();
+  });
+
+  spiritualReminderSelectEl.addEventListener('change', (e) => {
+    const mins = Number(e.target.value) || 0;
+    state = { ...state, spiritualReminderMins: mins };
+    saveState();
+    startSpiritualWorkReminderLoop();
+    showToast(mins > 0 ? `Gentle spiritual reminder set for every ${mins}m.` : 'Automatic spiritual reminder turned off.');
+  });
+
+  spiritualTimerToggleBtn.addEventListener('click', () => {
+    if (spiritualTimerInterval) {
+      stopSpiritualTimer();
+      return;
+    }
+    if (spiritualTimerSeconds <= 0) spiritualTimerSeconds = 60;
+    spiritualTimerToggleBtn.textContent = 'Pause';
+    spiritualTimerInterval = setInterval(() => {
+      spiritualTimerSeconds -= 1;
+      spiritualTimerDisplayEl.textContent = formatClock(spiritualTimerSeconds);
+      if (spiritualTimerSeconds <= 0) {
+        stopSpiritualTimer();
+        playCompletionChime();
+        showToast('🙏 Peaceful pause complete.');
+      }
+    }, 1000);
+  });
+
+  spiritualTimerResetBtn.addEventListener('click', () => {
+    stopSpiritualTimer();
+    spiritualTimerSeconds = 60;
+    spiritualTimerDisplayEl.textContent = formatClock(spiritualTimerSeconds);
+  });
+
+  spiritualCompleteBtn.addEventListener('click', () => {
+    const res = recordSpiritualPause(state);
+    state = res.state;
+    saveState();
+    renderAll();
+    closeSpiritualModal();
+    showToast(`🙏 Remembered God (+${res.xpEarned} XP · ${res.pausesToday} today)`);
+  });
 
   document.querySelectorAll('.sprint-presets .preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2221,6 +2391,7 @@ if (typeof document !== 'undefined') {
   renderAll();
   renderScenario();
   resetPromptChallenge(false);
+  startSpiritualWorkReminderLoop();
 
   if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     window.addEventListener('load', () => {
@@ -2256,6 +2427,7 @@ if (typeof module !== 'undefined' && module.exports) {
     analyzeSpeakingResponse,
     recordSprintCompletion,
     recordCommPractice,
+    recordSpiritualPause,
     evaluateBadges,
     getRolloverCandidates
   };

@@ -417,7 +417,50 @@ const INTROVERT_STEPS = [
   }
 ];
 
+const SPIRITUAL_REMINDERS = [
+  'Take one deep breath. Offer this work to God—stay calm, sincere, and unhurried.',
+  'Pause for 30 seconds: thank God for today’s strength, mind, and small steps forward.',
+  'Whether studying, working, or resting—God is with you. Release worry and focus on the next right step.',
+  'Repeat your favorite prayer, mantra, or silent gratitude 5 times before continuing your work.'
+];
+
+const SPIRITUAL_PRACTICES = [
+  {
+    id: 'spirit-1',
+    type: 'Morning Intention',
+    title: '2-Min Morning Prayer & Gratitude',
+    frequency: '6:45 AM · Before Work',
+    howTo: 'Sit quietly for 2 minutes after waking. Thank God for a fresh day and dedicate your studies, health, and kindness today.',
+    tip: 'Starting with gratitude calms overthinking before the busy day begins.'
+  },
+  {
+    id: 'spirit-2',
+    type: 'Anytime During Work',
+    title: '60-Second "Remember God" Micro-Pause',
+    frequency: 'Between Tasks / Anytime',
+    howTo: 'Whenever you feel stressed, distracted, or finish a Focus Timer, tap "🙏 Remember God" at the top to pause for 60 seconds of silent prayer, chanting, or dhikr.',
+    tip: 'You do not need an hour of free time—short, heartfelt remembrance during work keeps your heart steady.'
+  },
+  {
+    id: 'spirit-3',
+    type: 'Mindful Service',
+    title: 'Do One Work Task as an Offering',
+    frequency: 'During Study / Work',
+    howTo: 'Before starting your Top 3 priority, silently say: "May I do this honestly and peacefully." Focus on effort, not anxiety over results.',
+    tip: 'Turns ordinary tasks into peaceful spiritual practice.'
+  },
+  {
+    id: 'spirit-4',
+    type: 'Night Surrender',
+    title: '3-Breath Night Prayer & Forgiveness',
+    frequency: '9:30 PM · Before Sleep',
+    howTo: 'Thank God for 1 blessing from today, forgive yourself for anything unfinished, and hand over tomorrow’s worries before sleeping.',
+    tip: 'A calm mind before sleep supports deeper rest, clearer skin, and hormonal balance.'
+  }
+];
+
 const DEFAULT_HABITS = [
+  { id: 'hab-spiritual', title: 'Morning & work-break prayer / remembering God', pillar: 'Spirituality', time: '6:45 AM', xp: 15 },
   { id: 'hab-water', title: 'Warm methi/jeera water + 8 glasses hydration', pillar: 'Meals', time: '7:00 AM', xp: 15 },
   { id: 'hab-pcod', title: '20m PCOD low-impact workout & stretches', pillar: 'PCOD Workout', time: '7:30 AM', xp: 25 },
   { id: 'hab-breakfast', title: 'High-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
@@ -429,14 +472,15 @@ const DEFAULT_HABITS = [
 ];
 
 const DEFAULT_SCHEDULE = [
+  { id: 'sch-0', time: '6:45 AM', title: 'Morning Prayer & Gratitude', tag: 'Spirituality · 5 min', detail: 'Sit calmly, remember God, offer gratitude for a new day, and set a peaceful intention.', pillar: 'Spirituality' },
   { id: 'sch-1', time: '7:00 AM', title: 'Wake & Methi / Jeera Water', tag: 'Nutrition · 10 min', detail: 'Hydrate first + 5 soaked almonds & 2 walnuts before tea/coffee.', pillar: 'Meals' },
   { id: 'sch-2', time: '7:30 AM', title: 'PCOD Low-Impact Workout', tag: 'Wellness · 25 min', detail: 'Butterfly pose, cat-cow, 15m brisk walk, glute bridges & deep belly breathing.', pillar: 'PCOD Workout' },
   { id: 'sch-3', time: '8:30 AM', title: 'High-Protein Breakfast + AM Skincare', tag: 'Skin & Meals · 30 min', detail: 'Moong dal chilla or oats + flaxseeds. Gentle cleanser + moisturizer + SPF 30+.', pillar: 'Clear Skin' },
   { id: 'sch-4', time: '9:15 AM', title: 'Calm News + Self-Analysis Book Reading', tag: 'Reading · 20 min', detail: 'Read 3 verified news headlines (read 1 paragraph aloud!) + 10 pages of a self-growth book.', pillar: 'Reading' },
-  { id: 'sch-5', time: '10:00 AM', title: 'Today’s Top 3 Focus Block', tag: 'Study / Work · 1h 30m', detail: 'Complete your 3 must-do priorities using 25m Focus Sprints.', pillar: 'Focus' },
+  { id: 'sch-5', time: '10:00 AM', title: 'Today’s Top 3 Focus Block + Spiritual Pauses', tag: 'Study / Work · 1h 30m', detail: 'Complete your 3 priorities using 25m Focus Timers with a 60s "Remember God" pause after each.', pillar: 'Focus' },
   { id: 'sch-6', time: '1:30 PM', title: 'Balanced Plate Lunch', tag: 'Nutrition · 30 min', detail: '50% salad/veggies, 25% dal/paneer/curd, 25% multigrain roti or brown rice.', pillar: 'Meals' },
   { id: 'sch-7', time: '5:00 PM', title: 'Spearmint Tea + Introvert Voice Practice', tag: 'Confidence · 20 min', detail: 'Roasted makhana + spearmint tea, then practice 1 calm 60s speaking prompt or gentle social step.', pillar: 'Introvert Care' },
-  { id: 'sch-8', time: '9:00 PM', title: 'Self-Analysis Journal, Hair Braid & Outfit Prep', tag: 'Night Care · 20 min', detail: 'Wash off SPF, write your 3-line evening reflection, braid hair loosely, prep tomorrow’s outfit.', pillar: 'Long Hair' }
+  { id: 'sch-8', time: '9:00 PM', title: 'Self-Analysis Journal, Night Prayer & Hair Care', tag: 'Night Care · 25 min', detail: 'Wash off SPF, write your 3-line reflection, say a short thank-you prayer, braid hair loosely & prep outfit.', pillar: 'Spirituality' }
 ];
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -450,6 +494,8 @@ if (typeof module !== 'undefined' && module.exports) {
     DRESSING_GUIDE,
     READING_GUIDE,
     INTROVERT_STEPS,
+    SPIRITUAL_REMINDERS,
+    SPIRITUAL_PRACTICES,
     DEFAULT_HABITS,
     DEFAULT_SCHEDULE
   };
