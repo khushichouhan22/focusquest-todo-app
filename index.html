@@ -1,233 +1,732 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0c11" />
+  <meta name="theme-color" content="#0b0d14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>FocusQuest — Top 3 &amp; Brain Games</title>
+  <title>FocusQuest — Smart Focus, Top 3 &amp; Brain Games</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="ambient-backdrop">
-    <div class="phone-frame">
-      <!-- Subtle top status/stats bar -->
-      <header class="phone-topbar">
-        <button type="button" id="back-home-btn" class="icon-nav-btn hidden" aria-label="Back to wheel">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
+  <div class="app-shell">
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">FocusQuest</div>
+            <div class="brand-tag">Bento Productivity</div>
+          </div>
+        </div>
 
-        <div class="brand-mini" id="brand-mini">FocusQuest</div>
+        <nav class="side-nav" id="side-nav">
+          <button type="button" class="nav-link active" data-view="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="2" />
+              <rect x="14" y="3" width="7" height="5" rx="2" />
+              <rect x="14" y="12" width="7" height="9" rx="2" />
+              <rect x="3" y="16" width="7" height="5" rx="2" />
+            </svg>
+            <span>Overview</span>
+          </button>
+          <button type="button" class="nav-link" data-view="tasks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            <span>Tasks &amp; Top 3</span>
+          </button>
+          <button type="button" class="nav-link" data-view="focus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2.5 2.5" />
+              <path d="M9 2h6" />
+            </svg>
+            <span>Focus Sprint</span>
+          </button>
+          <button type="button" class="nav-link" data-view="games">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.2 6l.8 3h6l.8-3A7 7 0 0 0 19 9a7 7 0 0 0-7-7z" />
+              <path d="M9 21h6" />
+            </svg>
+            <span>Brain Games</span>
+          </button>
+          <button type="button" class="nav-link" data-view="stats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="M7 15l4-4 4 3 5-6" />
+            </svg>
+            <span>Analytics</span>
+          </button>
+        </nav>
+      </div>
 
-        <button type="button" id="topbar-stats-btn" class="mini-stats-pill" title="View XP & Streak">
-          <span class="mini-dot"></span>
-          <span id="topbar-level">Lv. 1</span>
-          <span class="mini-sep">&middot;</span>
-          <span id="topbar-streak">0d</span>
+      <div class="sidebar-bottom">
+        <div class="sidebar-xp-card">
+          <div class="xp-row-between">
+            <span class="chip chip-accent" id="side-level-badge">Lv. 1 Starter</span>
+            <span class="muted-xs" id="side-xp-text">0 / 100 XP</span>
+          </div>
+          <div class="xp-track" aria-hidden="true">
+            <div class="xp-fill" id="side-xp-fill"></div>
+          </div>
+          <div class="xp-meta-row">
+            <span id="side-streak-text">0d streak</span>
+            <span id="side-token-pill" class="token-pill hidden">2x Brain Break</span>
+          </div>
+        </div>
+
+        <button type="button" id="theme-toggle-desktop" class="theme-toggle-btn" aria-label="Toggle light or dark theme">
+          <span class="theme-icon" id="theme-icon-desktop" aria-hidden="true">☀</span>
+          <span id="theme-label-desktop">Light Mode</span>
         </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Top Bar (Mobile + Desktop Context Header) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span>FocusQuest</span>
+          </div>
+          <div class="topbar-heading-group">
+            <h1 id="page-title" class="page-title">Overview</h1>
+            <p id="page-subtitle" class="page-subtitle">Your calm command center for daily focus and brain training.</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="header-token-badge" class="chip chip-gold hidden" title="Completed Focus Sprint grants 2x XP on your next Brain Game!">
+            ⚡ 2x Game XP Ready
+          </span>
+          <button type="button" id="sound-toggle-btn" class="stats-pill" title="Toggle focus chimes & sound effects">
+            <span id="sound-toggle-icon">🔔</span>
+          </button>
+          <button type="button" id="topbar-stats-btn" class="stats-pill" title="View Analytics">
+            <span class="mini-dot"></span>
+            <span id="topbar-level">Lv. 1</span>
+            <span class="sep">&middot;</span>
+            <span id="topbar-streak">0d</span>
+          </button>
+          <button type="button" id="theme-toggle-mobile" class="icon-btn" aria-label="Toggle theme" title="Toggle Dark/Light mode">
+            <span id="theme-icon-mobile">☀</span>
+          </button>
+        </div>
       </header>
 
       <!-- Toast Notification -->
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      <!-- SCREEN 0: CURVED ARC WHEEL HUB (Matches Reference Aesthetic) -->
-      <section id="screen-hub" class="screen active">
-        <div class="hub-header">
-          <h1>Choose<br />your focus</h1>
-          <p class="hub-subtitle">Pick a task list or brain game to earn XP &amp; keep your streak alive</p>
-        </div>
-
-        <div class="arc-picker" id="arc-picker" tabindex="0" aria-label="Feature wheel selector">
-          <!-- Matching geometric arc line + active lavender notch -->
-          <svg class="arc-track-svg" viewBox="0 0 380 480" aria-hidden="true">
-            <circle cx="585" cy="240" r="320" fill="none" stroke="rgba(214, 180, 252, 0.24)" stroke-width="1.2" />
-          </svg>
-          <div class="arc-active-notch" aria-hidden="true"></div>
-          <div class="arc-active-glow" aria-hidden="true"></div>
-
-          <!-- Items positioned mathematically along the curve by app.js -->
-          <div id="arc-items-layer" class="arc-items-layer"></div>
-        </div>
-
-        <div class="hub-footer">
-          <button type="button" id="hub-continue-btn" class="cta-pill-btn">
-            Continue
-          </button>
-        </div>
-      </section>
-
-      <!-- SCREEN 1: TODAY'S TOP 3 + BACKLOG -->
-      <section id="screen-todo" class="screen detail-screen">
-        <div class="screen-title-row">
-          <div>
-            <h2 id="todo-screen-title">Today's Top 3</h2>
-            <p class="screen-sub" id="todo-screen-sub">Focus on 3 priorities. Park extra tasks in Backlog.</p>
+      <!-- VIEW 1: BENTO OVERVIEW DASHBOARD -->
+      <main class="main-content">
+        <section id="view-overview" class="view active">
+          <!-- Morning Rollover Notice (shown only when yesterday's Top 3 has unfinished tasks) -->
+          <div id="rollover-banner" class="bento-card rollover-banner hidden">
+            <div class="rollover-info">
+              <span class="chip chip-gold">Morning Check-In</span>
+              <p id="rollover-text" class="rollover-copy">You have unfinished Top 3 tasks from an earlier day.</p>
+            </div>
+            <div class="rollover-actions">
+              <button type="button" id="rollover-keep-btn" class="btn btn-secondary btn-sm">Keep in Top 3</button>
+              <button type="button" id="rollover-backlog-btn" class="btn btn-ghost btn-sm">Move to Backlog</button>
+            </div>
           </div>
-          <span id="top3-slots-label" class="lavender-chip">0/3</span>
-        </div>
 
-        <form id="task-form" class="dark-form">
-          <input
-            id="task-input"
-            type="text"
-            placeholder="Add a task..."
-            maxlength="120"
-            autocomplete="off"
-            aria-label="New task description"
-          />
-          <div class="form-bottom-row">
-            <select id="task-bucket" aria-label="Choose list">
-              <option value="top3">Top 3 (+25 XP)</option>
-              <option value="backlog">Backlog (+10 XP)</option>
-            </select>
-            <button type="submit" class="cta-pill-btn btn-compact">Add Task</button>
+          <div class="bento-grid">
+            <!-- Hero Card -->
+            <article class="bento-card span-8 hero-bento">
+              <div class="hero-copy">
+                <div class="chip-row">
+                  <span class="chip chip-accent" id="greeting-chip">Daily Focus</span>
+                  <span class="chip chip-soft" id="today-date-chip">Today</span>
+                </div>
+                <h2 id="hero-greeting" class="hero-title">Ready for a calm, focused day?</h2>
+                <p id="hero-summary" class="hero-desc">
+                  Pick up to 3 must-do priorities, run a 25-minute Focus Sprint, and unlock a 2x XP Brain Break.
+                </p>
+                <div class="hero-cta-row">
+                  <button type="button" id="hero-start-sprint-btn" class="btn btn-primary">
+                    ▶ Start Focus Sprint
+                  </button>
+                  <button type="button" id="hero-open-tasks-btn" class="btn btn-secondary">
+                    Manage Tasks
+                  </button>
+                  <button type="button" id="load-demo-btn" class="btn btn-ghost">
+                    Load Sample Day
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-ring-wrap" aria-label="Today's Top 3 progress">
+                <svg class="progress-ring" viewBox="0 0 120 120">
+                  <circle class="ring-bg" cx="60" cy="60" r="50" />
+                  <circle class="ring-fg" id="hero-ring-fg" cx="60" cy="60" r="50" />
+                </svg>
+                <div class="ring-center">
+                  <strong id="hero-ring-value">0/3</strong>
+                  <span>Top 3</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Level & Streak Bento Card -->
+            <article class="bento-card span-4 stats-bento">
+              <div class="card-header-row">
+                <h3>Momentum</h3>
+                <span id="overview-freeze-chip" class="chip chip-soft">0 Freezes</span>
+              </div>
+              <div class="momentum-metrics">
+                <div class="metric-tile">
+                  <span class="metric-label">Daily Streak</span>
+                  <strong id="overview-streak" class="metric-val">0 days</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Focus Today</span>
+                  <strong id="overview-focus-mins" class="metric-val">0m</strong>
+                </div>
+              </div>
+              <div class="xp-row-between">
+                <span id="overview-level-badge" class="chip chip-accent">Lv. 1 Starter</span>
+                <span id="overview-xp-text" class="muted-xs">0 / 100 XP</span>
+              </div>
+              <div class="xp-track">
+                <div class="xp-fill" id="overview-xp-fill"></div>
+              </div>
+            </article>
+
+            <!-- Today's Top 3 Bento Card -->
+            <article class="bento-card span-7 top3-bento">
+              <div class="card-header-row">
+                <div>
+                  <h3>Today's Top 3</h3>
+                  <p class="card-sub" id="overview-top3-sub">0/3 slots · 0m planned</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="overview-view-backlog-btn">Backlog →</button>
+              </div>
+
+              <form id="quick-task-form" class="inline-task-form">
+                <input
+                  id="quick-task-input"
+                  type="text"
+                  placeholder="Add a priority task..."
+                  maxlength="120"
+                  autocomplete="off"
+                  aria-label="Add priority task"
+                />
+                <select id="quick-task-duration" aria-label="Estimated duration">
+                  <option value="15">15m</option>
+                  <option value="25" selected>25m</option>
+                  <option value="45">45m</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+
+              <ul id="overview-top3-list" class="task-list"></ul>
+            </article>
+
+            <!-- Daily Quests Bento Card -->
+            <article class="bento-card span-5 quests-bento">
+              <div class="card-header-row">
+                <div>
+                  <h3>Daily Quests</h3>
+                  <p class="card-sub">Finish all 3 for +50 XP &amp; 1 Streak Freeze</p>
+                </div>
+                <span id="quests-progress-chip" class="chip chip-accent">0/3</span>
+              </div>
+              <ul id="daily-quests-list" class="quests-list"></ul>
+            </article>
+
+            <!-- Brain Break Launcher Bento Card -->
+            <article class="bento-card span-6 games-bento">
+              <div class="card-header-row">
+                <div>
+                  <h3>Brain Breaks</h3>
+                  <p class="card-sub" id="brain-break-sub">Complete a Focus Sprint to unlock 2x XP!</p>
+                </div>
+                <span id="overview-token-chip" class="chip chip-soft">1x XP</span>
+              </div>
+
+              <div class="mini-game-grid">
+                <button type="button" class="game-launch-tile" data-open-game="gk">
+                  <span class="tile-emoji">🧠</span>
+                  <strong>GK Quiz</strong>
+                  <span>5 questions · +10 XP</span>
+                </button>
+                <button type="button" class="game-launch-tile" data-open-game="sayit">
+                  <span class="tile-emoji">💬</span>
+                  <strong>Say It Better</strong>
+                  <span>Real scenarios · +15 XP</span>
+                </button>
+                <button type="button" class="game-launch-tile" data-open-game="prompt">
+                  <span class="tile-emoji">🎙</span>
+                  <strong>60s Prompt</strong>
+                  <span>Voice &amp; notes · +20 XP</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- 30-Day Activity Mini Heatmap Bento Card -->
+            <article class="bento-card span-6 heatmap-bento">
+              <div class="card-header-row">
+                <div>
+                  <h3>30-Day Activity</h3>
+                  <p class="card-sub" id="heatmap-summary-sub">Tasks, focus sprints &amp; games</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="overview-open-analytics-btn">Full Stats →</button>
+              </div>
+              <div id="overview-heatmap" class="heatmap-grid" aria-label="30 day activity heatmap"></div>
+            </article>
           </div>
-        </form>
+        </section>
 
-        <div class="segment-switch" role="tablist" aria-label="Task lists">
-          <button type="button" class="seg-btn active" data-todo-view="top3">Top 3</button>
-          <button type="button" class="seg-btn" data-todo-view="backlog">Backlog</button>
-        </div>
+        <!-- VIEW 2: TASKS & BACKLOG -->
+        <section id="view-tasks" class="view">
+          <div class="bento-card task-composer-card">
+            <form id="task-form" class="full-task-form">
+              <input
+                id="task-input"
+                type="text"
+                placeholder="What needs to get done? (e.g., Prepare project pitch or revise OS)"
+                maxlength="120"
+                autocomplete="off"
+                aria-label="New task description"
+              />
+              <select id="task-duration" aria-label="Estimated duration">
+                <option value="15">15m</option>
+                <option value="25" selected>25m</option>
+                <option value="45">45m</option>
+                <option value="60">60m</option>
+              </select>
+              <select id="task-bucket" aria-label="Choose list">
+                <option value="top3">Top 3 (+25 XP)</option>
+                <option value="backlog">Backlog (+10 XP)</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Add Task</button>
+              <button type="button" id="brain-dump-toggle-btn" class="btn btn-secondary" title="Split messy notes into Top 3 + Backlog">
+                ✨ Brain Dump
+              </button>
+            </form>
 
-        <div id="panel-top3" class="todo-subpanel active">
-          <ul id="top3-list" class="task-list"></ul>
-        </div>
-
-        <div id="panel-backlog" class="todo-subpanel">
-          <div class="filter-row" role="group" aria-label="Filter backlog tasks">
-            <button type="button" class="filter-btn active" data-filter="all">All</button>
-            <button type="button" class="filter-btn" data-filter="active">Active</button>
-            <button type="button" class="filter-btn" data-filter="completed">Done</button>
+            <div id="brain-dump-panel" class="brain-dump-panel hidden">
+              <div class="card-header-row">
+                <div>
+                  <h3>Smart Brain Dump → Top 3 + Backlog</h3>
+                  <p class="card-sub">Paste comma-separated or multi-line goals. Urgent/short items fill Top 3; the rest go to Backlog.</p>
+                </div>
+                <button type="button" id="brain-dump-close-btn" class="btn btn-ghost btn-sm">Close</button>
+              </div>
+              <textarea
+                id="brain-dump-input"
+                class="dark-textarea"
+                rows="3"
+                placeholder="Example:&#10;Fix login bug for demo (urgent)&#10;Practice 60s project pitch&#10;Revise DBMS SQL joins&#10;Send internship follow-up email"
+              ></textarea>
+              <div class="brain-dump-actions">
+                <button type="button" id="brain-dump-apply-btn" class="btn btn-primary btn-sm">Auto-Organize Tasks</button>
+              </div>
+            </div>
           </div>
-          <ul id="backlog-list" class="task-list"></ul>
-        </div>
 
-        <div class="detail-footer">
-          <span id="remaining-summary">0 active tasks</span>
-          <button type="button" id="clear-completed-btn" class="ghost-link-btn">Clear Done</button>
-        </div>
-      </section>
+          <div class="tasks-two-col">
+            <!-- Top 3 Column -->
+            <article class="bento-card">
+              <div class="card-header-row">
+                <div>
+                  <h3>Today's Top 3</h3>
+                  <p class="card-sub" id="tasks-top3-meta">Max 3 priorities · +25 XP each</p>
+                </div>
+                <span id="top3-slots-label" class="chip chip-accent">0/3</span>
+              </div>
+              <ul id="top3-list" class="task-list"></ul>
+            </article>
 
-      <!-- SCREEN 2: GK QUIZ -->
-      <section id="screen-gk" class="screen detail-screen">
-        <div class="screen-title-row">
-          <div>
-            <h2>GK Quiz</h2>
-            <p class="screen-sub">5-question rounds &middot; +10 XP per right answer</p>
+            <!-- Backlog Column -->
+            <article class="bento-card">
+              <div class="card-header-row">
+                <div>
+                  <h3>Backlog</h3>
+                  <p class="card-sub">Park upcoming tasks (+10 XP each)</p>
+                </div>
+                <button type="button" id="clear-completed-btn" class="btn btn-ghost btn-sm">Clear Done</button>
+              </div>
+
+              <div class="backlog-toolbar">
+                <div class="filter-row" role="group" aria-label="Filter backlog tasks">
+                  <button type="button" class="filter-btn active" data-filter="all">All</button>
+                  <button type="button" class="filter-btn" data-filter="active">Active</button>
+                  <button type="button" class="filter-btn" data-filter="completed">Done</button>
+                </div>
+                <input
+                  id="backlog-search"
+                  type="search"
+                  class="search-input"
+                  placeholder="Search backlog..."
+                  aria-label="Search backlog tasks"
+                />
+              </div>
+
+              <ul id="backlog-list" class="task-list"></ul>
+
+              <div class="card-footer-note">
+                <span id="remaining-summary">0 active tasks</span>
+              </div>
+            </article>
           </div>
-          <button type="button" id="gk-start-btn" class="ghost-pill-btn">New</button>
-        </div>
+        </section>
 
-        <select id="gk-category" class="full-select" aria-label="Quiz category">
-          <option value="All">All Categories</option>
-          <option value="Science">Science</option>
-          <option value="Geography">Geography</option>
-          <option value="Tech">Tech</option>
-          <option value="World &amp; History">World &amp; History</option>
+        <!-- VIEW 3: FOCUS SPRINT STUDIO -->
+        <section id="view-focus" class="view">
+          <div class="focus-layout">
+            <article class="bento-card focus-timer-card">
+              <div class="card-header-row">
+                <div>
+                  <h3>Focus Sprint Studio</h3>
+                  <p class="card-sub">Finish a sprint for +30 XP &amp; a 2x XP Brain Break token</p>
+                </div>
+                <span id="focus-mode-chip" class="chip chip-accent">Deep Focus</span>
+              </div>
+
+              <div class="sprint-presets" role="group" aria-label="Timer duration presets">
+                <button type="button" class="preset-btn" data-minutes="15">15m Quick</button>
+                <button type="button" class="preset-btn active" data-minutes="25">25m Sprint</button>
+                <button type="button" class="preset-btn" data-minutes="45">45m Deep</button>
+                <button type="button" class="preset-btn" data-minutes="5" data-mode="break">5m Break</button>
+              </div>
+
+              <div class="sprint-ring-container">
+                <svg class="sprint-ring-svg" viewBox="0 0 220 220">
+                  <circle class="sprint-ring-bg" cx="110" cy="110" r="94" />
+                  <circle class="sprint-ring-fg" id="sprint-ring-fg" cx="110" cy="110" r="94" />
+                </svg>
+                <div class="sprint-ring-center">
+                  <div id="sprint-display" class="sprint-time">25:00</div>
+                  <div id="sprint-task-label" class="sprint-active-label">Free Focus Session</div>
+                </div>
+              </div>
+
+              <div class="sprint-controls">
+                <button type="button" id="sprint-toggle-btn" class="btn btn-primary">Start Sprint</button>
+                <button type="button" id="sprint-reset-btn" class="btn btn-secondary">Reset</button>
+                <button type="button" id="sprint-complete-btn" class="btn btn-ghost">Complete Early</button>
+              </div>
+            </article>
+
+            <div class="focus-side-stack">
+              <article class="bento-card">
+                <h3>Linked Task</h3>
+                <p class="card-sub">Attach a task so you stay locked on one goal.</p>
+                <select id="sprint-task-select" class="full-select" aria-label="Select task for focus sprint">
+                  <option value="">Free Focus (no task linked)</option>
+                </select>
+              </article>
+
+              <article class="bento-card">
+                <div class="card-header-row">
+                  <div>
+                    <h3>Ambient Soundscape</h3>
+                    <p class="card-sub">Generated softly in-browser (works offline)</p>
+                  </div>
+                  <span id="ambient-status-chip" class="chip chip-soft">Off</span>
+                </div>
+                <div class="ambient-btn-row">
+                  <button type="button" class="preset-btn active" data-ambient="off">Silent</button>
+                  <button type="button" class="preset-btn" data-ambient="brown">Warm Brown Noise</button>
+                  <button type="button" class="preset-btn" data-ambient="rain">Soft Rain</button>
+                </div>
+              </article>
+
+              <article class="bento-card">
+                <h3>Today's Sprint Stats</h3>
+                <div class="momentum-metrics">
+                  <div class="metric-tile">
+                    <span class="metric-label">Sprints Done</span>
+                    <strong id="focus-sprints-today" class="metric-val">0</strong>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="metric-label">Minutes Focused</span>
+                    <strong id="focus-minutes-today" class="metric-val">0m</strong>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: BRAIN GAMES HUB -->
+        <section id="view-games" class="view">
+          <div class="games-header-bar">
+            <div class="segment-switch" role="tablist" aria-label="Brain games">
+              <button type="button" class="seg-btn active" data-game-tab="gk">GK Quiz</button>
+              <button type="button" class="seg-btn" data-game-tab="sayit">Say It Better</button>
+              <button type="button" class="seg-btn" data-game-tab="prompt">60s Prompt</button>
+            </div>
+            <span id="games-token-banner" class="chip chip-gold hidden">⚡ 2x XP Brain Break Active</span>
+          </div>
+
+          <!-- Game Tab 1: GK Quiz -->
+          <div id="game-panel-gk" class="game-panel active">
+            <article class="bento-card">
+              <div class="card-header-row wrap-row">
+                <div>
+                  <h3>General Knowledge Quiz</h3>
+                  <p class="card-sub">5-question rounds · +10 XP per new right answer (+5 XP repeat)</p>
+                </div>
+                <div class="quiz-controls-row">
+                  <select id="gk-category" class="compact-select" aria-label="Quiz category">
+                    <option value="All">All Categories</option>
+                    <option value="Science">Science</option>
+                    <option value="Geography">Geography</option>
+                    <option value="Tech">Tech</option>
+                    <option value="World &amp; History">World &amp; History</option>
+                  </select>
+                  <button type="button" id="gk-start-btn" class="btn btn-secondary btn-sm">New Round</button>
+                </div>
+              </div>
+              <div id="gk-stage" class="game-stage"></div>
+            </article>
+          </div>
+
+          <!-- Game Tab 2: Say It Better -->
+          <div id="game-panel-sayit" class="game-panel">
+            <article class="bento-card">
+              <div class="card-header-row">
+                <div>
+                  <h3>Say It Better</h3>
+                  <p class="card-sub">Choose the clearest, kindest professional reply (+15 XP)</p>
+                </div>
+                <button type="button" id="comm-next-scenario-btn" class="btn btn-secondary btn-sm">Next Scenario</button>
+              </div>
+              <div id="comm-scenario-stage" class="game-stage"></div>
+            </article>
+          </div>
+
+          <!-- Game Tab 3: 60s Prompt + Live Voice Mode -->
+          <div id="game-panel-prompt" class="game-panel">
+            <div class="prompt-two-col">
+              <article class="bento-card">
+                <div class="card-header-row">
+                  <span class="chip chip-accent">Viva &amp; Speaking Simulator</span>
+                  <div class="timer-actions">
+                    <button type="button" id="prompt-speak-btn" class="btn btn-secondary btn-sm" title="Hear the prompt read aloud">🔊 Listen</button>
+                    <button type="button" id="comm-next-prompt-btn" class="btn btn-ghost btn-sm">Skip</button>
+                  </div>
+                </div>
+                <h3 id="prompt-title" class="prompt-heading">Prompt Title</h3>
+                <p id="prompt-text" class="prompt-body"></p>
+
+                <div class="timer-bar">
+                  <div>
+                    <div class="timer-display" id="timer-display">01:00</div>
+                    <div id="voice-status-text" class="muted-xs">Type notes or use Live Voice Mic</div>
+                  </div>
+                  <div class="timer-actions">
+                    <button type="button" id="voice-mic-btn" class="btn btn-secondary btn-sm">🎙 Voice Mic</button>
+                    <button type="button" id="timer-toggle-btn" class="btn btn-primary btn-sm">Start</button>
+                    <button type="button" id="timer-reset-btn" class="btn btn-ghost btn-sm">Reset</button>
+                  </div>
+                </div>
+
+                <div id="speech-feedback-box" class="speech-feedback-box">
+                  <div class="xp-row-between">
+                    <strong>Live Delivery Coach</strong>
+                    <span id="speech-pace-chip" class="chip chip-soft">Pace: —</span>
+                  </div>
+                  <p id="speech-coach-tip" class="card-sub">Start speaking or writing to get instant pacing &amp; filler-word feedback.</p>
+                </div>
+              </article>
+
+              <article class="bento-card">
+                <div class="card-header-row">
+                  <h3>Practice Draft &amp; Self-Check</h3>
+                  <span id="prompt-word-count" class="chip chip-soft">0 words</span>
+                </div>
+
+                <textarea
+                  id="prompt-notes"
+                  class="dark-textarea"
+                  rows="5"
+                  placeholder="Speak with Voice Mic or jot 2-3 clear bullet points..."
+                  aria-label="Practice notes"
+                ></textarea>
+
+                <div class="self-check">
+                  <label><input type="checkbox" class="prompt-check" /> Clear opening sentence</label>
+                  <label><input type="checkbox" class="prompt-check" /> One concrete example</label>
+                  <label><input type="checkbox" class="prompt-check" /> Confident, polite ending</label>
+                </div>
+
+                <button type="button" id="claim-prompt-xp-btn" class="btn btn-primary full-width">
+                  Complete &amp; Claim +20 XP
+                </button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ANALYTICS & DATA BACKUP -->
+        <section id="view-stats" class="view">
+          <div class="bento-grid">
+            <!-- Level & XP Hero -->
+            <article class="bento-card span-6">
+              <div class="card-header-row">
+                <span id="level-badge" class="chip chip-accent">Lv. 1 Starter</span>
+                <span id="xp-text" class="xp-num">0 / 100 XP</span>
+              </div>
+              <div class="xp-track large-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-progressbar">
+                <div class="xp-fill" id="xp-fill"></div>
+              </div>
+              <p class="card-sub">Total lifetime XP: <strong id="total-xp-value">0 XP</strong></p>
+
+              <div class="stats-grid-4">
+                <div class="metric-tile">
+                  <span class="metric-label">Streak</span>
+                  <strong id="streak-value" class="metric-val">0 days</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Tasks Done</span>
+                  <strong id="completed-count-value" class="metric-val">0</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Focus Time</span>
+                  <strong id="total-focus-value" class="metric-val">0m</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-label">Quiz Accuracy</span>
+                  <strong id="quiz-accuracy-value" class="metric-val">—</strong>
+                </div>
+              </div>
+            </article>
+
+            <!-- Skill Breakdown -->
+            <article class="bento-card span-6">
+              <h3>Skill Breakdown</h3>
+              <p class="card-sub">Balanced growth across execution, knowledge, and communication</p>
+              <div class="skill-bars">
+                <div class="skill-row">
+                  <div class="xp-row-between">
+                    <span>Execution (Tasks &amp; Sprints)</span>
+                    <strong id="skill-exec-val">0 pts</strong>
+                  </div>
+                  <div class="xp-track"><div class="xp-fill skill-exec" id="skill-exec-bar"></div></div>
+                </div>
+                <div class="skill-row">
+                  <div class="xp-row-between">
+                    <span>Knowledge (GK Quiz)</span>
+                    <strong id="skill-gk-val">0 pts</strong>
+                  </div>
+                  <div class="xp-track"><div class="xp-fill skill-gk" id="skill-gk-bar"></div></div>
+                </div>
+                <div class="skill-row">
+                  <div class="xp-row-between">
+                    <span>Communication (Scenarios &amp; Prompts)</span>
+                    <strong id="skill-comm-val">0 pts</strong>
+                  </div>
+                  <div class="xp-track"><div class="xp-fill skill-comm" id="skill-comm-bar"></div></div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Full 30-Day Heatmap -->
+            <article class="bento-card span-7">
+              <div class="card-header-row">
+                <div>
+                  <h3>30-Day Consistency Heatmap</h3>
+                  <p class="card-sub">Each square reflects daily tasks, sprints, and brain games</p>
+                </div>
+                <span id="streak-freeze-count" class="chip chip-soft">0 Streak Freezes</span>
+              </div>
+              <div id="analytics-heatmap" class="heatmap-grid heatmap-large"></div>
+            </article>
+
+            <!-- Badges -->
+            <article class="bento-card span-5">
+              <h3>Achievement Badges</h3>
+              <p class="card-sub">Milestones earned from real activity</p>
+              <div id="badges-grid" class="badges-grid"></div>
+            </article>
+
+            <!-- Backup & Restore -->
+            <article class="bento-card span-12 backup-card">
+              <div>
+                <h3>Share Card, Backup &amp; Portability</h3>
+                <p class="card-sub">Download a shareable Focus Card image, export JSON backups, or restore on any device.</p>
+              </div>
+              <div class="backup-actions">
+                <button type="button" id="share-card-btn" class="btn btn-primary btn-sm">🖼 Download Focus Card (PNG)</button>
+                <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm">Export JSON</button>
+                <label class="btn btn-secondary btn-sm file-upload-label">
+                  Import JSON
+                  <input type="file" id="import-json-input" accept="application/json" hidden />
+                </label>
+                <button type="button" id="reset-state-btn" class="btn btn-danger-ghost btn-sm">Reset All Data</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Mobile navigation">
+      <button type="button" class="bottom-nav-btn active" data-view="overview">
+        <span>🏠</span><small>Home</small>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="tasks">
+        <span>☑</span><small>Tasks</small>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="focus">
+        <span>⏱</span><small>Focus</small>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="games">
+        <span>🧠</span><small>Games</small>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="stats">
+        <span>📊</span><small>Stats</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Inline Task Edit + Subtasks Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card">
+      <h3 id="edit-modal-title">Edit Task &amp; Subtasks</h3>
+      <form id="edit-task-form" class="modal-form">
+        <input type="text" id="edit-task-input" maxlength="120" required aria-label="Task text" />
+        <select id="edit-task-duration" aria-label="Duration minutes">
+          <option value="15">15 min</option>
+          <option value="25">25 min</option>
+          <option value="45">45 min</option>
+          <option value="60">60 min</option>
         </select>
 
-        <div id="gk-stage" class="game-stage"></div>
-      </section>
-
-      <!-- SCREEN 3: SAY IT BETTER (COMMUNICATION SCENARIOS) -->
-      <section id="screen-sayit" class="screen detail-screen">
-        <div class="screen-title-row">
-          <div>
-            <h2>Say It Better</h2>
-            <p class="screen-sub">Pick the clearest, kindest response (+15 XP)</p>
-          </div>
-          <button type="button" id="comm-next-scenario-btn" class="ghost-pill-btn">Next</button>
-        </div>
-
-        <div id="comm-scenario-stage" class="game-stage"></div>
-      </section>
-
-      <!-- SCREEN 4: 60-SECOND PROMPT -->
-      <section id="screen-prompt" class="screen detail-screen">
-        <div class="screen-title-row">
-          <div>
-            <h2>60s Prompt</h2>
-            <p class="screen-sub">Practice speaking or writing crisply (+20 XP)</p>
-          </div>
-          <button type="button" id="comm-next-prompt-btn" class="ghost-pill-btn">Skip</button>
-        </div>
-
-        <div class="dark-card">
-          <span class="lavender-chip">Speaking Challenge</span>
-          <h3 id="prompt-title" class="card-heading">Prompt Title</h3>
-          <p id="prompt-text" class="prompt-body"></p>
-        </div>
-
-        <div class="timer-bar">
-          <div class="timer-display" id="timer-display">01:00</div>
-          <div class="timer-actions">
-            <button type="button" id="timer-toggle-btn" class="ghost-pill-btn active-tint">Start</button>
-            <button type="button" id="timer-reset-btn" class="ghost-pill-btn">Reset</button>
+        <div class="subtasks-editor">
+          <span class="muted-xs">Subtasks (optional checklist)</span>
+          <ul id="edit-subtasks-list" class="subtasks-list"></ul>
+          <div class="subtask-add-row">
+            <input type="text" id="edit-subtask-input" placeholder="Add a small step..." maxlength="80" aria-label="New subtask" />
+            <button type="button" id="edit-subtask-add-btn" class="btn btn-secondary btn-sm">+ Step</button>
           </div>
         </div>
 
-        <textarea
-          id="prompt-notes"
-          class="dark-textarea"
-          rows="3"
-          placeholder="Optional: jot 2-3 bullet points..."
-          aria-label="Practice notes"
-        ></textarea>
-
-        <div class="self-check">
-          <label><input type="checkbox" class="prompt-check" /> Clear opening sentence</label>
-          <label><input type="checkbox" class="prompt-check" /> One concrete example</label>
-          <label><input type="checkbox" class="prompt-check" /> Confident, polite ending</label>
+        <div class="modal-actions">
+          <button type="button" id="edit-cancel-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
         </div>
-
-        <button type="button" id="claim-prompt-xp-btn" class="cta-pill-btn">
-          Complete &amp; Claim +20 XP
-        </button>
-      </section>
-
-      <!-- SCREEN 5: PROGRESS & STREAK STATS -->
-      <section id="screen-stats" class="screen detail-screen">
-        <div class="screen-title-row">
-          <div>
-            <h2>Your Progress</h2>
-            <p class="screen-sub">Earn XP across tasks, GK quizzes &amp; communication games</p>
-          </div>
-        </div>
-
-        <div class="dark-card xp-hero-card">
-          <div class="xp-hero-top">
-            <span id="level-badge" class="lavender-chip">Lv. 1 Starter</span>
-            <span id="xp-text" class="xp-num">0 / 100 XP</span>
-          </div>
-          <div class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-progressbar">
-            <div class="xp-fill" id="xp-fill"></div>
-          </div>
-          <p class="total-xp-note">Total earned: <strong id="total-xp-value">0 XP</strong></p>
-        </div>
-
-        <div class="stats-grid-2">
-          <div class="dark-card stat-box">
-            <span class="stat-kicker">Daily Streak</span>
-            <strong id="streak-value" class="stat-big">0 days</strong>
-          </div>
-          <div class="dark-card stat-box">
-            <span class="stat-kicker">Completed Tasks</span>
-            <strong id="completed-count-value" class="stat-big">0</strong>
-          </div>
-        </div>
-
-        <button type="button" id="stats-back-btn" class="cta-pill-btn">
-          Back to Focus Wheel
-        </button>
-      </section>
-
-      <!-- Home indicator bar -->
-      <div class="home-indicator" aria-hidden="true"></div>
+      </form>
     </div>
   </div>
 

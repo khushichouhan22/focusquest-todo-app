@@ -1,29 +1,40 @@
 # FocusQuest
 
-A mobile-ready, dark-mode **To-Do & Brain Games** web app built with plain HTML, CSS, and JavaScript. FocusQuest pairs a calm **"Today's Top 3"** priority workflow with gamified XP, daily streaks, General Knowledge quizzes, and short communication mini-games.
+A mobile-ready, Dark & Light mode **Smart Focus, Top 3 To-Do & Brain Games** web app built with plain HTML, CSS, and JavaScript. FocusQuest pairs a calm **"Today's Top 3"** priority workflow and **Focus Sprint Studio** with gamified XP, daily streaks, General Knowledge quizzes, and voice-enabled communication training.
 
 **Live Demo:** [https://demo-theta-one-99.vercel.app](https://demo-theta-one-99.vercel.app)
 
 ## Features
 
-- **Curved Arc Wheel Hub:** Mobile-first dark obsidian & pastel lavender UI with an interactive arc selector supporting touch swipe, mouse wheel, click, and keyboard (`ArrowUp` / `ArrowDown` / `Enter`) navigation.
-- **Today's Top 3 + Backlog:** Pin up to 3 must-do priorities (`+25 XP` each) while keeping extra tasks in a filterable Backlog (`+10 XP` each), with automatic overflow fallback and `localStorage` persistence.
-- **Gamification:** Earn XP across tasks and mini-games, level up every `100 XP` (*Starter → Focused → Achiever → Builder → Master → Legend*), and maintain a local-date daily streak.
-- **General Knowledge (GK) Quiz:** 5-question rounds across *Science*, *Geography*, *Tech*, and *World & History* (`20` built-in questions) with instant feedback and explanations (`+10 XP` per correct answer).
-- **Short Communication Games:**
-  - **Say It Better:** Pick the clearest, kindest response for everyday team and study scenarios (`+15 XP`).
-  - **60-Second Prompt:** Quick speaking/writing challenges with a `01:00` countdown timer, scratchpad notes, and a 3-point self-check (`+20 XP`).
-- **Mobile & PWA Ready:** Uses `100dvh`, `safe-area-inset` padding, `16px` mobile inputs, and `manifest.webmanifest` so you can add it to your phone's Home Screen.
+- **Responsive Bento Dashboard & Theme Toggle:** Full-screen Bento Grid layout for desktop (sidebar navigation) and mobile (bottom navigation bar) with persistent **Dark & Light mode** (`focusquest_theme`) and keyboard shortcuts (`1`–`5` views, `/` quick-add).
+- **Today's Top 3 + Backlog + Smart Brain Dump:**
+  - Pin up to 3 must-do priorities (`+25 XP` each) with time estimates (`15m`–`60m`) while keeping extra tasks in a searchable, filterable Backlog (`+10 XP` each).
+  - **Smart Brain Dump:** Paste messy multi-line or comma-separated notes to auto-organize urgent items into Top 3 and the rest into Backlog.
+  - **Subtasks & Morning Check-In:** Add checklist steps inside tasks and triage unfinished Top 3 items from earlier days.
+  - **Task-to-Prompt Coach:** Tasks mentioning *viva*, *pitch*, *email*, or *quiz* display a shortcut chip into the matching Brain Game.
+- **Focus Sprint Studio & Earned 2× Brain Break:**
+  - Pomodoro timer (`15m`, `25m`, `45m`, and `5m Break`) with task linking and synthesized offline Web Audio soundscapes (*Warm Brown Noise* and *Soft Rain*).
+  - Finishing a work sprint awards `+30 XP` and unlocks a **2× XP Brain Break Token** for your next Brain Game.
+- **Brain Games & Viva Simulator:**
+  - **GK Quiz:** 5-question rounds across *Science*, *Geography*, *Tech*, and *World & History* (`20` built-in questions) with repeat-safe XP scoring.
+  - **Say It Better:** Real-world team, study, and mentor communication scenarios (`+15 XP`).
+  - **60s Prompt & Viva Coach:** `01:00` timer, text-to-speech prompt reader (`🔊 Listen`), live browser speech dictation (`🎙 Voice Mic`), and instant pacing/filler-word feedback (`+20 XP`).
+- **Daily Quests, Analytics & Portability:**
+  - Complete 3 daily quests for `+50 XP` and a **Streak Freeze**.
+  - **30-Day Activity Heatmap**, Skill Breakdown bars, 6 unlockable badges, **Shareable Focus Card (PNG)** generator, and **JSON Export/Import**.
+- **Offline PWA Ready:** Includes `manifest.webmanifest`, `icon.svg`, and `sw.js` Service Worker caching.
 
 ## Project Structure
 
 ```text
 .
-├── index.html             # App shell, arc wheel hub, and feature screens
-├── styles.css             # Dark obsidian + pastel lavender mobile-first styles
+├── index.html             # Responsive Bento shell, views, and edit modal
+├── styles.css             # Dark & Light Bento Dashboard styles
 ├── data.js                # GK questions, communication scenarios, and prompts
-├── app.js                 # Pure state/gamification helpers + UI controller
-├── manifest.webmanifest   # Standalone PWA metadata for mobile home screen
+├── app.js                 # Pure state/analytics helpers + UI controller
+├── sw.js                  # Offline PWA Service Worker
+├── icon.svg               # Vector PWA icon
+├── manifest.webmanifest   # Standalone PWA metadata
 ├── tests/
 │   └── app.test.js        # Unit tests using Node's built-in assert module
 ├── package.json           # Project metadata and test script
@@ -35,10 +46,6 @@ A mobile-ready, dark-mode **To-Do & Brain Games** web app built with plain HTML,
 
 No build step or external dependencies are required.
 
-### Option 1: Open Directly
-Open `index.html` in any modern browser.
-
-### Option 2: Run a Local Server (Great for Mobile Testing)
 ```bash
 npx serve .
 ```
@@ -46,7 +53,7 @@ Or with Python:
 ```bash
 python -m http.server 8080
 ```
-Then visit `http://localhost:8080` on your PC, or `http://<your-pc-local-ip>:8080` on your phone over the same Wi-Fi.
+Then visit `http://localhost:8080` in Chrome or Edge.
 
 ## Running Tests
 
@@ -58,12 +65,9 @@ npm test
 
 ## Deploying to Vercel
 
-1. Go to [vercel.com/new](https://vercel.com/new) and import `khushichouhan22/focusquest-todo-app`, **or**
-2. Run from the terminal:
-   ```bash
-   npx vercel login
-   npx vercel --prod
-   ```
+```bash
+npx vercel --prod
+```
 
 ## License
 

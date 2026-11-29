@@ -77,4 +77,89 @@ const techRound = app.createQuizRound(data.GK_QUESTIONS, 'Tech', 5);
 assert.strictEqual(techRound.length, 5);
 assert(techRound.every((q) => q.category === 'Tech'));
 
+// 7. Validate task editing & duration metadata
+let s2 = app.createInitialState();
+s2 = app.addTaskToState(s2, 'Study OS', 'top3', 'e1', 45, '2026-11-28').state;
+assert.strictEqual(s2.tasks[0].durationMins, 45);
+const editRes = app.editTaskInState(s2, 'e1', 'Study OS Deadlocks', 30);
+assert.strictEqual(editRes.edited, true);
+assert.strictEqual(editRes.state.tasks[0].text, 'Study OS Deadlocks');
+assert.strictEqual(editRes.state.tasks[0].durationMins, 30);
+s2 = editRes.state;
+
+// 8. Validate Focus Sprint, 2x Brain Break Token & Daily Quests bonus
+s2 = app.addTaskToState(s2, 'Write unit tests', 'top3', 'e2', 25, '2026-11-29').state;
+s2 = app.toggleTaskInState(s2, 'e1', '2026-11-29').state;
+s2 = app.toggleTaskInState(s2, 'e2', '2026-11-29').state;
+
+const sprintRes = app.recordSprintCompletion(s2, 25, false, '2026-11-29');
+assert.strictEqual(sprintRes.xpEarned, 30);
+assert.strictEqual(sprintRes.tokenGranted, true);
+assert.strictEqual(sprintRes.state.brainBreakToken, true);
+s2 = sprintRes.state;
+
+// Game activity consumes 2x Brain Break token and completes all 3 Daily Quests (+50 XP + 1 Freeze)
+const gameRes = app.recordGameActivity(s2, {
+  kind: 'gk',
+  baseXp: 10,
+  questionId: 'sci-1',
+  correct: true,
+  today: '2026-11-29'
+});
+assert.strictEqual(gameRes.usedDoubleXp, true);
+assert.strictEqual(gameRes.xpEarned, 20);
+assert.strictEqual(gameRes.state.brainBreakToken, false);
+assert.strictEqual(gameRes.questBonusAwarded, true);
+assert.strictEqual(gameRes.state.streakFreezes, 1);
+s2 = gameRes.state;
+
+// 9. Validate Streak Freeze preserves streak when 1 day is skipped
+const frozenRes = app.computeNextStreak('2026-11-29', 3, '2026-12-01', 1);
+assert.strictEqual(frozenRes.freezeUsed, true);
+assert.strictEqual(frozenRes.streak, 4);
+assert.strictEqual(frozenRes.freezesRemaining, 0);
+
+// 10. Validate Morning Rollover candidates & Badges
+let s3 = app.createInitialState();
+s3 = app.addTaskToState(s3, 'Yesterday Priority', 'top3', 'old1', 25, '2026-11-28').state;
+assert.strictEqual(app.getRolloverCandidates(s3, '2026-11-29').length, 1);
+const badges = app.evaluateBadges(s2);
+assert(badges.some((b) => b.id === 'first-step' && b.unlocked === true));
+
+// 11. Validate Smart Brain Dump, Subtasks, Task-to-Prompt Coach & Speaking Analyzer
+let s4 = app.createInitialState();
+const dumpRes = app.applyBrainDumpToState(
+  s4,
+  'Clean room 15m\nFix demo bug urgent!\nPractice pitch for viva\nEmail mentor\nRead chapter 4',
+  '2026-11-29'
+);
+assert.strictEqual(dumpRes.addedCount, 5);
+assert.strictEqual(dumpRes.top3Added, 3);
+assert.strictEqual(dumpRes.backlogAdded, 2);
+assert(
+  dumpRes.state.tasks.some((t) => t.bucket === 'top3' && t.text.includes('Fix demo bug')),
+  'Urgent task prioritized into Top 3'
+);
+
+// Subtask editing & toggling
+const firstId = dumpRes.state.tasks[0].id;
+s4 = app.editTaskInState(dumpRes.state, firstId, dumpRes.state.tasks[0].text, 25, [
+  { id: 'sub1', text: 'Step A', done: false }
+]).state;
+const subToggle = app.toggleSubtaskInState(s4, firstId, 'sub1');
+assert.strictEqual(subToggle.toggled, true);
+assert.strictEqual(subToggle.state.tasks.find((t) => t.id === firstId).subtasks[0].done, true);
+
+// Task-to-Prompt coach matching
+assert.strictEqual(app.detectCoachingMatch('Practice 60s pitch for viva').tab, 'prompt');
+assert.strictEqual(app.detectCoachingMatch('Send internship follow-up email').tab, 'sayit');
+assert.strictEqual(app.detectCoachingMatch('Revise OS quiz topics').tab, 'gk');
+assert.strictEqual(app.detectCoachingMatch('Buy groceries'), null);
+
+// Speaking response analyzer
+const speechStats = app.analyzeSpeakingResponse('Um like I basically built this app for students to focus', 10);
+assert.strictEqual(speechStats.wordCount, 11);
+assert.strictEqual(speechStats.fillerCount, 3);
+assert.strictEqual(speechStats.wpm, 66);
+
 console.log('ALL TESTS PASSED');

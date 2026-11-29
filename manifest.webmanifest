@@ -1,9 +1,17 @@
 {
   "name": "FocusQuest",
   "short_name": "FocusQuest",
-  "description": "Top 3 To-Do priorities, GK quizzes, and communication mini-games.",
+  "description": "Smart Top 3 To-Do, Focus Sprints, Voice Practice & Brain Games.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0d0c11",
-  "theme_color": "#0d0c11"
+  "background_color": "#0b0d14",
+  "theme_color": "#0b0d14",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
