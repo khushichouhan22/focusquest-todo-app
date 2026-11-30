@@ -340,4 +340,9 @@ s3 = taskConf.state;
 assert.strictEqual(s3.tasks.find((t) => t.id === 'task-alarm-1').completed, true);
 assert.strictEqual(s3.tasks.find((t) => t.id === 'task-alarm-1').completedTime, '1:42 PM');
 
+// 15. Validate Neutral Default Greeting Name Across Devices
+const freshInit = app.createInitialState();
+assert.strictEqual(freshInit.userName, 'Friend');
+assert.strictEqual(freshInit.onboardingDone, false);
+
 console.log('ALL TESTS PASSED');

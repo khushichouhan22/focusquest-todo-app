@@ -13,7 +13,7 @@ FocusQuest is a zero-dependency static web app (plain HTML, CSS, JavaScript + PW
 
 ### Implemented Views & Features
 1. **Home (`#view-home`):**
-   - Customizable greeting (`userName`, defaults to `Khushi`), dark hero progress card, time-aware **What to Eat Next** banner, interactive **`0/8` Water Hydration glass counter** (`+10 XP` at 8 glasses), **Next Activity Quick-Tick (`✓ Done Now` / `⏱ Timer` / `🔔 Alarms ON/OFF` / `🔊 Test Ring`)**, and **`🙏 Remember God`** quick pause button.
+   - Customizable greeting (`userName`, defaults to neutral `Friend` + first-time **Welcome Personalization** banner and quick `✎ Personalize` trigger), dark hero progress card, time-aware **What to Eat Next** banner, interactive **`0/8` Water Hydration glass counter** (`+10 XP` at 8 glasses), **Next Activity Quick-Tick (`✓ Done Now` / `⏱ Timer` / `🔔 Alarms ON/OFF` / `🔊 Test Ring`)**, and **`🙏 Remember God`** quick pause button.
    - **Women / Men Profile Mode Switch** + **8 Daily Pillars Carousel** (adapting Fitness/PCOD, Hair/Beard Care, and Dressing Sense dynamically to Women or Men mode alongside Clear Skin, Meals, Reading & Introvert, Spirituality, and Hygiene).
    - **Daily Habits Checklist** (6 core daily habits adapted to active profile mode while preserving custom user habits) and **Today's Tasks** summary.
 2. **Schedule (`#view-schedule`):**
@@ -47,8 +47,8 @@ FocusQuest is a zero-dependency static web app (plain HTML, CSS, JavaScript + PW
 - [styles.css](file:///D:/Project/demo/styles.css) — Warm editorial light theme + Night Mode variables, responsive sidebar/bottom pill dock, and Diary/Commitments styles
 - [data.js](file:///D:/Project/demo/data.js) — Static guides (`PCOD_WORKOUT_STEPS`, `SKIN_CARE_TIPS`, `HAIR_CARE_TIPS`, `MEAL_TIMELINE`, `DRESSING_GUIDE`, `READING_GUIDE`, `INTROVERT_STEPS`, `SPIRITUAL_REMINDERS`, `SPIRITUAL_PRACTICES`, `HYGIENE_TIPS`, `COMMUNICATION_SCENARIOS`, `COMMUNICATION_PROMPTS`, `DEFAULT_HABITS`, `DEFAULT_SCHEDULE`)
 - [app.js](file:///D:/Project/demo/app.js) — Pure state/gamification/diary/commitment helpers (`localStorage` key `focusquest_state_v1`) + DOM controller
-- [tests/app.test.js](file:///D:/Project/demo/tests/app.test.js) — Node `assert` unit test suite (14 test sections)
-- [sw.js](file:///D:/Project/demo/sw.js) — Offline PWA Service Worker (`CACHE_NAME = 'focusquest-v12'`)
+- [tests/app.test.js](file:///D:/Project/demo/tests/app.test.js) — Node `assert` unit test suite (15 test sections)
+- [sw.js](file:///D:/Project/demo/sw.js) — Offline PWA Service Worker (`CACHE_NAME = 'focusquest-v13'`)
 - [manifest.webmanifest](file:///D:/Project/demo/manifest.webmanifest) & [icon.svg](file:///D:/Project/demo/icon.svg) — PWA manifest & vector icon
 - [README.md](file:///D:/Project/demo/README.md) — Updated project documentation covering all views and features
 
@@ -56,8 +56,8 @@ FocusQuest is a zero-dependency static web app (plain HTML, CSS, JavaScript + PW
 
 ## 3. Last Verified Checks
 
-- **`npm test`** (`node tests/app.test.js`): Passed (`ALL TESTS PASSED`, 14 sections).
-- **Syntax & DOM check:** `node --check app.js` and `node --check data.js` passed; `254` `getElementById` calls verified against `index.html` with `0` missing.
+- **`npm test`** (`node tests/app.test.js`): Passed (`ALL TESTS PASSED`, 15 sections).
+- **Syntax & DOM check:** `node --check app.js` and `node --check data.js` passed; `260` `getElementById` calls verified against `index.html` with `0` missing.
 - **Deployment:** Pushed to `origin/main` and verified live at [https://demo-theta-one-99.vercel.app](https://demo-theta-one-99.vercel.app). Note: Vercel Deployment Protection (`vercel_authentication`) was reported enabled on the project.
 
 ---

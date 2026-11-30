@@ -87,8 +87,10 @@ function createInitialState() {
   const defaultHabits = (typeof DEFAULT_HABITS !== 'undefined' ? DEFAULT_HABITS : FALLBACK_DEFAULT_HABITS)
     .map((h) => ({ ...h }));
   return {
-    userName: 'Khushi',
+    userName: 'Friend',
     profileMode: 'women',
+    onboardingDone: false,
+    migratedNeutralNameV1: true,
     tasks: [],
     habits: defaultHabits,
     habitCompletions: {},
@@ -1189,6 +1191,12 @@ if (typeof document !== 'undefined') {
 
   const greetingKickerEl = document.getElementById('greeting-kicker');
   const userDisplayNameEl = document.getElementById('user-display-name');
+  const homeEditNameBtn = document.getElementById('home-edit-name-btn');
+  const welcomeSetupCardEl = document.getElementById('welcome-setup-card');
+  const welcomeSetupFormEl = document.getElementById('welcome-setup-form');
+  const welcomeNameInputEl = document.getElementById('welcome-name-input');
+  const welcomeModeSelectEl = document.getElementById('welcome-mode-select');
+  const welcomeSkipBtn = document.getElementById('welcome-skip-btn');
   const rolloverBannerEl = document.getElementById('rollover-banner');
   const rolloverTextEl = document.getElementById('rollover-text');
   const rolloverKeepBtn = document.getElementById('rollover-keep-btn');
@@ -1462,9 +1470,15 @@ if (typeof document !== 'undefined') {
         });
         habits = [...keptDefaults, ...customOnly];
       }
+      const migratedUserName = !parsed.migratedNeutralNameV1 && parsed.userName === 'Khushi'
+        ? 'Friend'
+        : (parsed.userName || 'Friend');
       return {
         ...base,
         ...parsed,
+        userName: migratedUserName,
+        onboardingDone: Boolean(parsed.onboardingDone && !(migratedUserName === 'Friend' && !parsed.migratedNeutralNameV1)),
+        migratedNeutralNameV1: true,
         profileMode: parsed.profileMode === 'men' ? 'men' : 'women',
         tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
         habits,
@@ -2505,7 +2519,7 @@ if (typeof document !== 'undefined') {
     const info = calculateLevelInfo(state.xp);
     const dayLog = getDayLog(state, today);
     const dayLabel = state.streak === 1 ? 'day' : 'days';
-    const name = state.userName || 'Khushi';
+    const name = state.userName || 'Friend';
 
     sideLevelBadgeEl.textContent = `Lv. ${info.level} ${info.title}`;
     sideXpTextEl.textContent = `${info.xpInLevel} / ${info.xpForNext} XP`;
@@ -2515,7 +2529,14 @@ if (typeof document !== 'undefined') {
     greetingKickerEl.textContent = getTimeGreetingWord();
     userDisplayNameEl.textContent = name;
     avatarInitialEl.textContent = name.charAt(0).toUpperCase();
-    profileNameInputEl.value = name;
+    profileNameInputEl.value = name === 'Friend' ? '' : name;
+    welcomeSetupCardEl.classList.toggle('hidden', Boolean(state.onboardingDone));
+    if (!state.onboardingDone) {
+      if (document.activeElement !== welcomeNameInputEl) {
+        welcomeNameInputEl.value = name === 'Friend' ? '' : name;
+      }
+      welcomeModeSelectEl.value = state.profileMode === 'men' ? 'men' : 'women';
+    }
 
     const rolloverTasks = getRolloverCandidates(state, today);
     rolloverBannerEl.classList.toggle('hidden', rolloverTasks.length === 0);
@@ -3424,10 +3445,38 @@ if (typeof document !== 'undefined') {
   saveNameBtn.addEventListener('click', () => {
     const name = profileNameInputEl.value.trim();
     if (!name) return;
-    state = { ...state, userName: name };
+    state = { ...state, userName: name, onboardingDone: true, migratedNeutralNameV1: true };
     saveState();
     renderAll();
     showToast(`Updated greeting name to ${name}!`);
+  });
+
+  homeEditNameBtn.addEventListener('click', () => {
+    state = { ...state, onboardingDone: false };
+    renderAll();
+    welcomeNameInputEl.focus();
+  });
+
+  welcomeSetupFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const enteredName = welcomeNameInputEl.value.trim() || 'Friend';
+    const selectedMode = welcomeModeSelectEl.value === 'men' ? 'men' : 'women';
+    const modeRes = setProfileModeInState(state, selectedMode);
+    state = {
+      ...modeRes.state,
+      userName: enteredName,
+      onboardingDone: true,
+      migratedNeutralNameV1: true
+    };
+    saveState();
+    renderAll();
+    showToast(`Welcome, ${enteredName}! Everything is personalized on your device.`);
+  });
+
+  welcomeSkipBtn.addEventListener('click', () => {
+    state = { ...state, onboardingDone: true, migratedNeutralNameV1: true };
+    saveState();
+    renderAll();
   });
 
   // ==========================================================================
@@ -3942,7 +3991,7 @@ if (typeof document !== 'undefined') {
 
     ctx.fillStyle = '#f5f4ef';
     ctx.font = '700 42px Plus Jakarta Sans, Segoe UI, sans-serif';
-    ctx.fillText(`${state.userName || 'Khushi'} · Lv. ${info.level} ${info.title}`, 56, 138);
+    ctx.fillText(`${state.userName || 'Friend'} · Lv. ${info.level} ${info.title}`, 56, 138);
 
     ctx.fillStyle = '#c4c9be';
     ctx.font = '500 20px Plus Jakarta Sans, Segoe UI, sans-serif';

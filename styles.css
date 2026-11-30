@@ -1971,6 +1971,26 @@ textarea:focus {
   gap: 12px;
 }
 
+.greeting-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.welcome-setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-color: var(--sage);
+}
+
+.welcome-setup-form {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 8px;
+}
+
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
@@ -1978,6 +1998,7 @@ textarea:focus {
   .two-col-grid,
   .guide-cards-grid,
   .full-task-form,
+  .welcome-setup-form,
   .commitment-form,
   .options-list {
     grid-template-columns: 1fr;

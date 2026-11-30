@@ -125,16 +125,39 @@
                 <span id="theme-icon-mobile">🌙</span>
               </button>
               <button type="button" id="avatar-btn" class="avatar-btn" title="Edit your name & view progress" aria-label="Profile">
-                <span id="avatar-initial">K</span>
+                <span id="avatar-initial">F</span>
               </button>
             </div>
           </header>
 
           <div class="greeting-block">
             <p class="greeting-kicker" id="greeting-kicker">Good morning,</p>
-            <h1 class="greeting-name"><span id="user-display-name">Khushi</span> 👋</h1>
+            <div class="greeting-title-row">
+              <h1 class="greeting-name"><span id="user-display-name">Friend</span> 👋</h1>
+              <button type="button" id="home-edit-name-btn" class="text-link-btn" title="Personalize your name">✎ Personalize</button>
+            </div>
             <p class="greeting-sub">Build a calm routine for your body, mind, reading &amp; confidence. One step at a time.</p>
           </div>
+
+          <!-- First-Time Device Personalization Card -->
+          <article id="welcome-setup-card" class="soft-card welcome-setup-card hidden">
+            <div class="row-between wrap-row">
+              <div>
+                <span class="pill-tag pill-sage">✨ Make It Yours</span>
+                <h3>Welcome! Set your name &amp; mode</h3>
+                <p class="card-sub">Saved privately on your own device so your routine, diary &amp; progress feel personal.</p>
+              </div>
+            </div>
+            <form id="welcome-setup-form" class="welcome-setup-form">
+              <input type="text" id="welcome-name-input" maxlength="24" placeholder="Enter your name..." aria-label="Your name" />
+              <select id="welcome-mode-select" aria-label="Choose Women or Men mode">
+                <option value="women">Women Mode</option>
+                <option value="men">Men Mode</option>
+              </select>
+              <button type="submit" class="btn-dark btn-sm">Save &amp; Start</button>
+              <button type="button" id="welcome-skip-btn" class="btn-soft btn-sm">Skip</button>
+            </form>
+          </article>
 
           <!-- Morning Rollover Notice -->
           <div id="rollover-banner" class="soft-card rollover-banner hidden">
