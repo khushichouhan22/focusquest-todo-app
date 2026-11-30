@@ -177,6 +177,23 @@
             <button type="button" id="open-meals-guide-btn" class="btn-soft btn-sm">Meal Guide &rsaquo;</button>
           </article>
 
+          <!-- Interactive 0/8 Water Hydration Counter -->
+          <article id="home-water-card" class="soft-card water-card">
+            <div class="row-between wrap-row">
+              <div>
+                <span class="pill-tag pill-sage">💧 Daily Hydration</span>
+                <h3>Water Glasses</h3>
+                <p id="water-subtitle" class="card-sub">Tap a glass as you hydrate (+10 XP at 8/8)</p>
+              </div>
+              <div class="water-controls">
+                <button type="button" id="water-minus-btn" class="btn-soft btn-sm" aria-label="Remove one water glass">−</button>
+                <strong id="water-count-label" class="water-count-label">0 / 8</strong>
+                <button type="button" id="water-plus-btn" class="btn-dark btn-sm" aria-label="Add one water glass">+ Glass</button>
+              </div>
+            </div>
+            <div id="water-glasses-row" class="water-glasses-row" role="group" aria-label="Daily water glass tracker"></div>
+          </article>
+
           <!-- Horizontal Daily Pillars Carousel -->
           <div class="section-head-row">
             <h2>Daily Pillars</h2>
@@ -406,6 +423,54 @@
               </div>
             </article>
             <p class="wellness-disclaimer">General wellness &amp; gentle fitness guide. Consult a doctor for personalized PCOD/PCOS medical advice.</p>
+
+            <!-- Cycle & Mood Log -->
+            <article id="cycle-mood-card" class="soft-card cycle-mood-card">
+              <div class="row-between wrap-row">
+                <div>
+                  <span class="pill-tag pill-sage">🌸 Private Wellness Check-in</span>
+                  <h3>PCOD Cycle &amp; Mood Log</h3>
+                  <p class="card-sub">Track daily mood, cycle day, and symptoms privately on your device.</p>
+                </div>
+                <span id="cycle-today-badge" class="pill-tag">Not logged today</span>
+              </div>
+
+              <form id="cycle-mood-form" class="cycle-mood-form">
+                <div class="mood-pills-row" role="group" aria-label="Select today's mood">
+                  <button type="button" class="pill-tab active" data-cycle-mood="Calm">😌 Calm</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Energized">✨ Energized</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Tired">😴 Tired</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Bloated">🫧 Bloated</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Cramps">🩹 Cramps</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Low">🌧 Low</button>
+                </div>
+
+                <div class="cycle-inputs-row">
+                  <label class="cycle-field">
+                    <span class="muted-xs">Cycle Day (optional)</span>
+                    <input type="number" id="cycle-day-input" min="1" max="60" placeholder="e.g. 14" aria-label="Cycle day number" />
+                  </label>
+                  <label class="cycle-field">
+                    <span class="muted-xs">Flow / Phase</span>
+                    <select id="cycle-flow-select" aria-label="Flow or phase">
+                      <option value="None">None / Regular day</option>
+                      <option value="Light">Light</option>
+                      <option value="Medium">Medium</option>
+                      <option value="Heavy">Heavy</option>
+                      <option value="Spotting">Spotting</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="cycle-submit-row">
+                  <input type="text" id="cycle-note-input" maxlength="160" placeholder="Optional note (sleep, cravings, cramps, energy)..." aria-label="Cycle or mood note" />
+                  <button type="submit" class="btn-dark btn-sm">Save Check-in</button>
+                </div>
+              </form>
+
+              <div id="cycle-history-list" class="cycle-history-list"></div>
+            </article>
+
             <div id="pcod-steps-list" class="guide-cards-grid"></div>
           </div>
 
@@ -715,9 +780,34 @@
               <h1>My Diary</h1>
               <p class="card-sub">Your quiet, private space for daily thoughts, quick notes, important tasks &amp; reminders.</p>
             </div>
-            <span class="handwritten-note">Safe &amp; personal<br />always yours ✎</span>
+            <div class="inline-actions">
+              <button type="button" id="diary-lock-btn" class="btn-soft btn-sm">🔓 Set 4-Digit PIN</button>
+              <button type="button" id="diary-pin-manage-btn" class="text-link-btn hidden">PIN Settings</button>
+              <span class="handwritten-note">Safe &amp; personal<br />always yours ✎</span>
+            </div>
           </div>
 
+          <article id="diary-lock-screen" class="soft-card diary-lock-card hidden">
+            <span class="pill-tag pill-sage">🔒 Protected Space</span>
+            <h3>Enter your 4-Digit Diary PIN</h3>
+            <p class="card-sub">Your diary thoughts, notes, and reminders are locked for privacy on this device.</p>
+            <form id="diary-unlock-form" class="diary-unlock-form">
+              <input
+                type="password"
+                id="diary-unlock-input"
+                inputmode="numeric"
+                maxlength="4"
+                pattern="[0-9]{4}"
+                placeholder="••••"
+                aria-label="Enter 4-digit diary PIN"
+                required
+              />
+              <button type="submit" class="btn-dark btn-sm">Unlock Diary</button>
+            </form>
+            <p id="diary-unlock-error" class="muted-xs diary-error hidden"></p>
+          </article>
+
+          <div id="diary-protected-content">
           <article class="soft-card diary-composer-card">
             <div class="row-between wrap-row">
               <div class="pill-tab-strip diary-type-strip" role="group" aria-label="Diary entry type">
@@ -766,6 +856,7 @@
           </div>
 
           <div id="diary-entries-container" class="diary-timeline"></div>
+          </div>
         </section>
 
         <!-- ================================================================
@@ -1023,6 +1114,31 @@
         <div class="modal-actions">
           <button type="button" id="diary-edit-cancel" class="btn-soft">Cancel</button>
           <button type="submit" class="btn-dark">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Diary Privacy PIN Modal -->
+  <div id="diary-pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="diary-pin-modal-title">
+    <div class="modal-card">
+      <h3 id="diary-pin-modal-title">Set 4-Digit Diary PIN</h3>
+      <p class="card-sub">Lock My Diary behind a 4-digit PIN whenever the page reloads or when you tap Lock Diary.</p>
+      <form id="diary-pin-form" class="modal-form">
+        <input
+          type="password"
+          id="diary-pin-input"
+          inputmode="numeric"
+          maxlength="4"
+          pattern="[0-9]{4}"
+          placeholder="Enter 4 digits (e.g. 2468)"
+          aria-label="New 4-digit diary PIN"
+          required
+        />
+        <div class="modal-actions">
+          <button type="button" id="diary-pin-remove-btn" class="btn-soft hidden">Remove PIN</button>
+          <button type="button" id="diary-pin-cancel-btn" class="btn-soft">Cancel</button>
+          <button type="submit" class="btn-dark">Save PIN</button>
         </div>
       </form>
     </div>

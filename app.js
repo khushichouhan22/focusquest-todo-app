@@ -64,7 +64,8 @@ function createEmptyDayLog() {
     focusMinutes: 0,
     commDone: 0,
     spiritualPauses: 0,
-    reflectionSaved: false
+    reflectionSaved: false,
+    waterGoalRewarded: false
   };
 }
 
@@ -86,6 +87,9 @@ function createInitialState() {
     customSchedule: [],
     reflections: {},
     diaryEntries: [],
+    diaryPinHash: null,
+    waterGlasses: {},
+    wellnessLogs: {},
     commitments: [],
     spiritualNote: '',
     spiritualReminderMins: 45,
@@ -683,6 +687,87 @@ function markDiaryReminderFired(state, entryId) {
   return { ...state, diaryEntries };
 }
 
+function hashDiaryPin(rawPin) {
+  const pin = String(rawPin || '').trim();
+  let hash = 2166136261;
+  for (let i = 0; i < pin.length; i += 1) {
+    hash ^= pin.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `pin-${(hash >>> 0).toString(16)}`;
+}
+
+function setDiaryPinInState(state, rawPin) {
+  const pin = String(rawPin || '').trim();
+  if (!/^\d{4}$/.test(pin)) return { state, updated: false };
+  return {
+    state: { ...state, diaryPinHash: hashDiaryPin(pin) },
+    updated: true
+  };
+}
+
+function verifyDiaryPin(state, rawPin) {
+  if (!state.diaryPinHash) return true;
+  const pin = String(rawPin || '').trim();
+  return /^\d{4}$/.test(pin) && hashDiaryPin(pin) === state.diaryPinHash;
+}
+
+function removeDiaryPinInState(state) {
+  return { ...state, diaryPinHash: null };
+}
+
+function incrementWaterForDate(state, delta = 1, today = getLocalDateString()) {
+  const map = state.waterGlasses || {};
+  const prev = Math.max(0, Number(map[today]) || 0);
+  const nextCount = Math.max(0, Math.min(12, prev + delta));
+  const dayLog = getDayLog(state, today);
+
+  let xpEarned = 0;
+  let goalReachedNow = false;
+  if (nextCount >= 8 && !dayLog.waterGoalRewarded) {
+    xpEarned = 10;
+    goalReachedNow = true;
+  }
+
+  const streakUpdate = xpEarned > 0
+    ? computeNextStreak(state.lastActiveDate, state.streak, today)
+    : { streak: state.streak, lastActiveDate: state.lastActiveDate };
+
+  return {
+    state: {
+      ...state,
+      waterGlasses: { ...map, [today]: nextCount },
+      xp: state.xp + xpEarned,
+      streak: streakUpdate.streak,
+      lastActiveDate: streakUpdate.lastActiveDate,
+      dailyLog: xpEarned > 0
+        ? { ...(state.dailyLog || {}), [today]: { ...dayLog, waterGoalRewarded: true, tasksDone: dayLog.tasksDone + 1 } }
+        : (state.dailyLog || {})
+    },
+    count: nextCount,
+    xpEarned,
+    goalReachedNow
+  };
+}
+
+function saveWellnessLogForDate(state, { mood = 'Calm', cycleDay = null, flow = 'None', note = '' }, today = getLocalDateString()) {
+  const safeDay = cycleDay !== null && cycleDay !== '' ? Math.max(1, Math.min(60, Number(cycleDay) || 1)) : null;
+  const entry = {
+    mood: String(mood || 'Calm'),
+    cycleDay: safeDay,
+    flow: String(flow || 'None'),
+    note: String(note || '').trim().slice(0, 160)
+  };
+  return {
+    state: {
+      ...state,
+      wellnessLogs: { ...(state.wellnessLogs || {}), [today]: entry }
+    },
+    saved: true,
+    entry
+  };
+}
+
 function addCommitment(state, { title, cost = 0, targetPerWeek = 4 }) {
   const cleanTitle = String(title || '').trim();
   if (!cleanTitle) return { state, added: false };
@@ -816,6 +901,8 @@ if (typeof document !== 'undefined') {
   let diarySearchQuery = '';
   let diaryReminderInterval = null;
   let editingDiaryId = null;
+  let diaryUnlocked = !state.diaryPinHash;
+  let selectedCycleMood = 'Calm';
 
   // DOM References
   const toastEl = document.getElementById('toast');
@@ -986,6 +1073,32 @@ if (typeof document !== 'undefined') {
   const diaryRemindersStatusEl = document.getElementById('diary-reminders-status');
   const diarySearchInputEl = document.getElementById('diary-search-input');
   const diaryEntriesContainerEl = document.getElementById('diary-entries-container');
+  const diaryLockBtn = document.getElementById('diary-lock-btn');
+  const diaryPinManageBtn = document.getElementById('diary-pin-manage-btn');
+  const diaryLockScreenEl = document.getElementById('diary-lock-screen');
+  const diaryProtectedContentEl = document.getElementById('diary-protected-content');
+  const diaryUnlockFormEl = document.getElementById('diary-unlock-form');
+  const diaryUnlockInputEl = document.getElementById('diary-unlock-input');
+  const diaryUnlockErrorEl = document.getElementById('diary-unlock-error');
+  const diaryPinModalEl = document.getElementById('diary-pin-modal');
+  const diaryPinModalTitleEl = document.getElementById('diary-pin-modal-title');
+  const diaryPinFormEl = document.getElementById('diary-pin-form');
+  const diaryPinInputEl = document.getElementById('diary-pin-input');
+  const diaryPinRemoveBtn = document.getElementById('diary-pin-remove-btn');
+  const diaryPinCancelBtn = document.getElementById('diary-pin-cancel-btn');
+
+  // Water Counter & PCOD Cycle/Mood DOM
+  const waterSubtitleEl = document.getElementById('water-subtitle');
+  const waterMinusBtn = document.getElementById('water-minus-btn');
+  const waterPlusBtn = document.getElementById('water-plus-btn');
+  const waterCountLabelEl = document.getElementById('water-count-label');
+  const waterGlassesRowEl = document.getElementById('water-glasses-row');
+  const cycleTodayBadgeEl = document.getElementById('cycle-today-badge');
+  const cycleMoodFormEl = document.getElementById('cycle-mood-form');
+  const cycleDayInputEl = document.getElementById('cycle-day-input');
+  const cycleFlowSelectEl = document.getElementById('cycle-flow-select');
+  const cycleNoteInputEl = document.getElementById('cycle-note-input');
+  const cycleHistoryListEl = document.getElementById('cycle-history-list');
 
   // Zero-Regret Commitments DOM
   const commitmentFormEl = document.getElementById('commitment-form');
@@ -1050,6 +1163,9 @@ if (typeof document !== 'undefined') {
         customSchedule: Array.isArray(parsed.customSchedule) ? parsed.customSchedule : [],
         reflections: parsed.reflections && typeof parsed.reflections === 'object' ? parsed.reflections : {},
         diaryEntries: Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [],
+        diaryPinHash: typeof parsed.diaryPinHash === 'string' && parsed.diaryPinHash ? parsed.diaryPinHash : null,
+        waterGlasses: parsed.waterGlasses && typeof parsed.waterGlasses === 'object' ? parsed.waterGlasses : {},
+        wellnessLogs: parsed.wellnessLogs && typeof parsed.wellnessLogs === 'object' ? parsed.wellnessLogs : {},
         commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
         dailyLog: parsed.dailyLog && typeof parsed.dailyLog === 'object' ? parsed.dailyLog : {},
         migratedReadingV1: true,
@@ -1765,6 +1881,96 @@ if (typeof document !== 'undefined') {
     return activeDays;
   }
 
+  function handleWaterChange(delta) {
+    const res = incrementWaterForDate(state, delta);
+    state = res.state;
+    saveState();
+    renderAll();
+    if (res.goalReachedNow) {
+      playCompletionChime();
+      showToast('💧 8/8 Water Glasses complete! +10 XP');
+    }
+  }
+
+  function renderWaterCard(today) {
+    const count = Math.max(0, Number((state.waterGlasses && state.waterGlasses[today]) || 0));
+    waterCountLabelEl.textContent = `${count} / 8`;
+    waterSubtitleEl.textContent = count >= 8
+      ? 'Daily hydration goal met! (+10 XP earned)'
+      : `Tap a glass as you hydrate (${Math.max(0, 8 - count)} left · +10 XP at 8/8)`;
+
+    waterGlassesRowEl.innerHTML = '';
+    for (let i = 1; i <= 8; i += 1) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `water-glass-btn${i <= count ? ' filled' : ''}`;
+      btn.textContent = '💧';
+      btn.title = `Set hydration to ${i}/8 glasses`;
+      btn.setAttribute('aria-label', `${i} of 8 water glasses`);
+      btn.addEventListener('click', () => {
+        const targetCount = i === count ? i - 1 : i;
+        handleWaterChange(targetCount - count);
+      });
+      waterGlassesRowEl.appendChild(btn);
+    }
+  }
+
+  function renderCycleMoodCard(today) {
+    const logs = state.wellnessLogs || {};
+    const todayEntry = logs[today] || null;
+    if (todayEntry) {
+      cycleTodayBadgeEl.textContent = `✓ ${todayEntry.mood}${todayEntry.cycleDay ? ` · Day ${todayEntry.cycleDay}` : ''}`;
+      cycleTodayBadgeEl.className = 'pill-tag pill-sage';
+      selectedCycleMood = todayEntry.mood || 'Calm';
+      if (document.activeElement !== cycleDayInputEl) {
+        cycleDayInputEl.value = todayEntry.cycleDay ? String(todayEntry.cycleDay) : '';
+      }
+      if (document.activeElement !== cycleFlowSelectEl) {
+        cycleFlowSelectEl.value = todayEntry.flow || 'None';
+      }
+      if (document.activeElement !== cycleNoteInputEl) {
+        cycleNoteInputEl.value = todayEntry.note || '';
+      }
+    } else {
+      cycleTodayBadgeEl.textContent = 'Not logged today';
+      cycleTodayBadgeEl.className = 'pill-tag pill-neutral';
+    }
+
+    document.querySelectorAll('[data-cycle-mood]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.cycleMood === selectedCycleMood);
+    });
+
+    const recentDates = Object.keys(logs).sort((a, b) => b.localeCompare(a)).slice(0, 5);
+    cycleHistoryListEl.innerHTML = '';
+    if (recentDates.length === 0) {
+      cycleHistoryListEl.innerHTML = '<p class="muted-xs">No recent check-ins logged yet.</p>';
+      return;
+    }
+
+    recentDates.forEach((dateKey) => {
+      const item = logs[dateKey];
+      const row = document.createElement('div');
+      row.className = 'cycle-history-item';
+
+      const left = document.createElement('div');
+      const details = [
+        item.mood || 'Calm',
+        item.cycleDay ? `Day ${item.cycleDay}` : '',
+        item.flow && item.flow !== 'None' ? item.flow : ''
+      ].filter(Boolean).join(' · ');
+      const dateStrong = document.createElement('strong');
+      dateStrong.textContent = dateKey;
+      left.append(dateStrong, document.createTextNode(` · ${details}`));
+
+      const right = document.createElement('span');
+      right.className = 'muted-xs';
+      right.textContent = item.note || 'Logged';
+
+      row.append(left, right);
+      cycleHistoryListEl.appendChild(row);
+    });
+  }
+
   function renderAll() {
     const today = getLocalDateString();
     const info = calculateLevelInfo(state.xp);
@@ -1808,6 +2014,7 @@ if (typeof document !== 'undefined') {
     }
 
     renderPillarProgress(today);
+    renderWaterCard(today);
     renderHomeHabits(today);
 
     homeTasksCountEl.textContent = `${state.tasks.length} ${state.tasks.length === 1 ? 'task' : 'tasks'}`;
@@ -1859,6 +2066,7 @@ if (typeof document !== 'undefined') {
 
     renderSchedule();
     renderWellnessGuides(today);
+    renderCycleMoodCard(today);
     renderDiary();
     renderCommitments(today);
 
@@ -2048,13 +2256,18 @@ if (typeof document !== 'undefined') {
     const due = getDueDiaryReminders(state.diaryEntries, getLocalDateTimeIso());
     if (due.length === 0) return;
 
+    const isLocked = Boolean(state.diaryPinHash && !diaryUnlocked);
     due.forEach((entry) => {
       state = markDiaryReminderFired(state, entry.id);
       playCompletionChime();
-      showToast(`⏰ Diary Reminder: ${entry.text}`);
+      showToast(isLocked
+        ? '⏰ Diary reminder due (unlock My Diary to view)'
+        : `⏰ Diary Reminder: ${entry.text}`);
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
-          new Notification('FocusQuest Diary Reminder', { body: entry.text });
+          new Notification('FocusQuest Diary Reminder', {
+            body: isLocked ? 'Open and unlock My Diary to view your reminder.' : entry.text
+          });
         } catch {
           // ignore notification error
         }
@@ -2076,6 +2289,20 @@ if (typeof document !== 'undefined') {
   }
 
   function renderDiary() {
+    const hasPin = Boolean(state.diaryPinHash);
+    const isLocked = hasPin && !diaryUnlocked;
+    diaryLockScreenEl.classList.toggle('hidden', !isLocked);
+    diaryProtectedContentEl.classList.toggle('hidden', isLocked);
+    diaryLockBtn.classList.toggle('hidden', isLocked);
+    diaryPinManageBtn.classList.toggle('hidden', !hasPin || isLocked);
+    if (!hasPin) {
+      diaryLockBtn.textContent = '🔓 Set 4-Digit PIN';
+    } else if (!isLocked) {
+      diaryLockBtn.textContent = '🔒 Lock Diary';
+    }
+
+    if (isLocked) return;
+
     const entries = state.diaryEntries || [];
     const upcomingCount = entries.filter((e) => e.reminderAt && !e.reminderFired && !e.completed).length;
     diaryRemindersStatusEl.textContent = `${upcomingCount} upcoming reminder${upcomingCount === 1 ? '' : 's'}`;
@@ -2281,6 +2508,118 @@ if (typeof document !== 'undefined') {
       showToast('Diary entry updated.');
     }
     closeDiaryEditModal();
+  });
+
+  // Water Counter Handlers
+  waterMinusBtn.addEventListener('click', () => handleWaterChange(-1));
+  waterPlusBtn.addEventListener('click', () => handleWaterChange(1));
+
+  // PCOD Cycle & Mood Log Handlers
+  document.querySelectorAll('[data-cycle-mood]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedCycleMood = btn.dataset.cycleMood || 'Calm';
+      document.querySelectorAll('[data-cycle-mood]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  cycleMoodFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const res = saveWellnessLogForDate(state, {
+      mood: selectedCycleMood,
+      cycleDay: cycleDayInputEl.value,
+      flow: cycleFlowSelectEl.value,
+      note: cycleNoteInputEl.value
+    });
+    state = res.state;
+    saveState();
+    renderAll();
+    showToast('Cycle & mood check-in saved.');
+  });
+
+  // Diary Privacy PIN Handlers
+  function openDiaryPinModal() {
+    const hasPin = Boolean(state.diaryPinHash);
+    diaryPinModalTitleEl.textContent = hasPin ? 'Update or Remove Diary PIN' : 'Set 4-Digit Diary PIN';
+    diaryPinRemoveBtn.classList.toggle('hidden', !hasPin);
+    diaryPinInputEl.value = '';
+    diaryPinModalEl.classList.remove('hidden');
+    diaryPinInputEl.focus();
+  }
+
+  function closeDiaryPinModal() {
+    diaryPinInputEl.value = '';
+    diaryPinModalEl.classList.add('hidden');
+  }
+
+  diaryLockBtn.addEventListener('click', () => {
+    if (state.diaryPinHash && diaryUnlocked) {
+      diaryUnlocked = false;
+      diaryUnlockInputEl.value = '';
+      diaryUnlockErrorEl.classList.add('hidden');
+      renderDiary();
+      showToast('My Diary locked.');
+      return;
+    }
+    openDiaryPinModal();
+  });
+
+  diaryPinManageBtn.addEventListener('click', () => {
+    if (!diaryUnlocked) return;
+    openDiaryPinModal();
+  });
+
+  diaryPinCancelBtn.addEventListener('click', closeDiaryPinModal);
+  diaryPinModalEl.addEventListener('click', (e) => {
+    if (e.target === diaryPinModalEl) closeDiaryPinModal();
+  });
+
+  diaryPinFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (state.diaryPinHash && !diaryUnlocked) {
+      showToast('Unlock your diary before changing the PIN.');
+      closeDiaryPinModal();
+      return;
+    }
+    const res = setDiaryPinInState(state, diaryPinInputEl.value);
+    if (!res.updated) {
+      showToast('Enter exactly 4 digits for your PIN.');
+      return;
+    }
+    state = res.state;
+    diaryUnlocked = true;
+    saveState();
+    closeDiaryPinModal();
+    renderDiary();
+    showToast('4-digit Diary PIN saved!');
+  });
+
+  diaryPinRemoveBtn.addEventListener('click', () => {
+    if (state.diaryPinHash && !diaryUnlocked) {
+      showToast('Unlock your diary with the current PIN before removing it.');
+      closeDiaryPinModal();
+      return;
+    }
+    state = removeDiaryPinInState(state);
+    diaryUnlocked = true;
+    saveState();
+    closeDiaryPinModal();
+    renderDiary();
+    showToast('Diary PIN removed.');
+  });
+
+  diaryUnlockFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (verifyDiaryPin(state, diaryUnlockInputEl.value)) {
+      diaryUnlocked = true;
+      diaryUnlockInputEl.value = '';
+      diaryUnlockErrorEl.classList.add('hidden');
+      renderDiary();
+      showToast('My Diary unlocked.');
+    } else {
+      diaryUnlockErrorEl.textContent = 'Incorrect 4-digit PIN. Please try again.';
+      diaryUnlockErrorEl.classList.remove('hidden');
+      diaryUnlockInputEl.select();
+    }
   });
 
   // Custom Schedule Time Block Handlers
@@ -3098,6 +3437,7 @@ if (typeof document !== 'undefined') {
         const parsed = JSON.parse(String(reader.result));
         if (!parsed || !Array.isArray(parsed.tasks)) throw new Error('Invalid format');
         state = { ...createInitialState(), ...parsed };
+        diaryUnlocked = !state.diaryPinHash;
         saveState();
         renderAll();
         showToast('Backup restored!');
@@ -3113,6 +3453,7 @@ if (typeof document !== 'undefined') {
   resetStateBtn.addEventListener('click', () => {
     if (!window.confirm('Reset all tasks, habits, reflections, XP, and analytics?')) return;
     state = createInitialState();
+    diaryUnlocked = true;
     saveState();
     renderAll();
     showToast('All data reset.');
@@ -3178,6 +3519,12 @@ if (typeof module !== 'undefined' && module.exports) {
     groupDiaryByDate,
     getDueDiaryReminders,
     markDiaryReminderFired,
+    hashDiaryPin,
+    setDiaryPinInState,
+    verifyDiaryPin,
+    removeDiaryPinInState,
+    incrementWaterForDate,
+    saveWellnessLogForDate,
     addScheduleSlot,
     deleteScheduleSlot,
     getMergedSchedule,

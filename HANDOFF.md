@@ -13,13 +13,13 @@ FocusQuest is a zero-dependency static web app (plain HTML, CSS, JavaScript + PW
 
 ### Implemented Views & Features
 1. **Home (`#view-home`):**
-   - Customizable greeting (`userName`, defaults to `Khushi`), dark hero progress card, time-aware **What to Eat Next** banner, and **`🙏 Remember God`** quick pause button.
+   - Customizable greeting (`userName`, defaults to `Khushi`), dark hero progress card, time-aware **What to Eat Next** banner, interactive **`0/8` Water Hydration glass counter** (`+10 XP` at 8 glasses), and **`🙏 Remember God`** quick pause button.
    - **8 Daily Pillars Carousel:** PCOD & PCOS, Clear Skin, Long Hair, Meals & Eat Next, Dressing Sense, Reading & Introvert, Spirituality, and Hygiene.
    - **Daily Habits Checklist** (6 core daily habits with XP + daily tracking) and **Today's Tasks** summary.
 2. **Schedule (`#view-schedule`):**
    - Horizontal Mon–Sun date strip with dark active pill, 10 expandable time-slotted daily routine cards (`6:45 AM` – `9:00 PM`), and a **+ Add Time Block** form to create/delete custom schedule blocks sorted chronologically.
 3. **Care & Guides (`#view-wellness`):**
-   - **PCOD Workout:** 5 low-cortisol steps + interactive countdown step timer.
+   - **PCOD Workout + Cycle & Mood Log:** 5 low-cortisol steps + interactive countdown step timer, plus private daily mood, cycle day, flow, and symptom notes.
    - **Clear Skin & Long Hair:** Homemade remedies & daily protection checklists.
    - **Meals & Eat Next:** Time-of-day meal recommendations from early morning to light dinner.
    - **Dressing Sense:** Outfit formulas and color palettes by occasion.
@@ -27,6 +27,7 @@ FocusQuest is a zero-dependency static web app (plain HTML, CSS, JavaScript + PW
    - **Spirituality:** Gentle work-time reminder interval (`Off / 30m / 45m / 60m`) + anytime 60s **Remember God** modal with personal prayer/gratitude note.
    - **Hygiene:** Oral, intimate/PCOD, hand/device, and night/linen hygiene checklist.
 4. **My Diary (`#view-diary`):**
+   - Protected by an optional **4-Digit Privacy PIN Lock** (unlock prompt on reload, instant Lock Diary action, PIN settings modal, and privacy-safe reminder toasts while locked).
    - Save and inline-edit **Daily Thoughts**, **Quick Notes**, and **Important Tasks** (with `→ Top 3` promotion, pinning, and task checkboxes).
    - Optional **`⏰` Reminders** checked every 30s (chime + toast + browser Notification if permitted).
    - Live keyword/date search, type filters (*All*, *Thoughts*, *Notes*, *Tasks*, *Reminders*), and reverse-chronological date grouping.
@@ -46,8 +47,8 @@ FocusQuest is a zero-dependency static web app (plain HTML, CSS, JavaScript + PW
 - [styles.css](file:///D:/Project/demo/styles.css) — Warm editorial light theme + Night Mode variables, responsive sidebar/bottom pill dock, and Diary/Commitments styles
 - [data.js](file:///D:/Project/demo/data.js) — Static guides (`PCOD_WORKOUT_STEPS`, `SKIN_CARE_TIPS`, `HAIR_CARE_TIPS`, `MEAL_TIMELINE`, `DRESSING_GUIDE`, `READING_GUIDE`, `INTROVERT_STEPS`, `SPIRITUAL_REMINDERS`, `SPIRITUAL_PRACTICES`, `HYGIENE_TIPS`, `COMMUNICATION_SCENARIOS`, `COMMUNICATION_PROMPTS`, `DEFAULT_HABITS`, `DEFAULT_SCHEDULE`)
 - [app.js](file:///D:/Project/demo/app.js) — Pure state/gamification/diary/commitment helpers (`localStorage` key `focusquest_state_v1`) + DOM controller
-- [tests/app.test.js](file:///D:/Project/demo/tests/app.test.js) — Node `assert` unit test suite (11 test sections)
-- [sw.js](file:///D:/Project/demo/sw.js) — Offline PWA Service Worker (`CACHE_NAME = 'focusquest-v9'`)
+- [tests/app.test.js](file:///D:/Project/demo/tests/app.test.js) — Node `assert` unit test suite (12 test sections)
+- [sw.js](file:///D:/Project/demo/sw.js) — Offline PWA Service Worker (`CACHE_NAME = 'focusquest-v10'`)
 - [manifest.webmanifest](file:///D:/Project/demo/manifest.webmanifest) & [icon.svg](file:///D:/Project/demo/icon.svg) — PWA manifest & vector icon
 - [README.md](file:///D:/Project/demo/README.md) — Updated project documentation covering all views and features
 
@@ -56,7 +57,7 @@ FocusQuest is a zero-dependency static web app (plain HTML, CSS, JavaScript + PW
 ## 3. Last Verified Checks
 
 - **`npm test`** (`node tests/app.test.js`): Passed (`ALL TESTS PASSED`, 11 sections).
-- **Syntax & DOM check:** `node --check app.js` and `node --check data.js` passed; `188` `getElementById` calls verified against `index.html` with `0` missing.
+- **Syntax & DOM check:** `node --check app.js` and `node --check data.js` passed; `212` `getElementById` calls verified against `index.html` with `0` missing.
 - **Deployment:** Pushed to `origin/main` and verified live at [https://demo-theta-one-99.vercel.app](https://demo-theta-one-99.vercel.app). Note: Vercel Deployment Protection (`vercel_authentication`) was reported enabled on the project.
 
 ---

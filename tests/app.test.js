@@ -217,4 +217,42 @@ assert.strictEqual(s3.commitments[0].missedLogs.length, 1);
 s3 = app.deleteCommitment(s3, cAdd.commitment.id);
 assert.strictEqual(s3.commitments.length, 0);
 
+// 12. Validate Diary 4-Digit PIN Lock, 0/8 Water Counter & Cycle/Mood Log
+const badPin = app.setDiaryPinInState(s3, '12a');
+assert.strictEqual(badPin.updated, false);
+const goodPin = app.setDiaryPinInState(s3, '2468');
+assert.strictEqual(goodPin.updated, true);
+s3 = goodPin.state;
+assert.strictEqual(app.verifyDiaryPin(s3, '2468'), true);
+assert.strictEqual(app.verifyDiaryPin(s3, '0000'), false);
+s3 = app.removeDiaryPinInState(s3);
+assert.strictEqual(s3.diaryPinHash, null);
+assert.strictEqual(app.verifyDiaryPin(s3, '2468'), true);
+
+let wRes = app.incrementWaterForDate(s3, 7, '2026-11-30');
+assert.strictEqual(wRes.count, 7);
+assert.strictEqual(wRes.xpEarned, 0);
+s3 = wRes.state;
+wRes = app.incrementWaterForDate(s3, 1, '2026-11-30');
+assert.strictEqual(wRes.count, 8);
+assert.strictEqual(wRes.goalReachedNow, true);
+assert.strictEqual(wRes.xpEarned, 10);
+s3 = wRes.state;
+wRes = app.incrementWaterForDate(s3, 1, '2026-11-30');
+assert.strictEqual(wRes.count, 9);
+assert.strictEqual(wRes.xpEarned, 0);
+s3 = wRes.state;
+
+const cycRes = app.saveWellnessLogForDate(s3, {
+  mood: 'Calm',
+  cycleDay: '14',
+  flow: 'Light',
+  note: 'Good sleep and spearmint tea'
+}, '2026-11-30');
+assert.strictEqual(cycRes.saved, true);
+s3 = cycRes.state;
+assert.strictEqual(s3.wellnessLogs['2026-11-30'].mood, 'Calm');
+assert.strictEqual(s3.wellnessLogs['2026-11-30'].cycleDay, 14);
+assert.strictEqual(s3.wellnessLogs['2026-11-30'].flow, 'Light');
+
 console.log('ALL TESTS PASSED');
