@@ -255,4 +255,29 @@ assert.strictEqual(s3.wellnessLogs['2026-11-30'].mood, 'Calm');
 assert.strictEqual(s3.wellnessLogs['2026-11-30'].cycleDay, 14);
 assert.strictEqual(s3.wellnessLogs['2026-11-30'].flow, 'Light');
 
+// 13. Validate Women / Men Profile Mode & Men's Guides Data
+assert.strictEqual(data.MEN_WORKOUT_STEPS.length, 5);
+assert.strictEqual(data.MEN_HAIR_TIPS.length, 4);
+assert.strictEqual(data.MEN_DRESSING_GUIDE.length, 4);
+assert.strictEqual(data.MEN_DEFAULT_HABITS.length, 6);
+assert.strictEqual(data.MEN_SCHEDULE.length, 10);
+
+const customHabRes = app.addHabitToState(s3, 'Evening Push-ups', 'Fitness', 'Daily', 15);
+s3 = customHabRes.state;
+const invalidMode = app.setProfileModeInState(s3, 'invalid');
+assert.strictEqual(invalidMode.updated, false);
+
+const menMode = app.setProfileModeInState(s3, 'men');
+assert.strictEqual(menMode.updated, true);
+assert.strictEqual(menMode.profileMode, 'men');
+s3 = menMode.state;
+assert.strictEqual(s3.profileMode, 'men');
+assert(s3.habits.some((h) => h.id === 'hab-pcod' && h.pillar === 'Fitness & Stamina'));
+assert(s3.habits.some((h) => h.title === 'Evening Push-ups'), 'Custom user habits must be preserved');
+
+const womenMode = app.setProfileModeInState(s3, 'women');
+assert.strictEqual(womenMode.updated, true);
+assert.strictEqual(womenMode.state.profileMode, 'women');
+assert(womenMode.state.habits.some((h) => h.id === 'hab-pcod' && h.pillar === 'PCOD Workout'));
+
 console.log('ALL TESTS PASSED');

@@ -19,6 +19,15 @@ const FALLBACK_DEFAULT_HABITS = [
   { id: 'hab-introvert', title: '1 Introvert growth step (read aloud 2m or 1 kind check-in)', pillar: 'Introvert Care', time: '5:15 PM', xp: 20 }
 ];
 
+const FALLBACK_MEN_HABITS = [
+  { id: 'hab-spiritual', title: 'Morning & work-break prayer / remembering God', pillar: 'Spirituality', time: '6:45 AM', xp: 15 },
+  { id: 'hab-pcod', title: '20m strength, cardio & posture workout', pillar: 'Fitness & Stamina', time: '7:30 AM', xp: 25 },
+  { id: 'hab-hygiene', title: 'Morning hygiene, beard/face cleanse & SPF 30+ sunscreen', pillar: 'Hygiene', time: '8:05 AM', xp: 15 },
+  { id: 'hab-nutrition', title: 'Warm hydration + high-protein breakfast & nutrition', pillar: 'Meals', time: '8:30 AM', xp: 20 },
+  { id: 'hab-reading', title: '15m Reading (10m calm news + 10p self-analysis book)', pillar: 'Reading', time: '9:20 AM', xp: 20 },
+  { id: 'hab-introvert', title: '1 Introvert growth step (read aloud 2m or 1 kind check-in)', pillar: 'Introvert Care', time: '5:15 PM', xp: 20 }
+];
+
 function getLocalDateString(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -79,6 +88,7 @@ function createInitialState() {
     .map((h) => ({ ...h }));
   return {
     userName: 'Khushi',
+    profileMode: 'women',
     tasks: [],
     habits: defaultHabits,
     habitCompletions: {},
@@ -768,6 +778,35 @@ function saveWellnessLogForDate(state, { mood = 'Calm', cycleDay = null, flow = 
   };
 }
 
+function getDefaultHabitsForMode(mode) {
+  if (mode === 'men') {
+    return (typeof MEN_DEFAULT_HABITS !== 'undefined' ? MEN_DEFAULT_HABITS : FALLBACK_MEN_HABITS).map((h) => ({ ...h }));
+  }
+  return (typeof DEFAULT_HABITS !== 'undefined' ? DEFAULT_HABITS : FALLBACK_DEFAULT_HABITS).map((h) => ({ ...h }));
+}
+
+function setProfileModeInState(state, nextMode) {
+  const safeMode = nextMode === 'men' || nextMode === 'women' ? nextMode : null;
+  if (!safeMode) {
+    return { state, updated: false, profileMode: state.profileMode || 'women' };
+  }
+  const modeDefaults = getDefaultHabitsForMode(safeMode);
+  const byId = new Map(modeDefaults.map((h) => [h.id, h]));
+  const updatedHabits = (state.habits || []).map((existing) => {
+    const replacement = byId.get(existing.id);
+    return replacement ? { ...existing, ...replacement } : existing;
+  });
+  return {
+    state: {
+      ...state,
+      profileMode: safeMode,
+      habits: updatedHabits
+    },
+    updated: true,
+    profileMode: safeMode
+  };
+}
+
 function addCommitment(state, { title, cost = 0, targetPerWeek = 4 }) {
   const cleanTitle = String(title || '').trim();
   if (!cleanTitle) return { state, added: false };
@@ -849,16 +888,21 @@ if (typeof document !== 'undefined') {
     scenarios: typeof COMMUNICATION_SCENARIOS !== 'undefined' ? COMMUNICATION_SCENARIOS : [],
     prompts: typeof COMMUNICATION_PROMPTS !== 'undefined' ? COMMUNICATION_PROMPTS : [],
     pcod: typeof PCOD_WORKOUT_STEPS !== 'undefined' ? PCOD_WORKOUT_STEPS : [],
+    menWorkout: typeof MEN_WORKOUT_STEPS !== 'undefined' ? MEN_WORKOUT_STEPS : [],
     skin: typeof SKIN_CARE_TIPS !== 'undefined' ? SKIN_CARE_TIPS : [],
     hair: typeof HAIR_CARE_TIPS !== 'undefined' ? HAIR_CARE_TIPS : [],
+    menHair: typeof MEN_HAIR_TIPS !== 'undefined' ? MEN_HAIR_TIPS : [],
     meals: typeof MEAL_TIMELINE !== 'undefined' ? MEAL_TIMELINE : [],
+    menMeals: typeof MEN_MEAL_TIMELINE !== 'undefined' ? MEN_MEAL_TIMELINE : [],
     style: typeof DRESSING_GUIDE !== 'undefined' ? DRESSING_GUIDE : [],
+    menStyle: typeof MEN_DRESSING_GUIDE !== 'undefined' ? MEN_DRESSING_GUIDE : [],
     reading: typeof READING_GUIDE !== 'undefined' ? READING_GUIDE : [],
     introvert: typeof INTROVERT_STEPS !== 'undefined' ? INTROVERT_STEPS : [],
     spiritualReminders: typeof SPIRITUAL_REMINDERS !== 'undefined' ? SPIRITUAL_REMINDERS : [],
     spiritualPractices: typeof SPIRITUAL_PRACTICES !== 'undefined' ? SPIRITUAL_PRACTICES : [],
     hygiene: typeof HYGIENE_TIPS !== 'undefined' ? HYGIENE_TIPS : [],
-    schedule: typeof DEFAULT_SCHEDULE !== 'undefined' ? DEFAULT_SCHEDULE : []
+    schedule: typeof DEFAULT_SCHEDULE !== 'undefined' ? DEFAULT_SCHEDULE : [],
+    menSchedule: typeof MEN_SCHEDULE !== 'undefined' ? MEN_SCHEDULE : []
   };
 
   let state = loadState();
@@ -871,8 +915,21 @@ if (typeof document !== 'undefined') {
   let selectedScheduleDate = getLocalDateString();
   let expandedScheduleId = appData.schedule[3] ? appData.schedule[3].id : null;
 
+  function getModeContent() {
+    const isMen = state.profileMode === 'men';
+    return {
+      isMen,
+      workoutSteps: isMen && appData.menWorkout.length ? appData.menWorkout : appData.pcod,
+      hairTips: isMen && appData.menHair.length ? appData.menHair : appData.hair,
+      meals: isMen && appData.menMeals.length ? appData.menMeals : appData.meals,
+      styleGuide: isMen && appData.menStyle.length ? appData.menStyle : appData.style,
+      scheduleSlots: isMen && appData.menSchedule.length ? appData.menSchedule : appData.schedule
+    };
+  }
+
   let activePcodStepIdx = 0;
-  let pcodStepSeconds = appData.pcod[0] ? appData.pcod[0].durationSec : 120;
+  const initialWorkout = getModeContent().workoutSteps;
+  let pcodStepSeconds = initialWorkout[0] ? initialWorkout[0].durationSec : 120;
   let pcodInterval = null;
 
   let sprintTotalSeconds = 25 * 60;
@@ -1087,18 +1144,38 @@ if (typeof document !== 'undefined') {
   const diaryPinRemoveBtn = document.getElementById('diary-pin-remove-btn');
   const diaryPinCancelBtn = document.getElementById('diary-pin-cancel-btn');
 
-  // Water Counter & PCOD Cycle/Mood DOM
+  // Water Counter & PCOD Cycle/Mood + Profile Mode DOM
   const waterSubtitleEl = document.getElementById('water-subtitle');
   const waterMinusBtn = document.getElementById('water-minus-btn');
   const waterPlusBtn = document.getElementById('water-plus-btn');
   const waterCountLabelEl = document.getElementById('water-count-label');
   const waterGlassesRowEl = document.getElementById('water-glasses-row');
+  const cycleCardTagEl = document.getElementById('cycle-card-tag');
+  const cycleCardHeadingEl = document.getElementById('cycle-card-heading');
+  const cycleCardSubEl = document.getElementById('cycle-card-sub');
+  const cycleInputsRowEl = document.getElementById('cycle-inputs-row');
   const cycleTodayBadgeEl = document.getElementById('cycle-today-badge');
   const cycleMoodFormEl = document.getElementById('cycle-mood-form');
   const cycleDayInputEl = document.getElementById('cycle-day-input');
   const cycleFlowSelectEl = document.getElementById('cycle-flow-select');
   const cycleNoteInputEl = document.getElementById('cycle-note-input');
   const cycleHistoryListEl = document.getElementById('cycle-history-list');
+
+  const pillarPcodEmojiEl = document.getElementById('pillar-pcod-emoji');
+  const pillarPcodTitleEl = document.getElementById('pillar-pcod-title');
+  const pillarPcodSubEl = document.getElementById('pillar-pcod-sub');
+  const pillarHairEmojiEl = document.getElementById('pillar-hair-emoji');
+  const pillarHairTitleEl = document.getElementById('pillar-hair-title');
+  const pillarHairSubEl = document.getElementById('pillar-hair-sub');
+  const pillarStyleEmojiEl = document.getElementById('pillar-style-emoji');
+  const pillarStyleTitleEl = document.getElementById('pillar-style-title');
+  const pillarStyleSubEl = document.getElementById('pillar-style-sub');
+  const tabWellnessPcodEl = document.getElementById('tab-wellness-pcod');
+  const tabWellnessHairEl = document.getElementById('tab-wellness-hair');
+  const tabWellnessStyleEl = document.getElementById('tab-wellness-style');
+  const pcodWorkoutTagEl = document.getElementById('pcod-workout-tag');
+  const pcodDisclaimerEl = document.getElementById('pcod-disclaimer');
+  const hairDisclaimerEl = document.getElementById('hair-disclaimer');
 
   // Zero-Regret Commitments DOM
   const commitmentFormEl = document.getElementById('commitment-form');
@@ -1155,6 +1232,7 @@ if (typeof document !== 'undefined') {
       return {
         ...base,
         ...parsed,
+        profileMode: parsed.profileMode === 'men' ? 'men' : 'women',
         tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
         habits,
         habitCompletions: parsed.habitCompletions && typeof parsed.habitCompletions === 'object' ? parsed.habitCompletions : {},
@@ -1472,6 +1550,7 @@ if (typeof document !== 'undefined') {
   }
 
   function renderPillarProgress(today) {
+    const modeData = getModeContent();
     const doneWellness = (state.wellnessCompletions && state.wellnessCompletions[today]) || [];
     const doneHabits = (state.habitCompletions && state.habitCompletions[today]) || [];
 
@@ -1481,11 +1560,11 @@ if (typeof document !== 'undefined') {
       return Math.round((done / items.length) * 100);
     };
 
-    const pcodPct = calcPct(appData.pcod);
+    const pcodPct = calcPct(modeData.workoutSteps);
     const skinPct = calcPct(appData.skin);
-    const hairPct = calcPct(appData.hair);
-    const mealsPct = calcPct(appData.meals);
-    const stylePct = calcPct(appData.style);
+    const hairPct = calcPct(modeData.hairTips);
+    const mealsPct = calcPct(modeData.meals);
+    const stylePct = calcPct(modeData.styleGuide);
 
     const readingItems = [...appData.reading, ...appData.introvert];
     const readingDoneCount = readingItems.filter((item) => doneWellness.includes(item.id)).length
@@ -1549,7 +1628,7 @@ if (typeof document !== 'undefined') {
     }
 
     const doneSlots = (state.scheduleCompletions && state.scheduleCompletions[selectedScheduleDate]) || [];
-    const mergedSchedule = getMergedSchedule(appData.schedule, state.customSchedule);
+    const mergedSchedule = getMergedSchedule(getModeContent().scheduleSlots, state.customSchedule);
     scheduleTimelineEl.innerHTML = '';
     mergedSchedule.forEach((slot) => {
       const isDone = doneSlots.includes(slot.id);
@@ -1687,10 +1766,11 @@ if (typeof document !== 'undefined') {
   }
 
   function renderWellnessGuides(today) {
+    const modeData = getModeContent();
     const doneWellness = (state.wellnessCompletions && state.wellnessCompletions[today]) || [];
 
-    // 1. PCOD Workout
-    const activeStep = appData.pcod[activePcodStepIdx] || appData.pcod[0];
+    // 1. Workout Steps (PCOD & PCOS in Women mode, Strength & Stamina in Men mode)
+    const activeStep = modeData.workoutSteps[activePcodStepIdx] || modeData.workoutSteps[0];
     if (activeStep) {
       pcodActiveStepTitleEl.textContent = `Step ${activePcodStepIdx + 1}: ${activeStep.title}`;
       pcodActiveStepBenefitEl.textContent = `${activeStep.reps} · ${activeStep.benefit}`;
@@ -1698,7 +1778,7 @@ if (typeof document !== 'undefined') {
     }
 
     pcodStepsListEl.innerHTML = '';
-    appData.pcod.forEach((step, idx) => {
+    modeData.workoutSteps.forEach((step, idx) => {
       const isDone = doneWellness.includes(step.id);
       const card = document.createElement('article');
       card.className = `guide-card${isDone ? ' is-now' : ''}`;
@@ -1739,19 +1819,19 @@ if (typeof document !== 'undefined') {
       habBtn.type = 'button';
       habBtn.className = 'text-link-btn';
       habBtn.textContent = '+ Habit';
-      habBtn.addEventListener('click', () => addGuideItemToHabits(step.title, 'PCOD Workout', 20));
+      habBtn.addEventListener('click', () => addGuideItemToHabits(step.title, modeData.isMen ? 'Fitness & Stamina' : 'PCOD Workout', 20));
 
       foot.append(timerBtn, doneBtn, habBtn);
       card.appendChild(foot);
       pcodStepsListEl.appendChild(card);
     });
 
-    // 2. Clear Skin & 3. Long Hair
+    // 2. Clear Skin & 3. Hair / Beard Care
     renderTipCardList(skinTipsListEl, appData.skin, 'Clear Skin', today, doneWellness);
-    renderTipCardList(hairTipsListEl, appData.hair, 'Long Hair', today, doneWellness);
+    renderTipCardList(hairTipsListEl, modeData.hairTips, modeData.isMen ? 'Beard & Hair' : 'Long Hair', today, doneWellness);
 
     // 4. Meals & What to Eat Next
-    const currentMeal = getNextMealSlot(appData.meals);
+    const currentMeal = getNextMealSlot(modeData.meals);
     if (currentMeal) {
       mealsNowHeadingEl.textContent = currentMeal.slot;
       mealsNowGoalEl.textContent = `${currentMeal.goal} — Try: ${currentMeal.options[0]}`;
@@ -1759,7 +1839,7 @@ if (typeof document !== 'undefined') {
     }
 
     mealsTimelineListEl.innerHTML = '';
-    appData.meals.forEach((meal) => {
+    modeData.meals.forEach((meal) => {
       const isNow = currentMeal && currentMeal.id === meal.id;
       const isDone = doneWellness.includes(meal.id);
       const card = document.createElement('article');
@@ -1792,7 +1872,7 @@ if (typeof document !== 'undefined') {
 
     // 5. Dressing Sense
     styleGuideListEl.innerHTML = '';
-    appData.style.forEach((item) => {
+    modeData.styleGuide.forEach((item) => {
       const isDone = doneWellness.includes(item.id);
       const card = document.createElement('article');
       card.className = `guide-card${isDone ? ' is-now' : ''}`;
@@ -1915,11 +1995,49 @@ if (typeof document !== 'undefined') {
     }
   }
 
+  function renderProfileModeLabels(isMen) {
+    document.querySelectorAll('[data-profile-mode]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.profileMode === (isMen ? 'men' : 'women'));
+    });
+
+    pillarPcodEmojiEl.textContent = isMen ? '💪' : '🧘‍♀️';
+    pillarPcodTitleEl.textContent = isMen ? 'Fitness & Stamina' : 'PCOD & PCOS';
+    pillarPcodSubEl.textContent = isMen ? '5 strength & cardio steps' : '5 gentle hormone steps';
+
+    pillarHairEmojiEl.textContent = isMen ? '🧔' : '💆‍♀️';
+    pillarHairTitleEl.textContent = isMen ? 'Beard & Hair Care' : 'Long Hair';
+    pillarHairSubEl.textContent = isMen ? 'Scalp, beard line & protein' : 'Methi, oil & anti-hairfall';
+
+    pillarStyleEmojiEl.textContent = isMen ? '👔' : '👗';
+    pillarStyleTitleEl.textContent = isMen ? 'Men’s Style' : 'Dressing Sense';
+    pillarStyleSubEl.textContent = isMen ? 'Clean fit & 3-color rule' : '3-color & fit formulas';
+
+    tabWellnessPcodEl.textContent = isMen ? '💪 Fitness & Stamina' : '🧘‍♀️ PCOD Workout';
+    tabWellnessHairEl.textContent = isMen ? '🧔 Beard & Hair' : '💆‍♀️ Long Hair';
+    tabWellnessStyleEl.textContent = isMen ? '👔 Men’s Style' : '👗 Dressing Sense';
+
+    pcodWorkoutTagEl.textContent = isMen ? 'Strength, Core & Stamina Routine' : 'Low-Cortisol Guided Routine';
+    pcodDisclaimerEl.textContent = isMen
+      ? 'General fitness & bodyweight strength guide. Warm up gently and consult a doctor for medical advice.'
+      : 'General wellness & gentle fitness guide. Consult a doctor for personalized PCOD/PCOS medical advice.';
+    hairDisclaimerEl.textContent = isMen
+      ? 'Clean scalp, post-sweat rinse, neat beard line, and daily protein help keep hair & grooming sharp.'
+      : 'Consistency + protein/iron nutrition + gentle detangling work together to reduce hair fall over time.';
+
+    cycleCardTagEl.textContent = isMen ? '⚡ Daily Energy & Mood Check-in' : '🌸 Private Wellness Check-in';
+    cycleCardHeadingEl.textContent = isMen ? 'Energy & Mood Check-in' : 'PCOD Cycle & Mood Log';
+    cycleCardSubEl.textContent = isMen
+      ? 'Track daily energy, mood, sleep, and workout recovery privately on your device.'
+      : 'Track daily mood, cycle day, and symptoms privately on your device.';
+    cycleInputsRowEl.classList.toggle('hidden', isMen);
+  }
+
   function renderCycleMoodCard(today) {
+    const isMen = state.profileMode === 'men';
     const logs = state.wellnessLogs || {};
     const todayEntry = logs[today] || null;
     if (todayEntry) {
-      cycleTodayBadgeEl.textContent = `✓ ${todayEntry.mood}${todayEntry.cycleDay ? ` · Day ${todayEntry.cycleDay}` : ''}`;
+      cycleTodayBadgeEl.textContent = `✓ ${todayEntry.mood}${!isMen && todayEntry.cycleDay ? ` · Day ${todayEntry.cycleDay}` : ''}`;
       cycleTodayBadgeEl.className = 'pill-tag pill-sage';
       selectedCycleMood = todayEntry.mood || 'Calm';
       if (document.activeElement !== cycleDayInputEl) {
@@ -1955,8 +2073,8 @@ if (typeof document !== 'undefined') {
       const left = document.createElement('div');
       const details = [
         item.mood || 'Calm',
-        item.cycleDay ? `Day ${item.cycleDay}` : '',
-        item.flow && item.flow !== 'None' ? item.flow : ''
+        !isMen && item.cycleDay ? `Day ${item.cycleDay}` : '',
+        !isMen && item.flow && item.flow !== 'None' ? item.flow : ''
       ].filter(Boolean).join(' · ');
       const dateStrong = document.createElement('strong');
       dateStrong.textContent = dateKey;
@@ -2006,13 +2124,14 @@ if (typeof document !== 'undefined') {
     heroProgressRatioEl.textContent = `${doneHeroItems} / ${totalHeroItems}`;
     heroProgressFillEl.style.width = `${heroPct}%`;
 
-    const nextMeal = getNextMealSlot(appData.meals);
+    const nextMeal = getNextMealSlot(getModeContent().meals);
     if (nextMeal) {
       eatNextSlotChipEl.textContent = `Eat Next · ${nextMeal.timeLabel}`;
       eatNextTitleEl.textContent = nextMeal.slot;
       eatNextSuggestionEl.textContent = nextMeal.options[0];
     }
 
+    renderProfileModeLabels(state.profileMode === 'men');
     renderPillarProgress(today);
     renderWaterCard(today);
     renderHomeHabits(today);
@@ -2139,7 +2258,7 @@ if (typeof document !== 'undefined') {
       if (pcodStepSeconds <= 0) {
         stopPcodTimer();
         playCompletionChime();
-        const step = appData.pcod[activePcodStepIdx];
+        const step = getModeContent().workoutSteps[activePcodStepIdx];
         if (step) {
           state = toggleWellnessStepForDate(state, step.id).state;
           saveState();
@@ -2152,7 +2271,7 @@ if (typeof document !== 'undefined') {
 
   pcodTimerResetBtn.addEventListener('click', () => {
     stopPcodTimer();
-    const step = appData.pcod[activePcodStepIdx];
+    const step = getModeContent().workoutSteps[activePcodStepIdx];
     pcodStepSeconds = step ? step.durationSec : 120;
     pcodStepTimerEl.textContent = formatClock(pcodStepSeconds);
   });
@@ -2524,16 +2643,36 @@ if (typeof document !== 'undefined') {
 
   cycleMoodFormEl.addEventListener('submit', (e) => {
     e.preventDefault();
+    const isMen = state.profileMode === 'men';
     const res = saveWellnessLogForDate(state, {
       mood: selectedCycleMood,
-      cycleDay: cycleDayInputEl.value,
-      flow: cycleFlowSelectEl.value,
+      cycleDay: isMen ? null : cycleDayInputEl.value,
+      flow: isMen ? 'None' : cycleFlowSelectEl.value,
       note: cycleNoteInputEl.value
     });
     state = res.state;
     saveState();
     renderAll();
-    showToast('Cycle & mood check-in saved.');
+    showToast(isMen ? 'Energy & mood check-in saved.' : 'Cycle & mood check-in saved.');
+  });
+
+  // Profile Mode Switch (Women / Men)
+  document.querySelectorAll('[data-profile-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextMode = btn.dataset.profileMode;
+      const res = setProfileModeInState(state, nextMode);
+      if (!res.updated) return;
+      state = res.state;
+      stopPcodTimer();
+      activePcodStepIdx = 0;
+      const firstStep = getModeContent().workoutSteps[0];
+      pcodStepSeconds = firstStep ? firstStep.durationSec : 120;
+      saveState();
+      renderAll();
+      showToast(nextMode === 'men'
+        ? 'Switched to Men Mode (Strength, Beard/Hair & Style guides).'
+        : 'Switched to Women Mode (PCOD, Hair & Style guides).');
+    });
   });
 
   // Diary Privacy PIN Handlers
@@ -3525,6 +3664,7 @@ if (typeof module !== 'undefined' && module.exports) {
     removeDiaryPinInState,
     incrementWaterForDate,
     saveWellnessLogForDate,
+    setProfileModeInState,
     addScheduleSlot,
     deleteScheduleSlot,
     getMergedSchedule,

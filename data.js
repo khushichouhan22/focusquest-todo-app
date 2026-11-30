@@ -516,21 +516,192 @@ const DEFAULT_SCHEDULE = [
   { id: 'sch-8', time: '9:00 PM', title: 'Night Hygiene, Journal, Prayer & Hair Care', tag: 'Night Care · 25 min', detail: 'Wash off SPF, brush teeth, wipe phone if needed, 3-line reflection, night prayer & loose braid.', pillar: 'Spirituality' }
 ];
 
+// ============================================================================
+// Men's Profile Mode Data (Workout, Beard & Hair, Meals, Style, Habits)
+// ============================================================================
+const MEN_WORKOUT_STEPS = [
+  {
+    id: 'men-wrk-1',
+    title: 'Incline / Classic Push-Ups & Plank',
+    durationSec: 180,
+    durationLabel: '3 min',
+    reps: '3 sets × 10–15 reps + 30s plank',
+    benefit: 'Wakes up chest, shoulders, triceps, and deep core posture after sitting.'
+  },
+  {
+    id: 'men-wrk-2',
+    title: 'Bodyweight Squats & Reverse Lunges',
+    durationSec: 240,
+    durationLabel: '4 min',
+    reps: '3 sets × 12 reps each',
+    benefit: 'Builds lower-body strength, boosts energy, and supports healthy metabolism.'
+  },
+  {
+    id: 'men-wrk-3',
+    title: 'Brisk Walk, Jog or Stair Cardio',
+    durationSec: 900,
+    durationLabel: '15–20 min',
+    reps: 'Steady aerobic pace',
+    benefit: 'Improves stamina, heart health, and clears mental fog before study or work.'
+  },
+  {
+    id: 'men-wrk-4',
+    title: 'Glute Bridges + Superman Back Hold',
+    durationSec: 240,
+    durationLabel: '4 min',
+    reps: '3 sets × 12 reps',
+    benefit: 'Counters desk slouch by strengthening your lower back, glutes, and posture.'
+  },
+  {
+    id: 'men-wrk-5',
+    title: 'Shoulder Rolls & Box Breathing (4-4-4-4)',
+    durationSec: 180,
+    durationLabel: '3 min',
+    reps: '6 slow calm rounds',
+    benefit: 'Releases neck tension and lowers stress so focus stays steady all day.'
+  }
+];
+
+const MEN_HAIR_TIPS = [
+  {
+    id: 'mhair-1',
+    type: 'Scalp & Hair Wash',
+    title: 'Light Rosemary/Coconut Massage + Gentle Wash',
+    frequency: '2–3× per week',
+    howTo: 'Massage 1 tbsp light coconut or almond oil into your scalp for 5 mins an hour before showering; rinse thoroughly with lukewarm water and mild shampoo.',
+    tip: 'Clean scalp + gentle circulation keeps hair thicker without heavy buildup.'
+  },
+  {
+    id: 'mhair-2',
+    type: 'Beard & Neckline',
+    title: 'Clean Beard Line, Wash & 2 Drops Oil',
+    frequency: 'Daily / Trim every 3–4 days',
+    howTo: 'Wash beard gently after commuting or gym, pat dry completely, brush downward, and apply 2 drops jojoba/almond oil on damp skin beneath.',
+    tip: 'A tidy cheek & neckline right above your Adam’s apple instantly sharpens your face.'
+  },
+  {
+    id: 'mhair-3',
+    type: 'Sweat & Dandruff Care',
+    title: 'Post-Gym Scalp Rinse & Clean Helmet Liner',
+    frequency: 'After every workout',
+    howTo: 'Rinse away gym sweat promptly with cool or lukewarm water and wipe helmet/cap sweatbands weekly so oil and dust do not clog follicles.',
+    tip: 'Most male dandruff & forehead acne comes from trapped sweat and dirty headgear.'
+  },
+  {
+    id: 'mhair-4',
+    type: 'Hair Strength Food',
+    title: 'Protein, Zinc & Hydration Every Day',
+    frequency: 'Every day',
+    howTo: 'Include eggs/paneer/dal daily, a handful of pumpkin seeds & walnuts, and 8 glasses of water while keeping hot showers short.',
+    tip: 'Avoid vigorous towel-rubbing on wet hair—pat dry gently to prevent thinning breakage.'
+  }
+];
+
+const MEN_DRESSING_GUIDE = [
+  {
+    id: 'mstyle-1',
+    occasion: 'College & Everyday',
+    title: 'Fitted Crew Tee + Clean Chinos / Jeans',
+    palette: ['#f5f4ef', '#4a5d48', '#191b18'],
+    formula: 'Well-fitted solid tee (sage, navy, or off-white) + tapered dark jeans or chinos + clean white or neutral sneakers.',
+    rule: 'Shoulder seams should hit right at your shoulder bone—avoid overly baggy sleeves for an effortless clean frame.'
+  },
+  {
+    id: 'mstyle-2',
+    occasion: 'Presentation & Interview',
+    title: 'Crisp Oxford / Linen Shirt + Loafers',
+    palette: ['#191b18', '#e8e6de', '#3d4c53'],
+    formula: 'Pressed button-down shirt neatly tucked into tailored trousers + matching belt and shoes + minimalist analog watch.',
+    rule: 'Stick to the 3-Color Rule and match belt leather tone with your shoes.'
+  },
+  {
+    id: 'mstyle-3',
+    occasion: 'Smart-Casual Day Out',
+    title: 'Neutral Layering Overshirt',
+    palette: ['#efe6da', '#6e7f6b', '#191b18'],
+    formula: 'Open linen overshirt or zip polo over a crisp white crew tee + relaxed straight trousers + clean canvas sneakers.',
+    rule: 'Roll overshirt cuffs cleanly twice to mid-forearm for structured casual polish.'
+  },
+  {
+    id: 'mstyle-4',
+    occasion: 'Ethnic & Festive',
+    title: 'Tailored Kurta + Mandarin Polish',
+    palette: ['#f2e9e4', '#2f3e34', '#8c6d53'],
+    formula: 'Solid breathable cotton or linen kurta with rolled cuffs + crisp pajama or tailored trousers + neat juttis or loafers.',
+    rule: 'Well-groomed beard/hair + crisp collar beat flashy embroidery every time.'
+  }
+];
+
+const MEN_MEAL_TIMELINE = MEAL_TIMELINE.map((slot) => {
+  if (slot.id === 'meal-morning') {
+    return {
+      ...slot,
+      goal: 'Hydration & clean metabolic wake-up',
+      options: [
+        'Warm lemon or jeera water + 5 soaked almonds & 2 walnuts',
+        'Plain warm water + 1 tsp soaked chia seeds before tea/coffee'
+      ]
+    };
+  }
+  if (slot.id === 'meal-snack') {
+    return {
+      ...slot,
+      goal: 'Clean protein snack for sustained gym & study energy',
+      options: [
+        'Roasted chana or makhana + 1 cup green tea or black coffee (no sugar)',
+        'Sprouted moong chaat with lemon, onion & coriander + buttermilk'
+      ]
+    };
+  }
+  return slot;
+});
+
+const MEN_DEFAULT_HABITS = [
+  { id: 'hab-spiritual', title: 'Morning & work-break prayer / remembering God', pillar: 'Spirituality', time: '6:45 AM', xp: 15 },
+  { id: 'hab-pcod', title: '20m strength, cardio & posture workout', pillar: 'Fitness & Stamina', time: '7:30 AM', xp: 25 },
+  { id: 'hab-hygiene', title: 'Morning hygiene, beard/face cleanse & SPF 30+ sunscreen', pillar: 'Hygiene', time: '8:05 AM', xp: 15 },
+  { id: 'hab-nutrition', title: 'Warm hydration + high-protein breakfast & nutrition', pillar: 'Meals', time: '8:30 AM', xp: 20 },
+  { id: 'hab-reading', title: '15m Reading (10m calm news + 10p self-analysis book)', pillar: 'Reading', time: '9:20 AM', xp: 20 },
+  { id: 'hab-introvert', title: '1 Introvert growth step (read aloud 2m or 1 kind check-in)', pillar: 'Introvert Care', time: '5:15 PM', xp: 20 }
+];
+
+const MEN_SCHEDULE = DEFAULT_SCHEDULE.map((slot) => {
+  if (slot.id === 'sch-1') {
+    return { ...slot, title: 'Wake, Hydrate & Dry Fruits', detail: 'Warm water first + 5 soaked almonds & 2 walnuts before tea/coffee.' };
+  }
+  if (slot.id === 'sch-2') {
+    return { ...slot, title: 'Strength, Core & Cardio Workout', detail: 'Push-ups, squats/lunges, 15m brisk walk/run, core plank & box breathing.', pillar: 'Fitness & Stamina' };
+  }
+  if (slot.id === 'sch-7') {
+    return { ...slot, title: 'Protein Snack + Introvert Voice Practice', detail: 'Roasted chana/sprouts + green tea, then practice 1 calm 60s speaking prompt.' };
+  }
+  if (slot.id === 'sch-8') {
+    return { ...slot, title: 'Night Hygiene, Journal, Prayer & Grooming', detail: 'Wash off SPF, brush teeth, tidy beard/hairline if needed, 3-line reflection & night prayer.' };
+  }
+  return slot;
+});
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     COMMUNICATION_SCENARIOS,
     COMMUNICATION_PROMPTS,
     PCOD_WORKOUT_STEPS,
+    MEN_WORKOUT_STEPS,
     SKIN_CARE_TIPS,
     HAIR_CARE_TIPS,
+    MEN_HAIR_TIPS,
     MEAL_TIMELINE,
+    MEN_MEAL_TIMELINE,
     DRESSING_GUIDE,
+    MEN_DRESSING_GUIDE,
     READING_GUIDE,
     INTROVERT_STEPS,
     SPIRITUAL_REMINDERS,
     SPIRITUAL_PRACTICES,
     HYGIENE_TIPS,
     DEFAULT_HABITS,
-    DEFAULT_SCHEDULE
+    MEN_DEFAULT_HABITS,
+    DEFAULT_SCHEDULE,
+    MEN_SCHEDULE
   };
 }

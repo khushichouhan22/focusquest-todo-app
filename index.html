@@ -195,20 +195,26 @@
           </article>
 
           <!-- Horizontal Daily Pillars Carousel -->
-          <div class="section-head-row">
+          <div class="section-head-row wrap-row">
             <h2>Daily Pillars</h2>
-            <button type="button" id="see-all-pillars-btn" class="text-link-btn">See all &rarr;</button>
+            <div class="inline-actions">
+              <div class="profile-mode-switch" role="group" aria-label="Profile mode">
+                <button type="button" class="mode-pill-btn active" data-profile-mode="women">Women</button>
+                <button type="button" class="mode-pill-btn" data-profile-mode="men">Men</button>
+              </div>
+              <button type="button" id="see-all-pillars-btn" class="text-link-btn">See all &rarr;</button>
+            </div>
           </div>
 
           <div class="pillars-carousel">
             <article class="pillar-card" data-open-wellness="pcod">
               <div class="pillar-cover cover-pcod">
                 <span class="status-pill"><span class="dot-sage"></span> Workout</span>
-                <span class="cover-emoji">🧘‍♀️</span>
+                <span class="cover-emoji" id="pillar-pcod-emoji">🧘‍♀️</span>
               </div>
               <div class="pillar-body">
-                <h3>PCOD &amp; PCOS</h3>
-                <p>5 gentle hormone steps</p>
+                <h3 id="pillar-pcod-title">PCOD &amp; PCOS</h3>
+                <p id="pillar-pcod-sub">5 gentle hormone steps</p>
                 <div class="pillar-foot">
                   <span id="pillar-pcod-pct">0%</span>
                   <div class="thin-track"><div class="thin-fill" id="pillar-pcod-bar"></div></div>
@@ -234,11 +240,11 @@
             <article class="pillar-card" data-open-wellness="hair">
               <div class="pillar-cover cover-hair">
                 <span class="status-pill"><span class="dot-sage"></span> Hair Care</span>
-                <span class="cover-emoji">💆‍♀️</span>
+                <span class="cover-emoji" id="pillar-hair-emoji">💆‍♀️</span>
               </div>
               <div class="pillar-body">
-                <h3>Long Hair</h3>
-                <p>Methi, oil &amp; anti-hairfall</p>
+                <h3 id="pillar-hair-title">Long Hair</h3>
+                <p id="pillar-hair-sub">Methi, oil &amp; anti-hairfall</p>
                 <div class="pillar-foot">
                   <span id="pillar-hair-pct">0%</span>
                   <div class="thin-track"><div class="thin-fill" id="pillar-hair-bar"></div></div>
@@ -264,11 +270,11 @@
             <article class="pillar-card" data-open-wellness="style">
               <div class="pillar-cover cover-style">
                 <span class="status-pill"><span class="dot-sage"></span> Wardrobe</span>
-                <span class="cover-emoji">👗</span>
+                <span class="cover-emoji" id="pillar-style-emoji">👗</span>
               </div>
               <div class="pillar-body">
-                <h3>Dressing Sense</h3>
-                <p>3-color &amp; fit formulas</p>
+                <h3 id="pillar-style-title">Dressing Sense</h3>
+                <p id="pillar-style-sub">3-color &amp; fit formulas</p>
                 <div class="pillar-foot">
                   <span id="pillar-style-pct">0%</span>
                   <div class="thin-track"><div class="thin-fill" id="pillar-style-bar"></div></div>
@@ -394,11 +400,11 @@
           </div>
 
           <div class="pill-tab-strip" role="tablist" aria-label="Wellness categories">
-            <button type="button" class="pill-tab active" data-wellness-tab="pcod">🧘‍♀️ PCOD Workout</button>
+            <button type="button" class="pill-tab active" id="tab-wellness-pcod" data-wellness-tab="pcod">🧘‍♀️ PCOD Workout</button>
             <button type="button" class="pill-tab" data-wellness-tab="skin">✨ Clear Skin</button>
-            <button type="button" class="pill-tab" data-wellness-tab="hair">💆‍♀️ Long Hair</button>
+            <button type="button" class="pill-tab" id="tab-wellness-hair" data-wellness-tab="hair">💆‍♀️ Long Hair</button>
             <button type="button" class="pill-tab" data-wellness-tab="meals">🥣 Meals &amp; Eat Next</button>
-            <button type="button" class="pill-tab" data-wellness-tab="style">👗 Dressing Sense</button>
+            <button type="button" class="pill-tab" id="tab-wellness-style" data-wellness-tab="style">👗 Dressing Sense</button>
             <button type="button" class="pill-tab" data-wellness-tab="reading">📖 Reading &amp; Introvert</button>
             <button type="button" class="pill-tab" data-wellness-tab="spirit">🙏 Spirituality</button>
             <button type="button" class="pill-tab" data-wellness-tab="hygiene">🧼 Hygiene</button>
@@ -409,7 +415,7 @@
             <article class="soft-card pcod-timer-card">
               <div class="row-between wrap-row">
                 <div>
-                  <span class="pill-tag pill-sage">Low-Cortisol Guided Routine</span>
+                  <span class="pill-tag pill-sage" id="pcod-workout-tag">Low-Cortisol Guided Routine</span>
                   <h3 id="pcod-active-step-title">Step 1: Butterfly Pose</h3>
                   <p id="pcod-active-step-benefit" class="card-sub">Gentle seated movement for pelvic flow.</p>
                 </div>
@@ -422,15 +428,15 @@
                 </div>
               </div>
             </article>
-            <p class="wellness-disclaimer">General wellness &amp; gentle fitness guide. Consult a doctor for personalized PCOD/PCOS medical advice.</p>
+            <p id="pcod-disclaimer" class="wellness-disclaimer">General wellness &amp; gentle fitness guide. Consult a doctor for personalized PCOD/PCOS medical advice.</p>
 
             <!-- Cycle & Mood Log -->
             <article id="cycle-mood-card" class="soft-card cycle-mood-card">
               <div class="row-between wrap-row">
                 <div>
-                  <span class="pill-tag pill-sage">🌸 Private Wellness Check-in</span>
-                  <h3>PCOD Cycle &amp; Mood Log</h3>
-                  <p class="card-sub">Track daily mood, cycle day, and symptoms privately on your device.</p>
+                  <span id="cycle-card-tag" class="pill-tag pill-sage">🌸 Private Wellness Check-in</span>
+                  <h3 id="cycle-card-heading">PCOD Cycle &amp; Mood Log</h3>
+                  <p id="cycle-card-sub" class="card-sub">Track daily mood, cycle day, and symptoms privately on your device.</p>
                 </div>
                 <span id="cycle-today-badge" class="pill-tag">Not logged today</span>
               </div>
@@ -445,7 +451,7 @@
                   <button type="button" class="pill-tab" data-cycle-mood="Low">🌧 Low</button>
                 </div>
 
-                <div class="cycle-inputs-row">
+                <div id="cycle-inputs-row" class="cycle-inputs-row">
                   <label class="cycle-field">
                     <span class="muted-xs">Cycle Day (optional)</span>
                     <input type="number" id="cycle-day-input" min="1" max="60" placeholder="e.g. 14" aria-label="Cycle day number" />
@@ -482,7 +488,7 @@
 
           <!-- Panel: Long Hair & Hair Fall -->
           <div id="wellness-panel-hair" class="wellness-panel">
-            <p class="wellness-disclaimer">Consistency + protein/iron nutrition + gentle detangling work together to reduce hair fall over time.</p>
+            <p id="hair-disclaimer" class="wellness-disclaimer">Consistency + protein/iron nutrition + gentle detangling work together to reduce hair fall over time.</p>
             <div id="hair-tips-list" class="guide-cards-grid"></div>
           </div>
 
@@ -901,6 +907,13 @@
               <div class="name-edit-row">
                 <input type="text" id="profile-name-input" maxlength="24" placeholder="Your display name..." aria-label="Display name" />
                 <button type="button" id="save-name-btn" class="btn-dark btn-sm">Save Name</button>
+              </div>
+              <div class="row-between wrap-row profile-mode-row">
+                <span class="muted-xs">Lifestyle &amp; Care Guides Mode:</span>
+                <div class="profile-mode-switch" role="group" aria-label="Select lifestyle profile mode">
+                  <button type="button" class="mode-pill-btn active" data-profile-mode="women">Women Mode</button>
+                  <button type="button" class="mode-pill-btn" data-profile-mode="men">Men Mode</button>
+                </div>
               </div>
             </article>
 
