@@ -11,7 +11,7 @@
   <title>FocusQuest — Daily Habits, Wellness &amp; Self-Growth</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -29,28 +29,28 @@
 
         <nav class="side-nav" id="side-nav">
           <button type="button" class="nav-link active" data-view="home">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 10.5L12 3l9 7.5" />
               <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
             </svg>
             <span>Home</span>
           </button>
           <button type="button" class="nav-link" data-view="schedule">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="3" />
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
             <span>Schedule</span>
           </button>
           <button type="button" class="nav-link" data-view="wellness">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 21s-7-4.5-7-11a7 7 0 0 1 14 0c0 6.5-7 11-7 11z" />
               <path d="M12 7v7M9 11l3 3 3-3" />
             </svg>
             <span>Care &amp; Guides</span>
           </button>
           <button type="button" class="nav-link" data-view="diary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
               <path d="M8 7h8M8 11h6" />
@@ -58,14 +58,14 @@
             <span>My Diary</span>
           </button>
           <button type="button" class="nav-link" data-view="focus">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="9" />
               <path d="M12 7v5l3 2" />
             </svg>
             <span>Focus &amp; Voice</span>
           </button>
           <button type="button" class="nav-link" data-view="progress">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="8" r="4" />
               <path d="M5 20a7 7 0 0 1 14 0" />
             </svg>
@@ -89,7 +89,7 @@
         </div>
 
         <button type="button" id="theme-toggle-desktop" class="theme-toggle-btn">
-          <span id="theme-icon-desktop" aria-hidden="true">🌙</span>
+          <span id="theme-icon-desktop" aria-hidden="true"></span>
           <span id="theme-label-desktop">Night Mode</span>
         </button>
       </div>
@@ -97,14 +97,6 @@
 
     <!-- Main Workspace -->
     <div class="workspace">
-      <svg class="botanical-corner" viewBox="0 0 140 160" aria-hidden="true">
-        <path d="M18 158 C24 105, 52 72, 92 48" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.25" />
-        <ellipse cx="42" cy="112" rx="18" ry="8" transform="rotate(-35 42 112)" fill="currentColor" opacity="0.16" />
-        <ellipse cx="66" cy="84" rx="16" ry="7" transform="rotate(-25 66 84)" fill="currentColor" opacity="0.18" />
-        <ellipse cx="30" cy="78" rx="14" ry="6" transform="rotate(28 30 78)" fill="currentColor" opacity="0.13" />
-        <ellipse cx="88" cy="56" rx="14" ry="6" transform="rotate(-40 88 56)" fill="currentColor" opacity="0.14" />
-      </svg>
-
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
       <main class="main-content">
@@ -113,16 +105,16 @@
              ================================================================ -->
         <section id="view-home" class="view active">
           <header class="editorial-topbar">
-            <span class="handwritten-note">Small steps<br />Big results ↗</span>
+            <span class="muted-xs">Personal Daily Workspace</span>
             <div class="topbar-right-icons">
               <button type="button" id="open-spiritual-pause-btn" class="btn-soft btn-sm spiritual-pill-btn" title="Take a 60s pause to remember God anytime during work">
-                🙏 Remember God
+                Remember God
               </button>
               <button type="button" id="sound-toggle-btn" class="circle-icon-btn" title="Toggle focus chimes" aria-label="Toggle focus chimes">
-                <span id="sound-toggle-icon">🔔</span>
+                <span id="sound-toggle-icon" aria-hidden="true"></span>
               </button>
               <button type="button" id="theme-toggle-mobile" class="circle-icon-btn" title="Switch Dark/Light mode" aria-label="Switch theme">
-                <span id="theme-icon-mobile">🌙</span>
+                <span id="theme-icon-mobile" aria-hidden="true"></span>
               </button>
               <button type="button" id="avatar-btn" class="avatar-btn" title="Edit your name & view progress" aria-label="Profile">
                 <span id="avatar-initial">F</span>
@@ -133,19 +125,18 @@
           <div class="greeting-block">
             <p class="greeting-kicker" id="greeting-kicker">Good morning,</p>
             <div class="greeting-title-row">
-              <h1 class="greeting-name"><span id="user-display-name">Friend</span> 👋</h1>
-              <button type="button" id="home-edit-name-btn" class="text-link-btn" title="Personalize your name">✎ Personalize</button>
+              <h1 class="greeting-name"><span id="user-display-name">Friend</span></h1>
+              <button type="button" id="home-edit-name-btn" class="text-link-btn" title="Personalize your name">Edit name</button>
             </div>
-            <p class="greeting-sub">Build a calm routine for your body, mind, reading &amp; confidence. One step at a time.</p>
+            <p class="greeting-sub">A calm daily rhythm for focus, nourishment, movement, and reflection.</p>
           </div>
 
           <!-- First-Time Device Personalization Card -->
           <article id="welcome-setup-card" class="soft-card welcome-setup-card hidden">
             <div class="row-between wrap-row">
               <div>
-                <span class="pill-tag pill-sage">✨ Make It Yours</span>
-                <h3>Welcome! Set your name &amp; mode</h3>
-                <p class="card-sub">Saved privately on your own device so your routine, diary &amp; progress feel personal.</p>
+                <h2>Set your name and mode</h2>
+                <p class="card-sub">Saved privately on this device for your routine, diary, and progress.</p>
               </div>
             </div>
             <form id="welcome-setup-form" class="welcome-setup-form">
@@ -204,9 +195,8 @@
           <article id="home-water-card" class="soft-card water-card">
             <div class="row-between wrap-row">
               <div>
-                <span class="pill-tag pill-sage">💧 Daily Hydration</span>
-                <h3>Water Glasses</h3>
-                <p id="water-subtitle" class="card-sub">Tap a glass as you hydrate (+10 XP at 8/8)</p>
+                <h2>Water Hydration</h2>
+                <p id="water-subtitle" class="card-sub">Tap a glass as you drink (+10 XP at 8/8)</p>
               </div>
               <div class="water-controls">
                 <button type="button" id="water-minus-btn" class="btn-soft btn-sm" aria-label="Remove one water glass">−</button>
@@ -221,20 +211,20 @@
           <article id="home-activity-alarm-card" class="soft-card alarm-banner-card">
             <div class="row-between wrap-row">
               <div>
-                <span class="pill-tag pill-sage" id="home-alarm-status-pill">🔔 Activity Alarms ON</span>
-                <h3 id="home-next-activity-title">Next Routine</h3>
-                <p id="home-next-activity-meta" class="card-sub">Alarms ring at each activity time and tick ✓ only when you tap Yes, Done.</p>
+                <span class="pill-tag pill-sage" id="home-alarm-status-pill">Activity Alarms ON</span>
+                <h2 id="home-next-activity-title">Next Routine</h2>
+                <p id="home-next-activity-meta" class="card-sub">Alarms ring at each activity time and tick done only when you confirm.</p>
               </div>
               <div class="inline-actions wrap-row">
-                <button type="button" id="home-quick-done-btn" class="btn-dark btn-sm">✓ Done Now</button>
-                <button type="button" id="home-quick-timer-btn" class="btn-soft btn-sm">⏱ Timer</button>
-                <button type="button" id="home-alarm-toggle-btn" class="btn-soft btn-sm">🔔 Alarms ON</button>
-                <button type="button" id="home-test-alarm-btn" class="text-link-btn">🔊 Test Ring</button>
+                <button type="button" id="home-quick-done-btn" class="btn-dark btn-sm">Mark Done</button>
+                <button type="button" id="home-quick-timer-btn" class="btn-soft btn-sm">Start Timer</button>
+                <button type="button" id="home-alarm-toggle-btn" class="btn-soft btn-sm">Alarms ON</button>
+                <button type="button" id="home-test-alarm-btn" class="text-link-btn">Test Ring</button>
               </div>
             </div>
           </article>
 
-          <!-- Horizontal Daily Pillars Carousel -->
+          <!-- Daily Pillars Grid -->
           <div class="section-head-row wrap-row">
             <h2>Daily Pillars</h2>
             <div class="inline-actions">
@@ -247,10 +237,10 @@
           </div>
 
           <div class="pillars-carousel">
-            <article class="pillar-card" data-open-wellness="pcod">
+            <button type="button" class="pillar-card" data-open-wellness="pcod">
               <div class="pillar-cover cover-pcod">
                 <span class="status-pill"><span class="dot-sage"></span> Workout</span>
-                <span class="cover-emoji" id="pillar-pcod-emoji">🧘‍♀️</span>
+                <span class="cover-emoji" id="pillar-pcod-emoji" aria-hidden="true"></span>
               </div>
               <div class="pillar-body">
                 <h3 id="pillar-pcod-title">PCOD &amp; PCOS</h3>
@@ -260,12 +250,12 @@
                   <div class="thin-track"><div class="thin-fill" id="pillar-pcod-bar"></div></div>
                 </div>
               </div>
-            </article>
+            </button>
 
-            <article class="pillar-card" data-open-wellness="skin">
+            <button type="button" class="pillar-card" data-open-wellness="skin">
               <div class="pillar-cover cover-skin">
                 <span class="status-pill"><span class="dot-sage"></span> Homemade</span>
-                <span class="cover-emoji">✨</span>
+                <span class="cover-emoji" aria-hidden="true"><svg class="cover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L19.5 10l-5.3 1.7L12 17l-2.2-5.3L4.5 10l5.3-1.7z"/></svg></span>
               </div>
               <div class="pillar-body">
                 <h3>Clear Skin</h3>
@@ -275,12 +265,12 @@
                   <div class="thin-track"><div class="thin-fill" id="pillar-skin-bar"></div></div>
                 </div>
               </div>
-            </article>
+            </button>
 
-            <article class="pillar-card" data-open-wellness="hair">
+            <button type="button" class="pillar-card" data-open-wellness="hair">
               <div class="pillar-cover cover-hair">
                 <span class="status-pill"><span class="dot-sage"></span> Hair Care</span>
-                <span class="cover-emoji" id="pillar-hair-emoji">💆‍♀️</span>
+                <span class="cover-emoji" id="pillar-hair-emoji" aria-hidden="true"></span>
               </div>
               <div class="pillar-body">
                 <h3 id="pillar-hair-title">Long Hair</h3>
@@ -290,12 +280,12 @@
                   <div class="thin-track"><div class="thin-fill" id="pillar-hair-bar"></div></div>
                 </div>
               </div>
-            </article>
+            </button>
 
-            <article class="pillar-card" data-open-wellness="meals">
+            <button type="button" class="pillar-card" data-open-wellness="meals">
               <div class="pillar-cover cover-meals">
                 <span class="status-pill"><span class="dot-sage"></span> Nutrition</span>
-                <span class="cover-emoji">🥣</span>
+                <span class="cover-emoji" aria-hidden="true"><svg class="cover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 7v2M15 6v3"/></svg></span>
               </div>
               <div class="pillar-body">
                 <h3>Meals &amp; Eat Next</h3>
@@ -305,12 +295,12 @@
                   <div class="thin-track"><div class="thin-fill" id="pillar-meals-bar"></div></div>
                 </div>
               </div>
-            </article>
+            </button>
 
-            <article class="pillar-card" data-open-wellness="style">
+            <button type="button" class="pillar-card" data-open-wellness="style">
               <div class="pillar-cover cover-style">
                 <span class="status-pill"><span class="dot-sage"></span> Wardrobe</span>
-                <span class="cover-emoji" id="pillar-style-emoji">👗</span>
+                <span class="cover-emoji" id="pillar-style-emoji" aria-hidden="true"></span>
               </div>
               <div class="pillar-body">
                 <h3 id="pillar-style-title">Dressing Sense</h3>
@@ -320,12 +310,12 @@
                   <div class="thin-track"><div class="thin-fill" id="pillar-style-bar"></div></div>
                 </div>
               </div>
-            </article>
+            </button>
 
-            <article class="pillar-card" data-open-wellness="reading">
+            <button type="button" class="pillar-card" data-open-wellness="reading">
               <div class="pillar-cover cover-reading">
                 <span class="status-pill"><span class="dot-sage"></span> Mindset</span>
-                <span class="cover-emoji">📖</span>
+                <span class="cover-emoji" aria-hidden="true"><svg class="cover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
               </div>
               <div class="pillar-body">
                 <h3>Reading &amp; Introvert</h3>
@@ -335,12 +325,12 @@
                   <div class="thin-track"><div class="thin-fill" id="pillar-reading-bar"></div></div>
                 </div>
               </div>
-            </article>
+            </button>
 
-            <article class="pillar-card" data-open-wellness="spirit">
+            <button type="button" class="pillar-card" data-open-wellness="spirit">
               <div class="pillar-cover cover-spirit">
                 <span class="status-pill"><span class="dot-sage"></span> Peace</span>
-                <span class="cover-emoji">🙏</span>
+                <span class="cover-emoji" aria-hidden="true"><svg class="cover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"/></svg></span>
               </div>
               <div class="pillar-body">
                 <h3>Spirituality</h3>
@@ -350,12 +340,12 @@
                   <div class="thin-track"><div class="thin-fill" id="pillar-spirit-bar"></div></div>
                 </div>
               </div>
-            </article>
+            </button>
 
-            <article class="pillar-card" data-open-wellness="hygiene">
+            <button type="button" class="pillar-card" data-open-wellness="hygiene">
               <div class="pillar-cover cover-hygiene">
                 <span class="status-pill"><span class="dot-sage"></span> Fresh</span>
-                <span class="cover-emoji">🧼</span>
+                <span class="cover-emoji" aria-hidden="true"><svg class="cover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z"/></svg></span>
               </div>
               <div class="pillar-body">
                 <h3>Hygiene</h3>
@@ -365,7 +355,7 @@
                   <div class="thin-track"><div class="thin-fill" id="pillar-hygiene-bar"></div></div>
                 </div>
               </div>
-            </article>
+            </button>
           </div>
 
           <!-- Daily Habits -->
@@ -384,8 +374,6 @@
             </div>
           </div>
           <ul id="home-tasks-list" class="editorial-checklist"></ul>
-
-          <p class="handwritten-footer">Better<br />than yesterday</p>
         </section>
 
         <!-- ================================================================
@@ -393,25 +381,28 @@
              ================================================================ -->
         <section id="view-schedule" class="view">
           <div class="schedule-header-row">
-            <button type="button" class="circle-icon-btn" id="schedule-back-btn" aria-label="Back to Home">&lsaquo;</button>
+            <button type="button" class="circle-icon-btn" id="schedule-back-btn" aria-label="Back to Home">
+              <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
             <div class="schedule-title-center">
               <h1>Schedule</h1>
-              <p class="card-sub">Plan today. Build tomorrow.</p>
+              <p class="card-sub">Time-slotted routines, custom blocks, and alarms.</p>
             </div>
-            <button type="button" class="circle-icon-btn" id="schedule-jump-today-btn" title="Jump to today" aria-label="Today">📅</button>
+            <button type="button" class="circle-icon-btn" id="schedule-jump-today-btn" title="Jump to today" aria-label="Today">
+              <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </button>
           </div>
 
           <div class="month-doodle-row">
-            <strong id="schedule-month-label" class="month-label">November 2026</strong>
-            <span class="handwritten-note">Good<br />day :)</span>
+            <h2 id="schedule-month-label" class="month-label">November 2026</h2>
           </div>
 
           <div id="week-date-strip" class="week-date-strip" role="tablist" aria-label="Select day"></div>
 
           <div class="schedule-add-bar wrap-row">
             <div class="inline-actions wrap-row">
-              <button type="button" id="schedule-alarm-toggle-btn" class="btn-soft btn-sm">🔔 Activity Alarms: ON</button>
-              <button type="button" id="schedule-test-alarm-btn" class="text-link-btn">🔊 Test Alarm</button>
+              <button type="button" id="schedule-alarm-toggle-btn" class="btn-soft btn-sm">Activity Alarms: ON</button>
+              <button type="button" id="schedule-test-alarm-btn" class="text-link-btn">Test Alarm</button>
             </div>
             <button type="button" id="schedule-add-toggle-btn" class="btn-soft btn-sm">+ Add Time Block</button>
           </div>
@@ -419,13 +410,13 @@
           <article id="activity-timer-banner" class="soft-card activity-timer-banner hidden">
             <div class="row-between wrap-row">
               <div>
-                <span class="pill-tag pill-gold">⏱ Active Activity Timer</span>
-                <h3 id="activity-timer-title">Activity</h3>
+                <span class="pill-tag pill-gold">Active Activity Timer</span>
+                <h2 id="activity-timer-title">Activity</h2>
               </div>
               <div class="inline-actions wrap-row">
                 <strong id="activity-timer-clock" class="water-count-label">20:00</strong>
                 <button type="button" id="activity-timer-pause-btn" class="btn-soft btn-sm">Pause</button>
-                <button type="button" id="activity-timer-done-btn" class="btn-dark btn-sm">✓ Mark Done</button>
+                <button type="button" id="activity-timer-done-btn" class="btn-dark btn-sm">Mark Done</button>
                 <button type="button" id="activity-timer-stop-btn" class="text-link-btn">Cancel</button>
               </div>
             </div>
@@ -459,14 +450,14 @@
           </div>
 
           <div class="pill-tab-strip" role="tablist" aria-label="Wellness categories">
-            <button type="button" class="pill-tab active" id="tab-wellness-pcod" data-wellness-tab="pcod">🧘‍♀️ PCOD Workout</button>
-            <button type="button" class="pill-tab" data-wellness-tab="skin">✨ Clear Skin</button>
-            <button type="button" class="pill-tab" id="tab-wellness-hair" data-wellness-tab="hair">💆‍♀️ Long Hair</button>
-            <button type="button" class="pill-tab" data-wellness-tab="meals">🥣 Meals &amp; Eat Next</button>
-            <button type="button" class="pill-tab" id="tab-wellness-style" data-wellness-tab="style">👗 Dressing Sense</button>
-            <button type="button" class="pill-tab" data-wellness-tab="reading">📖 Reading &amp; Introvert</button>
-            <button type="button" class="pill-tab" data-wellness-tab="spirit">🙏 Spirituality</button>
-            <button type="button" class="pill-tab" data-wellness-tab="hygiene">🧼 Hygiene</button>
+            <button type="button" role="tab" aria-selected="true" class="pill-tab active" id="tab-wellness-pcod" data-wellness-tab="pcod">PCOD Workout</button>
+            <button type="button" role="tab" aria-selected="false" class="pill-tab" data-wellness-tab="skin">Clear Skin</button>
+            <button type="button" role="tab" aria-selected="false" class="pill-tab" id="tab-wellness-hair" data-wellness-tab="hair">Long Hair</button>
+            <button type="button" role="tab" aria-selected="false" class="pill-tab" data-wellness-tab="meals">Meals &amp; Eat Next</button>
+            <button type="button" role="tab" aria-selected="false" class="pill-tab" id="tab-wellness-style" data-wellness-tab="style">Dressing Sense</button>
+            <button type="button" role="tab" aria-selected="false" class="pill-tab" data-wellness-tab="reading">Reading &amp; Introvert</button>
+            <button type="button" role="tab" aria-selected="false" class="pill-tab" data-wellness-tab="spirit">Spirituality</button>
+            <button type="button" role="tab" aria-selected="false" class="pill-tab" data-wellness-tab="hygiene">Hygiene</button>
           </div>
 
           <!-- Panel: PCOD & PCOS Workout -->
@@ -474,8 +465,8 @@
             <article class="soft-card pcod-timer-card">
               <div class="row-between wrap-row">
                 <div>
-                  <span class="pill-tag pill-sage" id="pcod-workout-tag">Low-Cortisol Guided Routine</span>
-                  <h3 id="pcod-active-step-title">Step 1: Butterfly Pose</h3>
+                  <span class="muted-xs" id="pcod-workout-tag">Low-Cortisol Guided Routine</span>
+                  <h2 id="pcod-active-step-title">Step 1: Butterfly Pose</h2>
                   <p id="pcod-active-step-benefit" class="card-sub">Gentle seated movement for pelvic flow.</p>
                 </div>
                 <div class="pcod-clock-box">
@@ -493,8 +484,8 @@
             <article id="cycle-mood-card" class="soft-card cycle-mood-card">
               <div class="row-between wrap-row">
                 <div>
-                  <span id="cycle-card-tag" class="pill-tag pill-sage">🌸 Private Wellness Check-in</span>
-                  <h3 id="cycle-card-heading">PCOD Cycle &amp; Mood Log</h3>
+                  <span id="cycle-card-tag" class="muted-xs">Private Wellness Check-in</span>
+                  <h2 id="cycle-card-heading">PCOD Cycle &amp; Mood Log</h2>
                   <p id="cycle-card-sub" class="card-sub">Track daily mood, cycle day, and symptoms privately on your device.</p>
                 </div>
                 <span id="cycle-today-badge" class="pill-tag">Not logged today</span>
@@ -502,12 +493,12 @@
 
               <form id="cycle-mood-form" class="cycle-mood-form">
                 <div class="mood-pills-row" role="group" aria-label="Select today's mood">
-                  <button type="button" class="pill-tab active" data-cycle-mood="Calm">😌 Calm</button>
-                  <button type="button" class="pill-tab" data-cycle-mood="Energized">✨ Energized</button>
-                  <button type="button" class="pill-tab" data-cycle-mood="Tired">😴 Tired</button>
-                  <button type="button" class="pill-tab" data-cycle-mood="Bloated">🫧 Bloated</button>
-                  <button type="button" class="pill-tab" data-cycle-mood="Cramps">🩹 Cramps</button>
-                  <button type="button" class="pill-tab" data-cycle-mood="Low">🌧 Low</button>
+                  <button type="button" class="pill-tab active" data-cycle-mood="Calm">Calm</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Energized">Energized</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Tired">Tired</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Bloated">Bloated</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Cramps">Cramps</button>
+                  <button type="button" class="pill-tab" data-cycle-mood="Low">Low</button>
                 </div>
 
                 <div id="cycle-inputs-row" class="cycle-inputs-row">
@@ -576,26 +567,25 @@
             <article class="soft-card reflection-card">
               <div class="row-between wrap-row">
                 <div>
-                  <span class="pill-tag pill-sage">Evening Self-Analysis Journal</span>
-                  <h3>3-Line Quiet Check-In (For Introvert &amp; Solo Growth)</h3>
-                  <p class="card-sub">Turn alone time into clarity. Saved automatically for today.</p>
+                  <h2>3-Line Quiet Check-In</h2>
+                  <p class="card-sub">Turn quiet time into clarity. Saved locally for today.</p>
                 </div>
                 <span id="reflection-saved-chip" class="pill-tag pill-neutral">Not saved yet</span>
               </div>
               <form id="reflection-form" class="reflection-form">
                 <input type="text" id="reflection-good-input" maxlength="160" placeholder="1. One good thing or reading insight today..." aria-label="One good thing today" />
                 <input type="text" id="reflection-drain-input" maxlength="160" placeholder="2. What drained my energy or worried me?" aria-label="What drained energy" />
-                <input type="text" id="reflection-step-input" maxlength="160" placeholder="3. One calm, brave micro-step for tomorrow..." aria-label="One brave micro-step for tomorrow" />
+                <input type="text" id="reflection-step-input" maxlength="160" placeholder="3. One calm, brave step for tomorrow..." aria-label="One brave step for tomorrow" />
                 <div class="inline-actions right-align">
-                  <button type="submit" class="btn-dark btn-sm">Save Today's Reflection (+15 XP)</button>
+                  <button type="submit" class="btn-dark btn-sm">Save Reflection</button>
                 </div>
               </form>
             </article>
 
-            <h3 class="sub-section-title">Daily News &amp; Self-Analysis Books</h3>
+            <h2 class="sub-section-title">Daily News &amp; Self-Analysis Books</h2>
             <div id="reading-guide-list" class="guide-cards-grid"></div>
 
-            <h3 class="sub-section-title">Introvert &amp; Solo Confidence Steps</h3>
+            <h2 class="sub-section-title">Introvert &amp; Solo Confidence Steps</h2>
             <div id="introvert-steps-list" class="guide-cards-grid"></div>
           </div>
 
@@ -604,16 +594,15 @@
             <article class="soft-card spirit-hero-card">
               <div class="row-between wrap-row">
                 <div>
-                  <span class="pill-tag pill-sage">Peace During Work</span>
-                  <h3>Remember God Anytime</h3>
+                  <h2>Remember God Anytime</h2>
                   <p class="card-sub">Pause for 60 seconds during study, work, or stress—breathe, pray, chant, or give quiet thanks.</p>
                 </div>
-                <button type="button" id="spirit-open-modal-btn" class="btn-dark btn-sm">🙏 Start 60s Pause</button>
+                <button type="button" id="spirit-open-modal-btn" class="btn-dark btn-sm">Start 60s Pause</button>
               </div>
               <div class="row-between wrap-row">
                 <label for="spiritual-reminder-select" class="card-sub">Gentle reminder while working in this app:</label>
                 <select id="spiritual-reminder-select" aria-label="Spiritual work reminder interval">
-                  <option value="0">Manual only (tap 🙏 anytime)</option>
+                  <option value="0">Manual only (anytime)</option>
                   <option value="30">Every 30 minutes</option>
                   <option value="45" selected>Every 45 minutes</option>
                   <option value="60">Every 60 minutes</option>
@@ -640,9 +629,9 @@
           </div>
 
           <div class="pill-tab-strip" role="tablist" aria-label="Focus and confidence tools">
-            <button type="button" class="pill-tab active" data-focus-tab="tasks">☑ Top 3 &amp; Backlog</button>
-            <button type="button" class="pill-tab" data-focus-tab="sprint">⏱ Focus Timer</button>
-            <button type="button" class="pill-tab" data-focus-tab="comm">🎙 Introvert Comm &amp; Voice</button>
+            <button type="button" role="tab" aria-selected="true" class="pill-tab active" data-focus-tab="tasks">Top 3 &amp; Backlog</button>
+            <button type="button" role="tab" aria-selected="false" class="pill-tab" data-focus-tab="sprint">Focus Timer</button>
+            <button type="button" role="tab" aria-selected="false" class="pill-tab" data-focus-tab="comm">Voice &amp; Comm</button>
           </div>
 
           <!-- Sub-panel: Tasks -->
@@ -743,7 +732,7 @@
 
                 <label class="spirit-check-label">
                   <input type="checkbox" id="sprint-spiritual-toggle" checked />
-                  🙏 Open a 60s Remember God pause when timer finishes
+                  Open a 60s Remember God pause when timer finishes
                 </label>
               </article>
 
@@ -780,9 +769,9 @@
               <!-- Solo Voice Confidence Warmup -->
               <article class="soft-card">
                 <div class="row-between">
-                  <span class="pill-tag pill-sage">60s Solo Voice Warmup</span>
+                  <h2>60s Solo Voice Warmup</h2>
                   <div class="inline-actions">
-                    <button type="button" id="prompt-speak-btn" class="btn-soft btn-sm">🔊 Listen</button>
+                    <button type="button" id="prompt-speak-btn" class="btn-soft btn-sm">Listen</button>
                     <button type="button" id="comm-next-prompt-btn" class="btn-soft btn-sm">Next</button>
                   </div>
                 </div>
@@ -795,7 +784,7 @@
                     <div id="voice-status-text" class="muted-xs">Practice speaking calmly out loud</div>
                   </div>
                   <div class="inline-actions">
-                    <button type="button" id="voice-mic-btn" class="btn-soft btn-sm">🎙 Voice Mic</button>
+                    <button type="button" id="voice-mic-btn" class="btn-soft btn-sm">Voice Mic</button>
                     <button type="button" id="timer-toggle-btn" class="btn-dark btn-sm">Start</button>
                     <button type="button" id="timer-reset-btn" class="btn-soft btn-sm">Reset</button>
                   </div>
@@ -844,19 +833,17 @@
           <div class="row-between wrap-row page-head-row">
             <div>
               <h1>My Diary</h1>
-              <p class="card-sub">Your quiet, private space for daily thoughts, quick notes, important tasks &amp; reminders.</p>
+              <p class="card-sub">Private space for daily thoughts, quick notes, tasks, and reminders.</p>
             </div>
             <div class="inline-actions">
-              <button type="button" id="diary-lock-btn" class="btn-soft btn-sm">🔓 Set 4-Digit PIN</button>
+              <button type="button" id="diary-lock-btn" class="btn-soft btn-sm">Set 4-Digit PIN</button>
               <button type="button" id="diary-pin-manage-btn" class="text-link-btn hidden">PIN Settings</button>
-              <span class="handwritten-note">Safe &amp; personal<br />always yours ✎</span>
             </div>
           </div>
 
           <article id="diary-lock-screen" class="soft-card diary-lock-card hidden">
-            <span class="pill-tag pill-sage">🔒 Protected Space</span>
-            <h3>Enter your 4-Digit Diary PIN</h3>
-            <p class="card-sub">Your diary thoughts, notes, and reminders are locked for privacy on this device.</p>
+            <h2>Enter your 4-Digit Diary PIN</h2>
+            <p class="card-sub">Your diary thoughts, notes, and reminders are locked on this device.</p>
             <form id="diary-unlock-form" class="diary-unlock-form">
               <input
                 type="password"
@@ -871,15 +858,16 @@
               <button type="submit" class="btn-dark btn-sm">Unlock Diary</button>
             </form>
             <p id="diary-unlock-error" class="muted-xs diary-error hidden"></p>
+            <button type="button" id="diary-forgot-reset-btn" class="text-link-btn">Forgot PIN? Reset PIN &amp; Lock</button>
           </article>
 
           <div id="diary-protected-content">
           <article class="soft-card diary-composer-card">
             <div class="row-between wrap-row">
               <div class="pill-tab-strip diary-type-strip" role="group" aria-label="Diary entry type">
-                <button type="button" class="pill-tab active" data-diary-compose="thought">✨ Daily Thought</button>
-                <button type="button" class="pill-tab" data-diary-compose="note">📝 Quick Note</button>
-                <button type="button" class="pill-tab" data-diary-compose="task">☑ Important Task</button>
+                <button type="button" class="pill-tab active" data-diary-compose="thought">Daily Thought</button>
+                <button type="button" class="pill-tab" data-diary-compose="note">Quick Note</button>
+                <button type="button" class="pill-tab" data-diary-compose="task">Important Task</button>
               </div>
               <span id="diary-reminders-status" class="pill-tag pill-sage">0 upcoming reminders</span>
             </div>
@@ -890,13 +878,12 @@
                 class="soft-textarea diary-textarea"
                 rows="3"
                 maxlength="500"
-                placeholder="Write a beautiful quote, idea, quick note, or something you don't want to forget..."
+                placeholder="Write a quote, note, idea, or something to remember..."
                 aria-label="Diary entry text"
-                required
               ></textarea>
               <div class="diary-form-footer">
                 <label class="diary-reminder-field">
-                  <span class="muted-xs">⏰ Reminder (optional):</span>
+                  <span class="muted-xs">Reminder (optional):</span>
                   <input type="datetime-local" id="diary-reminder-input" aria-label="Optional reminder date and time" />
                 </label>
                 <button type="submit" class="btn-dark btn-sm">Save to Diary</button>
@@ -980,7 +967,7 @@
             <article class="soft-card">
               <div class="row-between">
                 <div>
-                  <h3>30-Day Consistency Heatmap</h3>
+                  <h2>30-Day Consistency Heatmap</h2>
                   <p class="card-sub" id="heatmap-summary-sub">Habits, tasks, reading &amp; focus</p>
                 </div>
               </div>
@@ -990,10 +977,9 @@
             <article class="soft-card span-full-row">
               <div class="row-between wrap-row">
                 <div>
-                  <h3>Zero-Regret Commitments &amp; Value Tracker</h3>
-                  <p class="card-sub">Paid for a gym, course, or self-care goal? Track visits, cost-per-use value, and quick 10m comebacks—no wasted money or guilt.</p>
+                  <h2>Commitments &amp; Value Tracker</h2>
+                  <p class="card-sub">Track prepaid goals (gym, course, classes), cost per visit, and quick 10-minute home comebacks.</p>
                 </div>
-                <span class="pill-tag pill-sage">Comeback Mindset</span>
               </div>
 
               <form id="commitment-form" class="commitment-form">
@@ -1012,7 +998,7 @@
             </article>
 
             <article class="soft-card span-full-row">
-              <h3>Achievement Badges</h3>
+              <h2>Achievement Badges</h2>
               <p class="card-sub">Milestones unlocked from steady daily self-care &amp; focus</p>
               <div id="badges-grid" class="badges-grid"></div>
             </article>
@@ -1020,11 +1006,11 @@
             <article class="soft-card span-full-row">
               <div class="row-between wrap-row">
                 <div>
-                  <h3>Share Card &amp; Backup</h3>
-                  <p class="card-sub">Download your PNG progress card or export/restore JSON data.</p>
+                  <h2>Share Image &amp; Backup</h2>
+                  <p class="card-sub">Export a PNG summary or save/restore your JSON backup.</p>
                 </div>
                 <div class="inline-actions wrap-row">
-                  <button type="button" id="share-card-btn" class="btn-dark btn-sm">🖼 Download Card (PNG)</button>
+                  <button type="button" id="share-card-btn" class="btn-dark btn-sm">Export Image (PNG)</button>
                   <button type="button" id="export-json-btn" class="btn-soft btn-sm">Export JSON</button>
                   <label class="btn-soft btn-sm file-upload-label">
                     Import JSON
@@ -1043,22 +1029,28 @@
     <div class="mobile-dock">
       <nav class="bottom-pill-nav" aria-label="Mobile navigation">
         <button type="button" class="pill-nav-btn active" data-view="home" aria-label="Home">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+          <span>Home</span>
         </button>
         <button type="button" class="pill-nav-btn" data-view="schedule" aria-label="Schedule">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Schedule</span>
         </button>
         <button type="button" class="pill-nav-btn" data-view="wellness" aria-label="Care & Guides">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-11a7 7 0 0 1 14 0c0 6.5-7 11-7 11z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-11a7 7 0 0 1 14 0c0 6.5-7 11-7 11z"/></svg>
+          <span>Care</span>
         </button>
         <button type="button" class="pill-nav-btn" data-view="diary" aria-label="My Diary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Diary</span>
         </button>
         <button type="button" class="pill-nav-btn" data-view="focus" aria-label="Focus & Voice">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Focus</span>
         </button>
         <button type="button" class="pill-nav-btn" data-view="progress" aria-label="Progress">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span>Stats</span>
         </button>
       </nav>
     </div>
@@ -1073,12 +1065,12 @@
         <textarea id="quick-add-input" rows="2" placeholder="Write a thought, note, important task, or habit..." maxlength="500" required></textarea>
         <div class="two-col-mini">
           <select id="quick-add-kind" aria-label="Item type">
-            <option value="diary-thought">✨ Diary: Daily Thought</option>
-            <option value="diary-note">📝 Diary: Quick Note</option>
-            <option value="diary-task">☑ Diary: Important Task</option>
-            <option value="task-top3">🎯 Today's Top 3 (+25 XP)</option>
-            <option value="task-backlog">📋 Backlog Task (+10 XP)</option>
-            <option value="habit">🌿 Daily Habit (+15 XP/day)</option>
+            <option value="diary-thought">Diary: Daily Thought</option>
+            <option value="diary-note">Diary: Quick Note</option>
+            <option value="diary-task">Diary: Important Task</option>
+            <option value="task-top3">Today's Top 3 (+25 XP)</option>
+            <option value="task-backlog">Backlog Task (+10 XP)</option>
+            <option value="habit">Daily Habit (+15 XP/day)</option>
           </select>
           <select id="quick-add-pillar" aria-label="Category">
             <option value="Focus">Focus / Study</option>
@@ -1094,7 +1086,7 @@
           </select>
         </div>
         <label id="quick-add-reminder-row" class="diary-reminder-field">
-          <span class="muted-xs">⏰ Reminder (for Diary entries):</span>
+          <span class="muted-xs">Reminder (for Diary entries):</span>
           <input type="datetime-local" id="quick-add-reminder-input" aria-label="Reminder date and time" />
         </label>
         <div class="modal-actions">
@@ -1137,7 +1129,7 @@
   <div id="spiritual-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="spiritual-modal-title">
     <div class="modal-card spiritual-modal-card">
       <div class="row-between">
-        <span class="pill-tag pill-sage">🙏 Spiritual Pause</span>
+        <span class="muted-xs">Quiet Pause</span>
         <button type="button" id="spiritual-close-btn" class="text-link-btn" aria-label="Close">✕</button>
       </div>
       <h3 id="spiritual-modal-title">Pause &amp; Remember God</h3>
@@ -1164,7 +1156,7 @@
 
       <div class="modal-actions">
         <button type="button" id="spiritual-next-quote-btn" class="btn-soft btn-sm">Next Prompt</button>
-        <button type="button" id="spiritual-complete-btn" class="btn-dark btn-sm">Done Remembering (+10 XP)</button>
+        <button type="button" id="spiritual-complete-btn" class="btn-dark btn-sm">Finish Quiet Pause</button>
       </div>
     </div>
   </div>
@@ -1175,13 +1167,13 @@
       <h3 id="diary-edit-title">Edit Diary Entry</h3>
       <form id="diary-edit-form" class="modal-form">
         <select id="diary-edit-type" aria-label="Diary entry type">
-          <option value="thought">✨ Daily Thought</option>
-          <option value="note">📝 Quick Note</option>
-          <option value="task">☑ Important Task</option>
+          <option value="thought">Daily Thought</option>
+          <option value="note">Quick Note</option>
+          <option value="task">Important Task</option>
         </select>
         <textarea id="diary-edit-text" rows="4" maxlength="500" required aria-label="Diary entry text"></textarea>
         <label class="diary-reminder-field">
-          <span class="muted-xs">⏰ Reminder:</span>
+          <span class="muted-xs">Reminder:</span>
           <input type="datetime-local" id="diary-edit-reminder" aria-label="Edit reminder" />
         </label>
         <div class="modal-actions">
@@ -1221,16 +1213,16 @@
   <div id="activity-alarm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="alarm-modal-title">
     <div class="modal-card alarm-modal-card">
       <div class="row-between wrap-row">
-        <span class="pill-tag pill-gold alarm-ringing-badge">⏰ Activity Alarm Ringing</span>
+        <span class="pill-tag pill-gold alarm-ringing-badge">Activity Alarm Ringing</span>
         <span id="alarm-modal-time" class="muted-xs">07:30 AM</span>
       </div>
       <h3 id="alarm-modal-title">Is this activity done?</h3>
       <p id="alarm-modal-detail" class="card-sub"></p>
-      <p class="muted-xs">Only your confirmation marks ✓ Done and records the exact completion time.</p>
+      <p class="muted-xs">Only your confirmation marks Done and records the exact completion time.</p>
       <div class="modal-actions wrap-row">
         <button type="button" id="alarm-dismiss-btn" class="btn-soft btn-sm">Not Done Yet</button>
-        <button type="button" id="alarm-snooze-btn" class="btn-soft btn-sm">⏰ Snooze 10m</button>
-        <button type="button" id="alarm-confirm-done-btn" class="btn-dark btn-sm">✓ Yes, Done (+XP)</button>
+        <button type="button" id="alarm-snooze-btn" class="btn-soft btn-sm">Snooze 10m</button>
+        <button type="button" id="alarm-confirm-done-btn" class="btn-dark btn-sm">Yes, Done</button>
       </div>
     </div>
   </div>

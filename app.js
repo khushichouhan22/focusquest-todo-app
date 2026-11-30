@@ -1349,6 +1349,7 @@ if (typeof document !== 'undefined') {
   const diaryEntriesContainerEl = document.getElementById('diary-entries-container');
   const diaryLockBtn = document.getElementById('diary-lock-btn');
   const diaryPinManageBtn = document.getElementById('diary-pin-manage-btn');
+  const diaryForgotResetBtn = document.getElementById('diary-forgot-reset-btn');
   const diaryLockScreenEl = document.getElementById('diary-lock-screen');
   const diaryProtectedContentEl = document.getElementById('diary-protected-content');
   const diaryUnlockFormEl = document.getElementById('diary-unlock-form');
@@ -1512,17 +1513,34 @@ if (typeof document !== 'undefined') {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
+  const UI_SVG_PATHS = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    bellOff: '<path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/>',
+    drop: '<path d="M12 2.7s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z"/>',
+    activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    dumbbell: '<path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1M3 3l1 1M18 22l4-4M2 6l4-4M3 10l7-7M14 21l7-7"/>',
+    hair: '<path d="M8 4v16M12 4v16M16 4v16M5 8h14"/>',
+    shirt: '<path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'
+  };
+
+  function getUiIconSvg(name, cls = 'ui-icon') {
+    const body = UI_SVG_PATHS[name] || UI_SVG_PATHS.activity;
+    return `<svg class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  }
+
   function applyTheme(theme) {
     const safeTheme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', safeTheme);
     localStorage.setItem(THEME_STORAGE_KEY, safeTheme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.setAttribute('content', safeTheme === 'dark' ? '#121412' : '#f5f4ef');
-    const icon = safeTheme === 'dark' ? '☀' : '🌙';
+    const iconSvg = getUiIconSvg(safeTheme === 'dark' ? 'sun' : 'moon');
     const label = safeTheme === 'dark' ? 'Day Mode' : 'Night Mode';
-    themeIconDesktop.textContent = icon;
+    themeIconDesktop.innerHTML = iconSvg;
     themeLabelDesktop.textContent = label;
-    themeIconMobile.textContent = icon;
+    themeIconMobile.innerHTML = iconSvg;
   }
 
   function initTheme() {
@@ -1537,7 +1555,7 @@ if (typeof document !== 'undefined') {
   themeToggleMobile.addEventListener('click', toggleTheme);
 
   function updateSoundButton() {
-    soundToggleIcon.textContent = soundEnabled ? '🔔' : '🔕';
+    soundToggleIcon.innerHTML = getUiIconSvg(soundEnabled ? 'bell' : 'bellOff');
   }
 
   soundToggleBtn.addEventListener('click', () => {
@@ -1547,11 +1565,41 @@ if (typeof document !== 'undefined') {
     showToast(soundEnabled ? 'Sound chimes enabled.' : 'Sound chimes muted.');
   });
 
-  function showToast(message) {
-    toastEl.textContent = message;
+  function showToast(message, undoHandler = null) {
+    toastEl.innerHTML = '';
+    const msgSpan = document.createElement('span');
+    msgSpan.textContent = message;
+    toastEl.appendChild(msgSpan);
+
+    if (typeof undoHandler === 'function') {
+      const undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.className = 'toast-undo-btn';
+      undoBtn.textContent = 'Undo';
+      undoBtn.addEventListener('click', () => {
+        clearTimeout(toastTimeout);
+        toastEl.classList.remove('show');
+        undoHandler();
+      });
+      toastEl.appendChild(undoBtn);
+    }
+
     toastEl.classList.add('show');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2800);
+    toastTimeout = setTimeout(() => toastEl.classList.remove('show'), undoHandler ? 5000 : 2800);
+  }
+
+  function deleteWithUndo(label, nextState) {
+    const prevSnapshot = state;
+    state = nextState;
+    saveState();
+    renderAll();
+    showToast(label, () => {
+      state = prevSnapshot;
+      saveState();
+      renderAll();
+      showToast('Restored.');
+    });
   }
 
   function formatClock(seconds) {
@@ -1569,13 +1617,21 @@ if (typeof document !== 'undefined') {
 
   function openWellnessTab(tabName) {
     navigateToView('wellness');
-    document.querySelectorAll('[data-wellness-tab]').forEach((btn) => btn.classList.toggle('active', btn.dataset.wellnessTab === tabName));
+    document.querySelectorAll('[data-wellness-tab]').forEach((btn) => {
+      const isSelected = btn.dataset.wellnessTab === tabName;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-selected', String(isSelected));
+    });
     document.querySelectorAll('.wellness-panel').forEach((p) => p.classList.toggle('active', p.id === `wellness-panel-${tabName}`));
   }
 
   function openFocusTab(tabName) {
     navigateToView('focus');
-    document.querySelectorAll('[data-focus-tab]').forEach((btn) => btn.classList.toggle('active', btn.dataset.focusTab === tabName));
+    document.querySelectorAll('[data-focus-tab]').forEach((btn) => {
+      const isSelected = btn.dataset.focusTab === tabName;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-selected', String(isSelected));
+    });
     document.querySelectorAll('.focus-panel').forEach((p) => p.classList.toggle('active', p.id === `focus-panel-${tabName}`));
   }
 
@@ -1724,10 +1780,9 @@ if (typeof document !== 'undefined') {
       delBtn.type = 'button';
       delBtn.className = 'mini-action-btn';
       delBtn.textContent = '×';
+      delBtn.setAttribute('aria-label', `Delete task "${task.text}"`);
       delBtn.addEventListener('click', () => {
-        state = deleteTaskFromState(state, task.id);
-        saveState();
-        renderAll();
+        deleteWithUndo(`Deleted "${task.text}"`, deleteTaskFromState(state, task.id));
       });
       actions.appendChild(delBtn);
     }
@@ -1783,7 +1838,7 @@ if (typeof document !== 'undefined') {
       title.textContent = habit.title;
       const meta = document.createElement('span');
       meta.className = 'check-meta';
-      meta.textContent = `${habit.pillar} · ${habit.time} · +${habit.xp || 15} XP`;
+      meta.textContent = `${habit.pillar} · ${habit.time}`;
       wrap.append(title, meta);
       main.append(cb, wrap);
 
@@ -1792,10 +1847,9 @@ if (typeof document !== 'undefined') {
       delBtn.className = 'mini-action-btn';
       delBtn.textContent = '×';
       delBtn.title = 'Remove habit';
+      delBtn.setAttribute('aria-label', `Remove habit "${habit.title}"`);
       delBtn.addEventListener('click', () => {
-        state = deleteHabitFromState(state, habit.id);
-        saveState();
-        renderAll();
+        deleteWithUndo(`Removed "${habit.title}"`, deleteHabitFromState(state, habit.id));
       });
 
       li.append(main, delBtn);
@@ -1824,7 +1878,7 @@ if (typeof document !== 'undefined') {
     const readingDoneCount = readingItems.filter((item) => doneWellness.includes(item.id)).length
       + (state.reflections && state.reflections[today] ? 1 : 0)
       + (doneHabits.includes('hab-reading') ? 1 : 0);
-    const readingPct = Math.min(100, Math.round((readingDoneCount / Math.max(1, readingItems.length)) * 100));
+    const readingPct = Math.min(100, Math.round((readingDoneCount / Math.max(1, readingItems.length + 2)) * 100));
 
     pillarPcodPct.textContent = `${pcodPct}%`;
     pillarPcodBar.style.width = `${pcodPct}%`;
@@ -1842,13 +1896,13 @@ if (typeof document !== 'undefined') {
     const spiritDone = appData.spiritualPractices.filter((item) => doneWellness.includes(item.id)).length
       + (doneHabits.includes('hab-spiritual') ? 1 : 0)
       + (getDayLog(state, today).spiritualPauses > 0 ? 1 : 0);
-    const spiritPct = Math.min(100, Math.round((spiritDone / Math.max(1, appData.spiritualPractices.length)) * 100));
+    const spiritPct = Math.min(100, Math.round((spiritDone / Math.max(1, appData.spiritualPractices.length + 2)) * 100));
     pillarSpiritPct.textContent = `${spiritPct}%`;
     pillarSpiritBar.style.width = `${spiritPct}%`;
 
     const hygieneDone = appData.hygiene.filter((item) => doneWellness.includes(item.id)).length
       + (doneHabits.includes('hab-hygiene') ? 1 : 0);
-    const hygienePct = Math.min(100, Math.round((hygieneDone / Math.max(1, appData.hygiene.length)) * 100));
+    const hygienePct = Math.min(100, Math.round((hygieneDone / Math.max(1, appData.hygiene.length + 1)) * 100));
     pillarHygienePct.textContent = `${hygienePct}%`;
     pillarHygieneBar.style.width = `${hygienePct}%`;
   }
@@ -1872,7 +1926,10 @@ if (typeof document !== 'undefined') {
       const dayNum = Number(dStr.split('-')[2]);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `day-pill${dStr === selectedScheduleDate ? ' active' : ''}`;
+      const isSelected = dStr === selectedScheduleDate;
+      btn.className = `day-pill${isSelected ? ' active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(isSelected));
       btn.innerHTML = `<span>${dayNames[i]}</span><strong>${dayNum}</strong>`;
       btn.addEventListener('click', () => {
         selectedScheduleDate = dStr;
@@ -1940,7 +1997,7 @@ if (typeof document !== 'undefined') {
         const timerBtn = document.createElement('button');
         timerBtn.type = 'button';
         timerBtn.className = 'mini-action-btn';
-        timerBtn.textContent = `⏱ ${slotMins}m`;
+        timerBtn.textContent = `${slotMins}m timer`;
         timerBtn.title = `Start ${slotMins}m activity timer`;
         timerBtn.addEventListener('click', () => startActivityTimer(slot));
         rightActions.appendChild(timerBtn);
@@ -1951,10 +2008,9 @@ if (typeof document !== 'undefined') {
         delSlotBtn.className = 'mini-action-btn';
         delSlotBtn.textContent = '×';
         delSlotBtn.title = 'Delete custom block';
+        delSlotBtn.setAttribute('aria-label', `Delete "${slot.title}"`);
         delSlotBtn.addEventListener('click', () => {
-          state = deleteScheduleSlot(state, slot.id);
-          saveState();
-          renderSchedule();
+          deleteWithUndo(`Removed "${slot.title}"`, deleteScheduleSlot(state, slot.id));
         });
         rightActions.appendChild(delSlotBtn);
       }
@@ -2069,7 +2125,7 @@ if (typeof document !== 'undefined') {
       const timerBtn = document.createElement('button');
       timerBtn.type = 'button';
       timerBtn.className = 'btn-soft btn-sm';
-      timerBtn.textContent = '⏱ Load Timer';
+      timerBtn.textContent = 'Load Timer';
       timerBtn.addEventListener('click', () => {
         stopPcodTimer();
         activePcodStepIdx = idx;
@@ -2148,16 +2204,32 @@ if (typeof document !== 'undefined') {
       const isDone = doneWellness.includes(item.id);
       const card = document.createElement('article');
       card.className = `guide-card${isDone ? ' is-now' : ''}`;
-      const swatches = item.palette.map((c) => `<span class="swatch-dot" style="background:${c}"></span>`).join('');
-      card.innerHTML = `
-        <div class="row-between">
-          <span class="pill-tag pill-sage">${item.occasion}</span>
-          <div class="swatches-row" aria-label="Color palette">${swatches}</div>
-        </div>
-        <h4>${item.title}</h4>
-        <p class="card-sub">${item.formula}</p>
-        <p class="muted-xs">Rule: ${item.rule}</p>
-      `;
+
+      const topRow = document.createElement('div');
+      topRow.className = 'row-between';
+      const occTag = document.createElement('span');
+      occTag.className = 'pill-tag pill-sage';
+      occTag.textContent = item.occasion;
+      const swatchWrap = document.createElement('div');
+      swatchWrap.className = 'swatches-row';
+      swatchWrap.setAttribute('aria-label', 'Color palette');
+      item.palette.forEach((c) => {
+        const dot = document.createElement('span');
+        dot.className = 'swatch-dot';
+        dot.style.background = c;
+        swatchWrap.appendChild(dot);
+      });
+      topRow.append(occTag, swatchWrap);
+
+      const h4 = document.createElement('h4');
+      h4.textContent = item.title;
+      const formulaP = document.createElement('p');
+      formulaP.className = 'card-sub';
+      formulaP.textContent = item.formula;
+      const ruleP = document.createElement('p');
+      ruleP.className = 'muted-xs';
+      ruleP.textContent = `Rule: ${item.rule}`;
+      card.append(topRow, h4, formulaP, ruleP);
       const foot = document.createElement('div');
       foot.className = 'inline-actions';
       const doneBtn = document.createElement('button');
@@ -2240,7 +2312,7 @@ if (typeof document !== 'undefined') {
     renderAll();
     if (res.goalReachedNow) {
       playCompletionChime();
-      showToast('💧 8/8 Water Glasses complete! +10 XP');
+      showToast('8/8 water glasses reached. (+10 XP)');
     }
   }
 
@@ -2248,15 +2320,15 @@ if (typeof document !== 'undefined') {
     const count = Math.max(0, Number((state.waterGlasses && state.waterGlasses[today]) || 0));
     waterCountLabelEl.textContent = `${count} / 8`;
     waterSubtitleEl.textContent = count >= 8
-      ? 'Daily hydration goal met! (+10 XP earned)'
-      : `Tap a glass as you hydrate (${Math.max(0, 8 - count)} left · +10 XP at 8/8)`;
+      ? 'Daily hydration goal met.'
+      : `Tap a glass as you hydrate (${Math.max(0, 8 - count)} remaining)`;
 
     waterGlassesRowEl.innerHTML = '';
     for (let i = 1; i <= 8; i += 1) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `water-glass-btn${i <= count ? ' filled' : ''}`;
-      btn.textContent = '💧';
+      btn.innerHTML = getUiIconSvg('drop');
       btn.title = `Set hydration to ${i}/8 glasses`;
       btn.setAttribute('aria-label', `${i} of 8 water glasses`);
       btn.addEventListener('click', () => {
@@ -2272,21 +2344,21 @@ if (typeof document !== 'undefined') {
       btn.classList.toggle('active', btn.dataset.profileMode === (isMen ? 'men' : 'women'));
     });
 
-    pillarPcodEmojiEl.textContent = isMen ? '💪' : '🧘‍♀️';
+    pillarPcodEmojiEl.innerHTML = getUiIconSvg(isMen ? 'dumbbell' : 'activity', 'cover-icon');
     pillarPcodTitleEl.textContent = isMen ? 'Fitness & Stamina' : 'PCOD & PCOS';
     pillarPcodSubEl.textContent = isMen ? '5 strength & cardio steps' : '5 gentle hormone steps';
 
-    pillarHairEmojiEl.textContent = isMen ? '🧔' : '💆‍♀️';
+    pillarHairEmojiEl.innerHTML = getUiIconSvg('hair', 'cover-icon');
     pillarHairTitleEl.textContent = isMen ? 'Beard & Hair Care' : 'Long Hair';
     pillarHairSubEl.textContent = isMen ? 'Scalp, beard line & protein' : 'Methi, oil & anti-hairfall';
 
-    pillarStyleEmojiEl.textContent = isMen ? '👔' : '👗';
+    pillarStyleEmojiEl.innerHTML = getUiIconSvg('shirt', 'cover-icon');
     pillarStyleTitleEl.textContent = isMen ? 'Men’s Style' : 'Dressing Sense';
     pillarStyleSubEl.textContent = isMen ? 'Clean fit & 3-color rule' : '3-color & fit formulas';
 
-    tabWellnessPcodEl.textContent = isMen ? '💪 Fitness & Stamina' : '🧘‍♀️ PCOD Workout';
-    tabWellnessHairEl.textContent = isMen ? '🧔 Beard & Hair' : '💆‍♀️ Long Hair';
-    tabWellnessStyleEl.textContent = isMen ? '👔 Men’s Style' : '👗 Dressing Sense';
+    tabWellnessPcodEl.textContent = isMen ? 'Fitness & Stamina' : 'PCOD Workout';
+    tabWellnessHairEl.textContent = isMen ? 'Beard & Hair' : 'Long Hair';
+    tabWellnessStyleEl.textContent = isMen ? 'Men’s Style' : 'Dressing Sense';
 
     pcodWorkoutTagEl.textContent = isMen ? 'Strength, Core & Stamina Routine' : 'Low-Cortisol Guided Routine';
     pcodDisclaimerEl.textContent = isMen
@@ -2296,7 +2368,7 @@ if (typeof document !== 'undefined') {
       ? 'Clean scalp, post-sweat rinse, neat beard line, and daily protein help keep hair & grooming sharp.'
       : 'Consistency + protein/iron nutrition + gentle detangling work together to reduce hair fall over time.';
 
-    cycleCardTagEl.textContent = isMen ? '⚡ Daily Energy & Mood Check-in' : '🌸 Private Wellness Check-in';
+    cycleCardTagEl.textContent = isMen ? 'Daily Energy & Mood Check-in' : 'Private Wellness Check-in';
     cycleCardHeadingEl.textContent = isMen ? 'Energy & Mood Check-in' : 'PCOD Cycle & Mood Log';
     cycleCardSubEl.textContent = isMen
       ? 'Track daily energy, mood, sleep, and workout recovery privately on your device.'
@@ -2492,24 +2564,24 @@ if (typeof document !== 'undefined') {
 
   function renderHomeActivityAlarmCard() {
     const alarmsOn = state.activityAlarmsEnabled !== false;
-    const toggleText = alarmsOn ? '🔔 Alarms ON' : '🔕 Alarms OFF';
-    homeAlarmStatusPillEl.textContent = alarmsOn ? '🔔 Activity Alarms ON' : '🔕 Activity Alarms OFF';
+    const toggleText = alarmsOn ? 'Alarms ON' : 'Alarms OFF';
+    homeAlarmStatusPillEl.textContent = alarmsOn ? 'Activity Alarms ON' : 'Activity Alarms OFF';
     homeAlarmStatusPillEl.className = `pill-tag ${alarmsOn ? 'pill-sage' : 'pill-neutral'}`;
     homeAlarmToggleBtn.textContent = toggleText;
-    scheduleAlarmToggleBtn.textContent = alarmsOn ? '🔔 Activity Alarms: ON' : '🔕 Activity Alarms: OFF';
+    scheduleAlarmToggleBtn.textContent = alarmsOn ? 'Activity Alarms: ON' : 'Activity Alarms: OFF';
 
     const merged = getMergedSchedule(getModeContent().scheduleSlots, state.customSchedule);
     const nextSlot = getNextUpcomingActivity(state, merged, new Date());
     if (!nextSlot) {
-      homeNextActivityTitleEl.textContent = 'All Scheduled Routines Done ✓';
-      homeNextActivityMetaEl.textContent = 'Great discipline today — every routine slot is checked off!';
+      homeNextActivityTitleEl.textContent = 'All Scheduled Routines Done';
+      homeNextActivityMetaEl.textContent = 'Every routine block for today is checked off.';
       homeQuickDoneBtn.disabled = true;
       homeQuickTimerBtn.disabled = true;
       return;
     }
 
     homeNextActivityTitleEl.textContent = `${nextSlot.time} · ${nextSlot.title}`;
-    homeNextActivityMetaEl.textContent = `${nextSlot.tag} — Tap ✓ Done anytime, or let the alarm ring at ${nextSlot.time}.`;
+    homeNextActivityMetaEl.textContent = `${nextSlot.tag} — Mark done anytime, or confirm when the ${nextSlot.time} alarm rings.`;
     homeQuickDoneBtn.disabled = false;
     homeQuickTimerBtn.disabled = false;
   }
@@ -2670,7 +2742,7 @@ if (typeof document !== 'undefined') {
     state = res.state;
     saveState();
     renderAll();
-    showToast(res.xpEarned > 0 ? `Reflection saved! +${res.xpEarned} XP` : 'Reflection updated.');
+    showToast(res.xpEarned > 0 ? 'Reflection saved for today.' : 'Reflection updated.');
   });
 
   function stopPcodTimer() {
@@ -2819,8 +2891,8 @@ if (typeof document !== 'undefined') {
       state = markDiaryReminderFired(state, entry.id);
       playCompletionChime();
       showToast(isLocked
-        ? '⏰ Diary reminder due (unlock My Diary to view)'
-        : `⏰ Diary Reminder: ${entry.text}`);
+        ? 'Diary reminder due (unlock My Diary to view)'
+        : `Diary Reminder: ${entry.text}`);
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
           new Notification('FocusQuest Diary Reminder', {
@@ -2854,9 +2926,9 @@ if (typeof document !== 'undefined') {
     diaryLockBtn.classList.toggle('hidden', isLocked);
     diaryPinManageBtn.classList.toggle('hidden', !hasPin || isLocked);
     if (!hasPin) {
-      diaryLockBtn.textContent = '🔓 Set 4-Digit PIN';
+      diaryLockBtn.textContent = 'Set 4-Digit PIN';
     } else if (!isLocked) {
-      diaryLockBtn.textContent = '🔒 Lock Diary';
+      diaryLockBtn.textContent = 'Lock Diary';
     }
 
     if (isLocked) return;
@@ -2880,9 +2952,9 @@ if (typeof document !== 'undefined') {
     }
 
     const typeMeta = {
-      thought: { label: '✨ Thought', cls: 'type-thought' },
-      note: { label: '📝 Quick Note', cls: 'type-note' },
-      task: { label: '☑ Task', cls: 'type-task' }
+      thought: { label: 'Thought', cls: 'type-thought' },
+      note: { label: 'Quick Note', cls: 'type-note' },
+      task: { label: 'Task', cls: 'type-task' }
     };
 
     grouped.forEach((group) => {
@@ -2908,7 +2980,7 @@ if (typeof document !== 'undefined') {
         if (entry.reminderAt) {
           const remBadge = document.createElement('span');
           remBadge.className = `pill-tag ${entry.reminderFired ? 'pill-neutral' : 'pill-gold'}`;
-          remBadge.textContent = `⏰ ${entry.reminderAt.replace('T', ' ')}${entry.reminderFired ? ' (Done)' : ''}`;
+          remBadge.textContent = `Reminder: ${entry.reminderAt.replace('T', ' ')}${entry.reminderFired ? ' (Done)' : ''}`;
           badges.appendChild(remBadge);
         }
 
@@ -2954,10 +3026,9 @@ if (typeof document !== 'undefined') {
         delBtn.type = 'button';
         delBtn.className = 'mini-action-btn';
         delBtn.textContent = '×';
+        delBtn.setAttribute('aria-label', 'Delete diary entry');
         delBtn.addEventListener('click', () => {
-          state = deleteDiaryEntry(state, entry.id);
-          saveState();
-          renderDiary();
+          deleteWithUndo('Diary entry deleted', deleteDiaryEntry(state, entry.id));
         });
         actions.appendChild(delBtn);
 
@@ -3006,7 +3077,11 @@ if (typeof document !== 'undefined') {
       text: diaryInputEl.value,
       reminderAt: reminderVal
     });
-    if (!res.added) return;
+    if (!res.added) {
+      showToast('Write a thought, note, or task before saving.');
+      diaryInputEl.focus();
+      return;
+    }
     state = res.state;
     saveState();
     diaryInputEl.value = '';
@@ -3185,7 +3260,7 @@ if (typeof document !== 'undefined') {
     showToast('Diary PIN removed.');
   });
 
-  diaryUnlockFormEl.addEventListener('submit', (e) => {
+    diaryUnlockFormEl.addEventListener('submit', (e) => {
     e.preventDefault();
     if (verifyDiaryPin(state, diaryUnlockInputEl.value)) {
       diaryUnlocked = true;
@@ -3198,6 +3273,29 @@ if (typeof document !== 'undefined') {
       diaryUnlockErrorEl.classList.remove('hidden');
       diaryUnlockInputEl.select();
     }
+  });
+
+  let confirmDiaryPinResetPending = false;
+  let confirmDiaryPinResetTimer = null;
+  diaryForgotResetBtn.addEventListener('click', () => {
+    if (!confirmDiaryPinResetPending) {
+      confirmDiaryPinResetPending = true;
+      diaryForgotResetBtn.textContent = 'Tap again to clear Diary & PIN';
+      clearTimeout(confirmDiaryPinResetTimer);
+      confirmDiaryPinResetTimer = setTimeout(() => {
+        confirmDiaryPinResetPending = false;
+        diaryForgotResetBtn.textContent = 'Forgot PIN? Reset PIN & Lock';
+      }, 4000);
+      return;
+    }
+    clearTimeout(confirmDiaryPinResetTimer);
+    confirmDiaryPinResetPending = false;
+    diaryForgotResetBtn.textContent = 'Forgot PIN? Reset PIN & Lock';
+    state = removeDiaryPinInState({ ...state, diaryEntries: [] });
+    diaryUnlocked = true;
+    saveState();
+    renderDiary();
+    showToast('Diary entries and PIN reset.');
   });
 
   // Custom Schedule Time Block Handlers
@@ -3220,7 +3318,10 @@ if (typeof document !== 'undefined') {
       tag: scheduleTagInputEl.value || 'Custom Routine',
       detail: scheduleDetailInputEl.value
     });
-    if (!res.added) return;
+    if (!res.added) {
+      showToast('Enter both a time and a title for this block.');
+      return;
+    }
     state = res.state;
     saveState();
     scheduleTimeInputEl.value = '';
@@ -3257,14 +3358,27 @@ if (typeof document !== 'undefined') {
 
       const card = document.createElement('article');
       card.className = `guide-card${doneToday ? ' is-now' : ''}`;
-      card.innerHTML = `
-        <div class="row-between">
-          <span class="pill-tag pill-sage">${totalVisits} visit${totalVisits === 1 ? '' : 's'} · Goal ${item.targetPerWeek}/wk</span>
-          <span class="muted-xs">${perVisit}</span>
-        </div>
-        <h4>${item.title}</h4>
-        <p class="card-sub">${missed.length > 0 ? `Last blocker: "${missed[0].reason}" (${missed[0].date})` : 'Stay steady—every visit lowers your cost per session & builds pride.'}</p>
-      `;
+
+      const topRow = document.createElement('div');
+      topRow.className = 'row-between';
+      const visitTag = document.createElement('span');
+      visitTag.className = 'pill-tag pill-sage';
+      visitTag.textContent = `${totalVisits} visit${totalVisits === 1 ? '' : 's'} · Goal ${item.targetPerWeek}/wk`;
+      const costSpan = document.createElement('span');
+      costSpan.className = 'muted-xs';
+      costSpan.textContent = perVisit;
+      topRow.append(visitTag, costSpan);
+
+      const h4 = document.createElement('h4');
+      h4.textContent = item.title;
+
+      const subP = document.createElement('p');
+      subP.className = 'card-sub';
+      subP.textContent = missed.length > 0
+        ? `Last note: "${missed[0].reason}" (${missed[0].date})`
+        : 'Steady sessions lower your cost per visit over time.';
+
+      card.append(topRow, h4, subP);
 
       const foot = document.createElement('div');
       foot.className = 'inline-actions wrap-row';
@@ -3272,7 +3386,7 @@ if (typeof document !== 'undefined') {
       const visitBtn = document.createElement('button');
       visitBtn.type = 'button';
       visitBtn.className = doneToday ? 'btn-dark btn-sm' : 'btn-soft btn-sm';
-      visitBtn.textContent = doneToday ? '✓ Checked In Today' : '✓ Went Today (+20 XP)';
+      visitBtn.textContent = doneToday ? 'Checked In Today' : 'Went Today (+20 XP)';
       visitBtn.disabled = doneToday;
       visitBtn.addEventListener('click', () => {
         const res = logCommitmentVisit(state, item.id, today);
@@ -3280,36 +3394,51 @@ if (typeof document !== 'undefined') {
           state = res.state;
           saveState();
           renderAll();
-          showToast(`Great discipline! +${res.xpEarned} XP`);
+          showToast(`Checked in! +${res.xpEarned} XP`);
         }
+      });
+
+      const inlineMissForm = document.createElement('form');
+      inlineMissForm.className = 'subtask-add-row hidden';
+      const missInput = document.createElement('input');
+      missInput.type = 'text';
+      missInput.maxLength = 80;
+      missInput.placeholder = 'What got in the way? (e.g., Tired, Busy)';
+      missInput.setAttribute('aria-label', 'Reason missed');
+      const missSaveBtn = document.createElement('button');
+      missSaveBtn.type = 'submit';
+      missSaveBtn.className = 'btn-dark btn-sm';
+      missSaveBtn.textContent = 'Save & Reset';
+      inlineMissForm.append(missInput, missSaveBtn);
+      inlineMissForm.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        state = logCommitmentMissed(state, item.id, missInput.value || 'Busy schedule', today).state;
+        saveState();
+        renderAll();
+        openWellnessTab('pcod');
+        showToast('Logged—try a short 10-minute reset here.');
       });
 
       const missBtn = document.createElement('button');
       missBtn.type = 'button';
       missBtn.className = 'btn-soft btn-sm';
-      missBtn.textContent = 'Missed → 10m Comeback';
+      missBtn.textContent = 'Missed → 10m Reset';
       missBtn.addEventListener('click', () => {
-        const reason = window.prompt('What stopped you today? (e.g., Tired, Busy, Low mood)', 'Busy schedule');
-        if (reason === null) return;
-        state = logCommitmentMissed(state, item.id, reason, today).state;
-        saveState();
-        renderAll();
-        openWellnessTab('pcod');
-        showToast('Logged honestly—try a 10m gentle comeback right here!');
+        inlineMissForm.classList.toggle('hidden');
+        if (!inlineMissForm.classList.contains('hidden')) missInput.focus();
       });
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'mini-action-btn';
       delBtn.textContent = '×';
+      delBtn.setAttribute('aria-label', `Delete "${item.title}"`);
       delBtn.addEventListener('click', () => {
-        state = deleteCommitment(state, item.id);
-        saveState();
-        renderAll();
+        deleteWithUndo(`Deleted "${item.title}"`, deleteCommitment(state, item.id));
       });
 
       foot.append(visitBtn, missBtn, delBtn);
-      card.appendChild(foot);
+      card.append(foot, inlineMissForm);
       commitmentsListEl.appendChild(card);
     });
   }
@@ -3321,7 +3450,11 @@ if (typeof document !== 'undefined') {
       cost: commitmentCostInputEl.value,
       targetPerWeek: commitmentTargetSelectEl.value
     });
-    if (!res.added) return;
+    if (!res.added) {
+      showToast('Enter a goal or membership title first.');
+      commitmentTitleInputEl.focus();
+      return;
+    }
     state = res.state;
     saveState();
     commitmentTitleInputEl.value = '';
@@ -3636,7 +3769,7 @@ if (typeof document !== 'undefined') {
       if (spiritualTimerSeconds <= 0) {
         stopSpiritualTimer();
         playCompletionChime();
-        showToast('🙏 Peaceful pause complete.');
+        showToast('Quiet pause complete.');
       }
     }, 1000);
   });
@@ -3653,7 +3786,7 @@ if (typeof document !== 'undefined') {
     saveState();
     renderAll();
     closeSpiritualModal();
-    showToast(`🙏 Remembered God (+${res.xpEarned} XP · ${res.pausesToday} today)`);
+    showToast(`Saved quiet pause (${res.pausesToday} today).`);
   });
 
   document.querySelectorAll('.sprint-presets .preset-btn').forEach((btn) => {
@@ -4056,13 +4189,46 @@ if (typeof document !== 'undefined') {
     reader.readAsText(file);
   });
 
+  let confirmFullResetPending = false;
+  let confirmFullResetTimer = null;
   resetStateBtn.addEventListener('click', () => {
-    if (!window.confirm('Reset all tasks, habits, reflections, XP, and analytics?')) return;
+    if (!confirmFullResetPending) {
+      confirmFullResetPending = true;
+      resetStateBtn.textContent = 'Tap again to confirm';
+      clearTimeout(confirmFullResetTimer);
+      confirmFullResetTimer = setTimeout(() => {
+        confirmFullResetPending = false;
+        resetStateBtn.textContent = 'Reset';
+      }, 4000);
+      return;
+    }
+    clearTimeout(confirmFullResetTimer);
+    confirmFullResetPending = false;
+    resetStateBtn.textContent = 'Reset';
+    stopActivityTimer();
+    closeActivityAlarmModal();
     state = createInitialState();
     diaryUnlocked = true;
     saveState();
     renderAll();
-    showToast('All data reset.');
+    showToast('All local data reset.');
+  });
+
+  // Unified Escape Key Modal Close
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!quickAddModalEl.classList.contains('hidden')) {
+      quickAddModalEl.classList.add('hidden');
+      fabQuickAddBtn.focus();
+    } else if (!editModalEl.classList.contains('hidden')) {
+      closeEditModal();
+    } else if (!diaryEditModalEl.classList.contains('hidden')) {
+      closeDiaryEditModal();
+    } else if (!diaryPinModalEl.classList.contains('hidden')) {
+      closeDiaryPinModal();
+    } else if (!spiritualModalEl.classList.contains('hidden')) {
+      closeSpiritualModal();
+    }
   });
 
   // ==========================================================================
