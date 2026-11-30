@@ -94,7 +94,12 @@ function createInitialState() {
     habitCompletions: {},
     wellnessCompletions: {},
     scheduleCompletions: {},
+    scheduleCompletedTimes: {},
+    scheduleRewarded: {},
     customSchedule: [],
+    activityAlarmsEnabled: true,
+    alarmTriggeredLog: {},
+    alarmSnoozes: {},
     reflections: {},
     diaryEntries: [],
     diaryPinHash: null,
@@ -122,7 +127,8 @@ function addTaskToState(
   requestedBucket = 'top3',
   id = `${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
   durationMins = 25,
-  today = getLocalDateString()
+  today = getLocalDateString(),
+  alarmTime = null
 ) {
   const text = String(rawText || '').trim();
   if (!text) {
@@ -133,12 +139,14 @@ function addTaskToState(
   const fallbackToBacklog = requestedBucket === 'top3' && top3Count >= TOP3_LIMIT;
   const bucket = fallbackToBacklog ? 'backlog' : requestedBucket;
   const safeDuration = Math.max(5, Math.min(180, Number(durationMins) || 25));
+  const cleanAlarm = alarmTime && /^\d{2}:\d{2}$/.test(String(alarmTime).trim()) ? String(alarmTime).trim() : null;
 
   const newTask = {
     id,
     text,
     bucket,
     durationMins: safeDuration,
+    alarmTime: cleanAlarm,
     completed: false,
     xpAwarded: false,
     createdAt: Date.now(),
@@ -647,6 +655,202 @@ function getMergedSchedule(defaultSchedule, customSchedule) {
   );
 }
 
+function parseActivityMinutesFromTag(tagStr, fallback = 20) {
+  const text = String(tagStr || '');
+  const hourMin = text.match(/(\d+)\s*h\s*(?:(\d+)\s*m)?/i);
+  if (hourMin) {
+    const total = Number(hourMin[1]) * 60 + Number(hourMin[2] || 0);
+    return Math.max(1, Math.min(180, total));
+  }
+  const minMatch = text.match(/(\d+)\s*m(?:in)?\b/i);
+  if (minMatch) {
+    return Math.max(1, Math.min(180, Number(minMatch[1])));
+  }
+  return Math.max(1, Math.min(180, Number(fallback) || 20));
+}
+
+function formatTime24To12(timeStr) {
+  const match = String(timeStr || '').trim().match(/^(\d{2}):(\d{2})$/);
+  if (!match) return String(timeStr || '');
+  const h24 = Number(match[1]);
+  const mins = match[2];
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 || 12;
+  return `${h12}:${mins} ${period}`;
+}
+
+function getDueActivityAlarms(state, mergedSchedule, nowDate = new Date()) {
+  if (state.activityAlarmsEnabled === false) return [];
+  const today = getLocalDateString(nowDate);
+  const nowMinutes = nowDate.getHours() * 60 + nowDate.getMinutes();
+  const doneSlots = (state.scheduleCompletions && state.scheduleCompletions[today]) || [];
+  const triggeredToday = (state.alarmTriggeredLog && state.alarmTriggeredLog[today]) || [];
+  const snoozes = state.alarmSnoozes || {};
+  const due = [];
+  const seenKeys = new Set();
+
+  Object.entries(snoozes).forEach(([key, snooze]) => {
+    if (!snooze || snooze.date !== today) return;
+    if (snooze.targetMinutes <= nowMinutes) {
+      if (snooze.kind === 'schedule' && doneSlots.includes(snooze.id)) return;
+      if (snooze.kind === 'task' && (state.tasks || []).some((t) => t.id === snooze.id && t.completed)) return;
+      seenKeys.add(key);
+      due.push({
+        key,
+        kind: snooze.kind,
+        id: snooze.id,
+        title: snooze.title,
+        timeLabel: snooze.timeLabel || 'Snoozed',
+        detail: snooze.detail || 'Snoozed activity alarm — ready to mark done?'
+      });
+    }
+  });
+
+  (mergedSchedule || []).forEach((slot) => {
+    const key = `sch:${slot.id}`;
+    if (seenKeys.has(key) || doneSlots.includes(slot.id) || triggeredToday.includes(key)) return;
+    const slotMins = parseTimeLabelToMinutes(slot.time);
+    if (slotMins < 1440 && slotMins <= nowMinutes && nowMinutes - slotMins <= 5) {
+      seenKeys.add(key);
+      due.push({
+        key,
+        kind: 'schedule',
+        id: slot.id,
+        title: slot.title,
+        timeLabel: slot.time,
+        detail: slot.detail || slot.tag || 'Scheduled daily routine'
+      });
+    }
+  });
+
+  (state.tasks || []).forEach((task) => {
+    if (task.completed || !task.alarmTime) return;
+    const key = `task:${task.id}`;
+    if (seenKeys.has(key) || triggeredToday.includes(key)) return;
+    const taskMins = parseTimeLabelToMinutes(task.alarmTime);
+    if (taskMins < 1440 && taskMins <= nowMinutes && nowMinutes - taskMins <= 5) {
+      seenKeys.add(key);
+      due.push({
+        key,
+        kind: 'task',
+        id: task.id,
+        title: task.text,
+        timeLabel: formatTime24To12(task.alarmTime),
+        detail: `${task.bucket === 'top3' ? 'Top 3 Priority' : 'Backlog Task'} · ${task.durationMins || 25}m`
+      });
+    }
+  });
+
+  return due;
+}
+
+function markActivityAlarmHandled(state, alarmKey, today = getLocalDateString()) {
+  const prevLog = (state.alarmTriggeredLog && state.alarmTriggeredLog[today]) || [];
+  const nextLog = prevLog.includes(alarmKey) ? prevLog : [...prevLog, alarmKey];
+  const nextSnoozes = { ...(state.alarmSnoozes || {}) };
+  delete nextSnoozes[alarmKey];
+  return {
+    ...state,
+    alarmTriggeredLog: { ...(state.alarmTriggeredLog || {}), [today]: nextLog },
+    alarmSnoozes: nextSnoozes
+  };
+}
+
+function snoozeActivityAlarm(state, alarmItem, snoozeMins = 10, nowDate = new Date()) {
+  if (!alarmItem || !alarmItem.key) return state;
+  const today = getLocalDateString(nowDate);
+  const handled = markActivityAlarmHandled(state, alarmItem.key, today);
+  const targetMinutes = nowDate.getHours() * 60 + nowDate.getMinutes() + Math.max(1, Number(snoozeMins) || 10);
+  return {
+    ...handled,
+    alarmSnoozes: {
+      ...(handled.alarmSnoozes || {}),
+      [alarmItem.key]: {
+        kind: alarmItem.kind,
+        id: alarmItem.id,
+        title: alarmItem.title,
+        timeLabel: alarmItem.timeLabel,
+        detail: alarmItem.detail,
+        date: today,
+        targetMinutes
+      }
+    }
+  };
+}
+
+function confirmActivityAlarmDone(state, { key, kind = 'schedule', id, date = getLocalDateString(), timeLabel = '' }) {
+  let nextState = key ? markActivityAlarmHandled(state, key, date) : state;
+  let ticked = false;
+  let xpEarned = 0;
+
+  if (kind === 'schedule') {
+    const completionsMap = nextState.scheduleCompletions || {};
+    const dayList = Array.isArray(completionsMap[date]) ? [...completionsMap[date]] : [];
+    const timesMap = nextState.scheduleCompletedTimes || {};
+    const dayTimes = { ...(timesMap[date] || {}) };
+    const rewardedMap = nextState.scheduleRewarded || {};
+    const dayRewarded = Array.isArray(rewardedMap[date]) ? [...rewardedMap[date]] : [];
+
+    if (!dayList.includes(id)) {
+      dayList.push(id);
+      ticked = true;
+    }
+    if (timeLabel) {
+      dayTimes[id] = timeLabel;
+    }
+
+    if (ticked && !dayRewarded.includes(id)) {
+      dayRewarded.push(id);
+      xpEarned = 10;
+    }
+
+    const dayLog = getDayLog(nextState, date);
+    const streakUpdate = xpEarned > 0
+      ? computeNextStreak(nextState.lastActiveDate, nextState.streak, date)
+      : { streak: nextState.streak, lastActiveDate: nextState.lastActiveDate };
+
+    nextState = {
+      ...nextState,
+      scheduleCompletions: { ...completionsMap, [date]: dayList },
+      scheduleCompletedTimes: { ...timesMap, [date]: dayTimes },
+      scheduleRewarded: { ...rewardedMap, [date]: dayRewarded },
+      xp: nextState.xp + xpEarned,
+      streak: streakUpdate.streak,
+      lastActiveDate: streakUpdate.lastActiveDate,
+      dailyLog: xpEarned > 0
+        ? { ...(nextState.dailyLog || {}), [date]: { ...dayLog, tasksDone: dayLog.tasksDone + 1 } }
+        : (nextState.dailyLog || {})
+    };
+  } else if (kind === 'task') {
+    const existing = (nextState.tasks || []).find((t) => t.id === id);
+    if (existing && !existing.completed) {
+      const toggleRes = toggleTaskInState(nextState, id, date);
+      nextState = toggleRes.state;
+      xpEarned = toggleRes.xpEarned;
+      ticked = true;
+    }
+    if (timeLabel) {
+      nextState = {
+        ...nextState,
+        tasks: (nextState.tasks || []).map((t) => (t.id === id ? { ...t, completedTime: timeLabel } : t))
+      };
+    }
+  }
+
+  return { state: nextState, ticked, xpEarned };
+}
+
+function getNextUpcomingActivity(state, mergedSchedule, nowDate = new Date()) {
+  const today = getLocalDateString(nowDate);
+  const nowMinutes = nowDate.getHours() * 60 + nowDate.getMinutes();
+  const doneSlots = (state.scheduleCompletions && state.scheduleCompletions[today]) || [];
+  const pendingSlots = (mergedSchedule || []).filter((s) => !doneSlots.includes(s.id));
+  if (pendingSlots.length === 0) return null;
+
+  const upcoming = pendingSlots.find((s) => parseTimeLabelToMinutes(s.time) >= nowMinutes - 15);
+  return upcoming || pendingSlots[pendingSlots.length - 1];
+}
+
 function deleteDiaryEntry(state, entryId) {
   return {
     ...state,
@@ -960,6 +1164,10 @@ if (typeof document !== 'undefined') {
   let editingDiaryId = null;
   let diaryUnlocked = !state.diaryPinHash;
   let selectedCycleMood = 'Calm';
+  let activeActivityTimer = null; // { kind, id, title, timeLabel, detail, secondsLeft, paused, interval }
+  let activeAlarmItem = null;
+  let alarmRingInterval = null;
+  let activityAlarmLoopInterval = null;
 
   // DOM References
   const toastEl = document.getElementById('toast');
@@ -1056,6 +1264,7 @@ if (typeof document !== 'undefined') {
   const taskFormEl = document.getElementById('task-form');
   const taskInputEl = document.getElementById('task-input');
   const taskDurationEl = document.getElementById('task-duration');
+  const taskAlarmInputEl = document.getElementById('task-alarm-input');
   const taskBucketEl = document.getElementById('task-bucket');
   const top3SlotsLabelEl = document.getElementById('top3-slots-label');
   const tasksTop3MetaEl = document.getElementById('tasks-top3-meta');
@@ -1194,6 +1403,30 @@ if (typeof document !== 'undefined') {
   const scheduleDetailInputEl = document.getElementById('schedule-detail-input');
   const scheduleAddCancelBtn = document.getElementById('schedule-add-cancel-btn');
 
+  // Activity Alarm, Timer & Quick-Tick DOM
+  const homeAlarmStatusPillEl = document.getElementById('home-alarm-status-pill');
+  const homeNextActivityTitleEl = document.getElementById('home-next-activity-title');
+  const homeNextActivityMetaEl = document.getElementById('home-next-activity-meta');
+  const homeQuickDoneBtn = document.getElementById('home-quick-done-btn');
+  const homeQuickTimerBtn = document.getElementById('home-quick-timer-btn');
+  const homeAlarmToggleBtn = document.getElementById('home-alarm-toggle-btn');
+  const homeTestAlarmBtn = document.getElementById('home-test-alarm-btn');
+  const scheduleAlarmToggleBtn = document.getElementById('schedule-alarm-toggle-btn');
+  const scheduleTestAlarmBtn = document.getElementById('schedule-test-alarm-btn');
+  const activityTimerBannerEl = document.getElementById('activity-timer-banner');
+  const activityTimerTitleEl = document.getElementById('activity-timer-title');
+  const activityTimerClockEl = document.getElementById('activity-timer-clock');
+  const activityTimerPauseBtn = document.getElementById('activity-timer-pause-btn');
+  const activityTimerDoneBtn = document.getElementById('activity-timer-done-btn');
+  const activityTimerStopBtn = document.getElementById('activity-timer-stop-btn');
+  const activityAlarmModalEl = document.getElementById('activity-alarm-modal');
+  const alarmModalTimeEl = document.getElementById('alarm-modal-time');
+  const alarmModalTitleEl = document.getElementById('alarm-modal-title');
+  const alarmModalDetailEl = document.getElementById('alarm-modal-detail');
+  const alarmDismissBtn = document.getElementById('alarm-dismiss-btn');
+  const alarmSnoozeBtn = document.getElementById('alarm-snooze-btn');
+  const alarmConfirmDoneBtn = document.getElementById('alarm-confirm-done-btn');
+
   const diaryEditModalEl = document.getElementById('diary-edit-modal');
   const diaryEditFormEl = document.getElementById('diary-edit-form');
   const diaryEditTypeEl = document.getElementById('diary-edit-type');
@@ -1238,7 +1471,12 @@ if (typeof document !== 'undefined') {
         habitCompletions: parsed.habitCompletions && typeof parsed.habitCompletions === 'object' ? parsed.habitCompletions : {},
         wellnessCompletions: parsed.wellnessCompletions && typeof parsed.wellnessCompletions === 'object' ? parsed.wellnessCompletions : {},
         scheduleCompletions: parsed.scheduleCompletions && typeof parsed.scheduleCompletions === 'object' ? parsed.scheduleCompletions : {},
+        scheduleCompletedTimes: parsed.scheduleCompletedTimes && typeof parsed.scheduleCompletedTimes === 'object' ? parsed.scheduleCompletedTimes : {},
+        scheduleRewarded: parsed.scheduleRewarded && typeof parsed.scheduleRewarded === 'object' ? parsed.scheduleRewarded : {},
         customSchedule: Array.isArray(parsed.customSchedule) ? parsed.customSchedule : [],
+        activityAlarmsEnabled: parsed.activityAlarmsEnabled !== false,
+        alarmTriggeredLog: parsed.alarmTriggeredLog && typeof parsed.alarmTriggeredLog === 'object' ? parsed.alarmTriggeredLog : {},
+        alarmSnoozes: parsed.alarmSnoozes && typeof parsed.alarmSnoozes === 'object' ? parsed.alarmSnoozes : {},
         reflections: parsed.reflections && typeof parsed.reflections === 'object' ? parsed.reflections : {},
         diaryEntries: Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : [],
         diaryPinHash: typeof parsed.diaryPinHash === 'string' && parsed.diaryPinHash ? parsed.diaryPinHash : null,
@@ -1384,7 +1622,9 @@ if (typeof document !== 'undefined') {
     meta.className = 'check-meta';
     const subCount = Array.isArray(task.subtasks) ? task.subtasks.length : 0;
     const subDone = subCount > 0 ? task.subtasks.filter((s) => s.done).length : 0;
-    meta.textContent = `${task.bucket === 'top3' ? 'Top 3' : 'Backlog'} · ${task.durationMins || 25}m${subCount > 0 ? ` · ${subDone}/${subCount} steps` : ''}`;
+    const alarmLabel = task.alarmTime ? ` · ⏰ ${formatTime24To12(task.alarmTime)}` : '';
+    const doneLabel = task.completed && task.completedTime ? ` · ✓ ${task.completedTime}` : '';
+    meta.textContent = `${task.bucket === 'top3' ? 'Top 3' : 'Backlog'} · ${task.durationMins || 25}m${alarmLabel}${doneLabel}${subCount > 0 ? ` · ${subDone}/${subCount} steps` : ''}`;
     textWrap.append(title, meta);
 
     if (!compact && Array.isArray(task.subtasks) && task.subtasks.length > 0) {
@@ -1628,11 +1868,14 @@ if (typeof document !== 'undefined') {
     }
 
     const doneSlots = (state.scheduleCompletions && state.scheduleCompletions[selectedScheduleDate]) || [];
+    const doneTimes = (state.scheduleCompletedTimes && state.scheduleCompletedTimes[selectedScheduleDate]) || {};
     const mergedSchedule = getMergedSchedule(getModeContent().scheduleSlots, state.customSchedule);
     scheduleTimelineEl.innerHTML = '';
     mergedSchedule.forEach((slot) => {
       const isDone = doneSlots.includes(slot.id);
+      const doneAtLabel = doneTimes[slot.id] || '';
       const isExpanded = expandedScheduleId === slot.id;
+      const slotMins = parseActivityMinutesFromTag(slot.tag, 20);
 
       const row = document.createElement('div');
       row.className = 'timeline-row';
@@ -1657,13 +1900,19 @@ if (typeof document !== 'undefined') {
       cb.addEventListener('change', () => {
         state = toggleScheduleSlotForDate(state, slot.id, selectedScheduleDate).state;
         saveState();
-        renderSchedule();
+        renderAll();
       });
 
       const info = document.createElement('div');
       info.className = 'check-text-wrap';
       info.style.cursor = 'pointer';
-      info.innerHTML = `<span class="check-title">${slot.title}</span><span class="check-meta">${slot.tag}</span>`;
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'check-title';
+      titleSpan.textContent = slot.title;
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'check-meta';
+      metaSpan.textContent = isDone && doneAtLabel ? `${slot.tag} · ✓ Done at ${doneAtLabel}` : slot.tag;
+      info.append(titleSpan, metaSpan);
       info.addEventListener('click', () => {
         expandedScheduleId = isExpanded ? null : slot.id;
         renderSchedule();
@@ -1673,6 +1922,15 @@ if (typeof document !== 'undefined') {
 
       const rightActions = document.createElement('div');
       rightActions.className = 'inline-actions';
+      if (!isDone) {
+        const timerBtn = document.createElement('button');
+        timerBtn.type = 'button';
+        timerBtn.className = 'mini-action-btn';
+        timerBtn.textContent = `⏱ ${slotMins}m`;
+        timerBtn.title = `Start ${slotMins}m activity timer`;
+        timerBtn.addEventListener('click', () => startActivityTimer(slot));
+        rightActions.appendChild(timerBtn);
+      }
       if (slot.custom) {
         const delSlotBtn = document.createElement('button');
         delSlotBtn.type = 'button';
@@ -2089,6 +2347,159 @@ if (typeof document !== 'undefined') {
     });
   }
 
+  function getCurrentTime12Label() {
+    return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function playAlarmRingTone() {
+    if (!soundEnabled) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      const ctx = new AudioCtx();
+      [659.25, 783.99, 987.77].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const startAt = ctx.currentTime + i * 0.14;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startAt);
+        gain.gain.setValueAtTime(0.11, startAt);
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startAt);
+        osc.stop(startAt + 0.3);
+      });
+    } catch {
+      // ignore blocked audio context before user gesture
+    }
+  }
+
+  function stopAlarmRingLoop() {
+    clearInterval(alarmRingInterval);
+    alarmRingInterval = null;
+  }
+
+  function openActivityAlarmModal(alarmItem, { autoRing = true } = {}) {
+    if (!alarmItem) return;
+    activeAlarmItem = alarmItem;
+    alarmModalTimeEl.textContent = alarmItem.timeLabel || getCurrentTime12Label();
+    alarmModalTitleEl.textContent = `Done with "${alarmItem.title}"?`;
+    alarmModalDetailEl.textContent = alarmItem.detail || 'Confirm only if you have completed this work.';
+    activityAlarmModalEl.classList.remove('hidden');
+
+    stopAlarmRingLoop();
+    if (autoRing) {
+      playAlarmRingTone();
+      alarmRingInterval = setInterval(playAlarmRingTone, 2400);
+    }
+
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try {
+        new Notification(`FocusQuest Alarm (${alarmItem.timeLabel})`, {
+          body: `Did you finish "${alarmItem.title}"? Tap Yes, Done in the app to tick ✓.`
+        });
+      } catch {
+        // ignore notification error
+      }
+    }
+  }
+
+  function closeActivityAlarmModal() {
+    stopAlarmRingLoop();
+    activeAlarmItem = null;
+    activityAlarmModalEl.classList.add('hidden');
+  }
+
+  function renderActivityTimerBanner() {
+    if (!activeActivityTimer) {
+      activityTimerBannerEl.classList.add('hidden');
+      return;
+    }
+    activityTimerBannerEl.classList.remove('hidden');
+    activityTimerTitleEl.textContent = `${activeActivityTimer.timeLabel} · ${activeActivityTimer.title}`;
+    activityTimerClockEl.textContent = formatClock(activeActivityTimer.secondsLeft);
+    activityTimerPauseBtn.textContent = activeActivityTimer.paused ? 'Resume' : 'Pause';
+  }
+
+  function stopActivityTimer() {
+    if (activeActivityTimer && activeActivityTimer.interval) {
+      clearInterval(activeActivityTimer.interval);
+    }
+    activeActivityTimer = null;
+    renderActivityTimerBanner();
+  }
+
+  function tickActivityTimer() {
+    if (!activeActivityTimer || activeActivityTimer.paused) return;
+    activeActivityTimer.secondsLeft -= 1;
+    activityTimerClockEl.textContent = formatClock(activeActivityTimer.secondsLeft);
+    if (activeActivityTimer.secondsLeft <= 0) {
+      const finished = activeActivityTimer;
+      stopActivityTimer();
+      openActivityAlarmModal({
+        key: `sch:${finished.id}`,
+        kind: 'schedule',
+        id: finished.id,
+        title: finished.title,
+        timeLabel: finished.timeLabel,
+        detail: `Activity timer finished (${finished.detail}). Confirm if you finished!`
+      });
+    }
+  }
+
+  function startActivityTimer(slot) {
+    if (!slot) return;
+    stopActivityTimer();
+    const mins = parseActivityMinutesFromTag(slot.tag, 20);
+    activeActivityTimer = {
+      kind: 'schedule',
+      id: slot.id,
+      title: slot.title,
+      timeLabel: slot.time,
+      detail: slot.tag,
+      secondsLeft: mins * 60,
+      paused: false,
+      interval: setInterval(tickActivityTimer, 1000)
+    };
+    navigateToView('schedule');
+    renderActivityTimerBanner();
+    showToast(`Started ${mins}m timer for "${slot.title}"`);
+  }
+
+  function checkDueActivityAlarms() {
+    if (activeAlarmItem) return;
+    const merged = getMergedSchedule(getModeContent().scheduleSlots, state.customSchedule);
+    const due = getDueActivityAlarms(state, merged, new Date());
+    if (due.length > 0) {
+      openActivityAlarmModal(due[0]);
+    }
+  }
+
+  function renderHomeActivityAlarmCard() {
+    const alarmsOn = state.activityAlarmsEnabled !== false;
+    const toggleText = alarmsOn ? '🔔 Alarms ON' : '🔕 Alarms OFF';
+    homeAlarmStatusPillEl.textContent = alarmsOn ? '🔔 Activity Alarms ON' : '🔕 Activity Alarms OFF';
+    homeAlarmStatusPillEl.className = `pill-tag ${alarmsOn ? 'pill-sage' : 'pill-neutral'}`;
+    homeAlarmToggleBtn.textContent = toggleText;
+    scheduleAlarmToggleBtn.textContent = alarmsOn ? '🔔 Activity Alarms: ON' : '🔕 Activity Alarms: OFF';
+
+    const merged = getMergedSchedule(getModeContent().scheduleSlots, state.customSchedule);
+    const nextSlot = getNextUpcomingActivity(state, merged, new Date());
+    if (!nextSlot) {
+      homeNextActivityTitleEl.textContent = 'All Scheduled Routines Done ✓';
+      homeNextActivityMetaEl.textContent = 'Great discipline today — every routine slot is checked off!';
+      homeQuickDoneBtn.disabled = true;
+      homeQuickTimerBtn.disabled = true;
+      return;
+    }
+
+    homeNextActivityTitleEl.textContent = `${nextSlot.time} · ${nextSlot.title}`;
+    homeNextActivityMetaEl.textContent = `${nextSlot.tag} — Tap ✓ Done anytime, or let the alarm ring at ${nextSlot.time}.`;
+    homeQuickDoneBtn.disabled = false;
+    homeQuickTimerBtn.disabled = false;
+  }
+
   function renderAll() {
     const today = getLocalDateString();
     const info = calculateLevelInfo(state.xp);
@@ -2134,6 +2545,7 @@ if (typeof document !== 'undefined') {
     renderProfileModeLabels(state.profileMode === 'men');
     renderPillarProgress(today);
     renderWaterCard(today);
+    renderHomeActivityAlarmCard();
     renderHomeHabits(today);
 
     homeTasksCountEl.textContent = `${state.tasks.length} ${state.tasks.length === 1 ? 'task' : 'tasks'}`;
@@ -2276,8 +2688,8 @@ if (typeof document !== 'undefined') {
     pcodStepTimerEl.textContent = formatClock(pcodStepSeconds);
   });
 
-  function handleAddTask(rawText, bucket, durationMins) {
-    const res = addTaskToState(state, rawText, bucket, undefined, durationMins);
+  function handleAddTask(rawText, bucket, durationMins, alarmTime = null) {
+    const res = addTaskToState(state, rawText, bucket, undefined, durationMins, undefined, alarmTime);
     if (!res.added) {
       showToast('Enter a task first.');
       return false;
@@ -2285,13 +2697,19 @@ if (typeof document !== 'undefined') {
     state = res.state;
     saveState();
     renderAll();
-    showToast(res.fallbackToBacklog ? 'Top 3 is full — added to Backlog!' : `Added to ${res.task.bucket === 'top3' ? 'Top 3' : 'Backlog'}.`);
+    if (res.task.alarmTime) requestReminderPermissionIfNeeded(res.task.alarmTime);
+    showToast(res.fallbackToBacklog
+      ? 'Top 3 is full — added to Backlog!'
+      : `Added to ${res.task.bucket === 'top3' ? 'Top 3' : 'Backlog'}${res.task.alarmTime ? ` (⏰ ${formatTime24To12(res.task.alarmTime)})` : ''}.`);
     return true;
   }
 
   taskFormEl.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (handleAddTask(taskInputEl.value, taskBucketEl.value, taskDurationEl.value)) taskInputEl.value = '';
+    if (handleAddTask(taskInputEl.value, taskBucketEl.value, taskDurationEl.value, taskAlarmInputEl.value)) {
+      taskInputEl.value = '';
+      taskAlarmInputEl.value = '';
+    }
   });
 
   function syncQuickAddFields() {
@@ -3613,6 +4031,130 @@ if (typeof document !== 'undefined') {
   startSpiritualWorkReminderLoop();
   checkDueDiaryReminders();
   diaryReminderInterval = setInterval(checkDueDiaryReminders, 30000);
+  checkDueActivityAlarms();
+  activityAlarmLoopInterval = setInterval(checkDueActivityAlarms, 15000);
+
+  // Activity Alarm, Quick-Tick & Timer Event Handlers
+  function toggleActivityAlarmsEnabled() {
+    const nextEnabled = state.activityAlarmsEnabled === false;
+    state = { ...state, activityAlarmsEnabled: nextEnabled };
+    saveState();
+    renderHomeActivityAlarmCard();
+    if (nextEnabled) {
+      requestReminderPermissionIfNeeded('alarm');
+      playAlarmRingTone();
+    }
+    showToast(nextEnabled ? 'Activity alarms enabled for all scheduled routines.' : 'Activity alarms paused.');
+  }
+
+  function triggerTestActivityAlarm() {
+    const merged = getMergedSchedule(getModeContent().scheduleSlots, state.customSchedule);
+    const nextSlot = getNextUpcomingActivity(state, merged, new Date()) || merged[0];
+    if (!nextSlot) {
+      showToast('No schedule slots found to test.');
+      return;
+    }
+    openActivityAlarmModal({
+      key: `sch:${nextSlot.id}`,
+      kind: 'schedule',
+      id: nextSlot.id,
+      title: nextSlot.title,
+      timeLabel: nextSlot.time,
+      detail: nextSlot.detail || nextSlot.tag
+    });
+  }
+
+  homeAlarmToggleBtn.addEventListener('click', toggleActivityAlarmsEnabled);
+  scheduleAlarmToggleBtn.addEventListener('click', toggleActivityAlarmsEnabled);
+  homeTestAlarmBtn.addEventListener('click', triggerTestActivityAlarm);
+  scheduleTestAlarmBtn.addEventListener('click', triggerTestActivityAlarm);
+
+  homeQuickDoneBtn.addEventListener('click', () => {
+    const merged = getMergedSchedule(getModeContent().scheduleSlots, state.customSchedule);
+    const nextSlot = getNextUpcomingActivity(state, merged, new Date());
+    if (!nextSlot) return;
+    const nowTime = getCurrentTime12Label();
+    const res = confirmActivityAlarmDone(state, {
+      key: `sch:${nextSlot.id}`,
+      kind: 'schedule',
+      id: nextSlot.id,
+      date: getLocalDateString(),
+      timeLabel: nowTime
+    });
+    state = res.state;
+    saveState();
+    renderAll();
+    playCompletionChime();
+    showToast(`✓ "${nextSlot.title}" ticked at ${nowTime}${res.xpEarned ? ` (+${res.xpEarned} XP)` : ''}`);
+  });
+
+  homeQuickTimerBtn.addEventListener('click', () => {
+    const merged = getMergedSchedule(getModeContent().scheduleSlots, state.customSchedule);
+    const nextSlot = getNextUpcomingActivity(state, merged, new Date());
+    if (nextSlot) startActivityTimer(nextSlot);
+  });
+
+  activityTimerPauseBtn.addEventListener('click', () => {
+    if (!activeActivityTimer) return;
+    activeActivityTimer.paused = !activeActivityTimer.paused;
+    renderActivityTimerBanner();
+  });
+
+  activityTimerDoneBtn.addEventListener('click', () => {
+    if (!activeActivityTimer) return;
+    const finished = activeActivityTimer;
+    stopActivityTimer();
+    openActivityAlarmModal({
+      key: `sch:${finished.id}`,
+      kind: 'schedule',
+      id: finished.id,
+      title: finished.title,
+      timeLabel: finished.timeLabel,
+      detail: 'Confirm to mark this activity ✓ Done now.'
+    }, { autoRing: false });
+  });
+
+  activityTimerStopBtn.addEventListener('click', () => {
+    stopActivityTimer();
+    showToast('Activity timer cancelled.');
+  });
+
+  alarmConfirmDoneBtn.addEventListener('click', () => {
+    if (!activeAlarmItem) return;
+    const item = activeAlarmItem;
+    const nowTime = getCurrentTime12Label();
+    const res = confirmActivityAlarmDone(state, {
+      key: item.key,
+      kind: item.kind,
+      id: item.id,
+      date: getLocalDateString(),
+      timeLabel: nowTime
+    });
+    state = res.state;
+    saveState();
+    closeActivityAlarmModal();
+    renderAll();
+    playCompletionChime();
+    showToast(`✓ Marked "${item.title}" done at ${nowTime}${res.xpEarned ? ` (+${res.xpEarned} XP)` : ''}`);
+  });
+
+  alarmSnoozeBtn.addEventListener('click', () => {
+    if (!activeAlarmItem) return;
+    const item = activeAlarmItem;
+    state = snoozeActivityAlarm(state, item, 10, new Date());
+    saveState();
+    closeActivityAlarmModal();
+    showToast(`⏰ Snoozed "${item.title}" for 10 minutes.`);
+  });
+
+  alarmDismissBtn.addEventListener('click', () => {
+    if (!activeAlarmItem) return;
+    const item = activeAlarmItem;
+    state = markActivityAlarmHandled(state, item.key, getLocalDateString());
+    saveState();
+    closeActivityAlarmModal();
+    showToast('Left unticked — you can check it ✓ whenever you finish.');
+  });
 
   if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     window.addEventListener('load', () => {
@@ -3668,6 +4210,13 @@ if (typeof module !== 'undefined' && module.exports) {
     addScheduleSlot,
     deleteScheduleSlot,
     getMergedSchedule,
+    parseActivityMinutesFromTag,
+    formatTime24To12,
+    getDueActivityAlarms,
+    markActivityAlarmHandled,
+    snoozeActivityAlarm,
+    confirmActivityAlarmDone,
+    getNextUpcomingActivity,
     addCommitment,
     logCommitmentVisit,
     logCommitmentMissed,

@@ -194,6 +194,23 @@
             <div id="water-glasses-row" class="water-glasses-row" role="group" aria-label="Daily water glass tracker"></div>
           </article>
 
+          <!-- Next Activity Quick-Tick & Auto-Alarms Card -->
+          <article id="home-activity-alarm-card" class="soft-card alarm-banner-card">
+            <div class="row-between wrap-row">
+              <div>
+                <span class="pill-tag pill-sage" id="home-alarm-status-pill">🔔 Activity Alarms ON</span>
+                <h3 id="home-next-activity-title">Next Routine</h3>
+                <p id="home-next-activity-meta" class="card-sub">Alarms ring at each activity time and tick ✓ only when you tap Yes, Done.</p>
+              </div>
+              <div class="inline-actions wrap-row">
+                <button type="button" id="home-quick-done-btn" class="btn-dark btn-sm">✓ Done Now</button>
+                <button type="button" id="home-quick-timer-btn" class="btn-soft btn-sm">⏱ Timer</button>
+                <button type="button" id="home-alarm-toggle-btn" class="btn-soft btn-sm">🔔 Alarms ON</button>
+                <button type="button" id="home-test-alarm-btn" class="text-link-btn">🔊 Test Ring</button>
+              </div>
+            </div>
+          </article>
+
           <!-- Horizontal Daily Pillars Carousel -->
           <div class="section-head-row wrap-row">
             <h2>Daily Pillars</h2>
@@ -368,9 +385,28 @@
 
           <div id="week-date-strip" class="week-date-strip" role="tablist" aria-label="Select day"></div>
 
-          <div class="schedule-add-bar">
+          <div class="schedule-add-bar wrap-row">
+            <div class="inline-actions wrap-row">
+              <button type="button" id="schedule-alarm-toggle-btn" class="btn-soft btn-sm">🔔 Activity Alarms: ON</button>
+              <button type="button" id="schedule-test-alarm-btn" class="text-link-btn">🔊 Test Alarm</button>
+            </div>
             <button type="button" id="schedule-add-toggle-btn" class="btn-soft btn-sm">+ Add Time Block</button>
           </div>
+
+          <article id="activity-timer-banner" class="soft-card activity-timer-banner hidden">
+            <div class="row-between wrap-row">
+              <div>
+                <span class="pill-tag pill-gold">⏱ Active Activity Timer</span>
+                <h3 id="activity-timer-title">Activity</h3>
+              </div>
+              <div class="inline-actions wrap-row">
+                <strong id="activity-timer-clock" class="water-count-label">20:00</strong>
+                <button type="button" id="activity-timer-pause-btn" class="btn-soft btn-sm">Pause</button>
+                <button type="button" id="activity-timer-done-btn" class="btn-dark btn-sm">✓ Mark Done</button>
+                <button type="button" id="activity-timer-stop-btn" class="text-link-btn">Cancel</button>
+              </div>
+            </div>
+          </article>
 
           <article id="schedule-form-card" class="soft-card schedule-form-card hidden">
             <form id="schedule-add-form" class="schedule-add-form">
@@ -604,6 +640,7 @@
                   <option value="45">45m</option>
                   <option value="60">60m</option>
                 </select>
+                <input type="time" id="task-alarm-input" aria-label="Optional alarm time" title="Optional clock alarm time" />
                 <select id="task-bucket" aria-label="Choose list">
                   <option value="top3">Top 3 (+25 XP)</option>
                   <option value="backlog">Backlog (+10 XP)</option>
@@ -1154,6 +1191,24 @@
           <button type="submit" class="btn-dark">Save PIN</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Interactive Activity Alarm & Human Confirmation Modal -->
+  <div id="activity-alarm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="alarm-modal-title">
+    <div class="modal-card alarm-modal-card">
+      <div class="row-between wrap-row">
+        <span class="pill-tag pill-gold alarm-ringing-badge">⏰ Activity Alarm Ringing</span>
+        <span id="alarm-modal-time" class="muted-xs">07:30 AM</span>
+      </div>
+      <h3 id="alarm-modal-title">Is this activity done?</h3>
+      <p id="alarm-modal-detail" class="card-sub"></p>
+      <p class="muted-xs">Only your confirmation marks ✓ Done and records the exact completion time.</p>
+      <div class="modal-actions wrap-row">
+        <button type="button" id="alarm-dismiss-btn" class="btn-soft btn-sm">Not Done Yet</button>
+        <button type="button" id="alarm-snooze-btn" class="btn-soft btn-sm">⏰ Snooze 10m</button>
+        <button type="button" id="alarm-confirm-done-btn" class="btn-dark btn-sm">✓ Yes, Done (+XP)</button>
+      </div>
     </div>
   </div>
 

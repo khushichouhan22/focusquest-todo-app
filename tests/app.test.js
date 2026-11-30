@@ -280,4 +280,64 @@ assert.strictEqual(womenMode.updated, true);
 assert.strictEqual(womenMode.state.profileMode, 'women');
 assert(womenMode.state.habits.some((h) => h.id === 'hab-pcod' && h.pillar === 'PCOD Workout'));
 
+// 14. Validate Activity Timers, Alarms & Human-Confirmed Auto-Tick
+assert.strictEqual(app.parseActivityMinutesFromTag('Study / Work · 1h 30m'), 90);
+assert.strictEqual(app.parseActivityMinutesFromTag('Wellness · 25 min'), 25);
+assert.strictEqual(app.formatTime24To12('13:30'), '1:30 PM');
+
+const alarmTaskRes = app.addTaskToState(s3, 'Pay college fee', 'top3', 'task-alarm-1', 15, '2026-11-30', '13:30');
+assert.strictEqual(alarmTaskRes.added, true);
+assert.strictEqual(alarmTaskRes.task.alarmTime, '13:30');
+s3 = alarmTaskRes.state;
+
+const at1331 = new Date('2026-11-30T13:31:00');
+const dueAt1331 = app.getDueActivityAlarms(s3, data.DEFAULT_SCHEDULE, at1331);
+assert(dueAt1331.some((a) => a.kind === 'schedule' && a.id === 'sch-6'), '1:30 PM schedule slot due at 1:31 PM');
+assert(dueAt1331.some((a) => a.kind === 'task' && a.id === 'task-alarm-1'), '13:30 task alarm due at 1:31 PM');
+
+// Before human confirmation, slot must NOT be ticked automatically
+const dateKey = app.getLocalDateString(at1331);
+assert(!(s3.scheduleCompletions[dateKey] || []).includes('sch-6'), 'Must wait for human confirmation');
+
+// Snooze 10 minutes suppresses now and re-queues for +10m
+const schAlarmItem = dueAt1331.find((a) => a.id === 'sch-6');
+s3 = app.snoozeActivityAlarm(s3, schAlarmItem, 10, at1331);
+assert.strictEqual(
+  app.getDueActivityAlarms(s3, data.DEFAULT_SCHEDULE, new Date('2026-11-30T13:35:00')).some((a) => a.id === 'sch-6'),
+  false
+);
+assert.strictEqual(
+  app.getDueActivityAlarms(s3, data.DEFAULT_SCHEDULE, new Date('2026-11-30T13:41:00')).some((a) => a.id === 'sch-6'),
+  true
+);
+
+// Only when human confirms "Yes, Done", it ticks schedule slot & stamps time
+const xpBeforeConfirm = s3.xp;
+const confRes = app.confirmActivityAlarmDone(s3, {
+  key: 'sch:sch-6',
+  kind: 'schedule',
+  id: 'sch-6',
+  date: dateKey,
+  timeLabel: '1:41 PM'
+});
+assert.strictEqual(confRes.ticked, true);
+assert.strictEqual(confRes.xpEarned, 10);
+s3 = confRes.state;
+assert.strictEqual(s3.xp, xpBeforeConfirm + 10);
+assert(s3.scheduleCompletions[dateKey].includes('sch-6'));
+assert.strictEqual(s3.scheduleCompletedTimes[dateKey]['sch-6'], '1:41 PM');
+
+// Human confirms task alarm done -> completes task at that time
+const taskConf = app.confirmActivityAlarmDone(s3, {
+  key: 'task:task-alarm-1',
+  kind: 'task',
+  id: 'task-alarm-1',
+  date: dateKey,
+  timeLabel: '1:42 PM'
+});
+assert.strictEqual(taskConf.ticked, true);
+s3 = taskConf.state;
+assert.strictEqual(s3.tasks.find((t) => t.id === 'task-alarm-1').completed, true);
+assert.strictEqual(s3.tasks.find((t) => t.id === 'task-alarm-1').completedTime, '1:42 PM');
+
 console.log('ALL TESTS PASSED');
