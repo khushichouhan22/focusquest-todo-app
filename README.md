@@ -7,7 +7,7 @@ A warm, minimalist **Daily Habits, Personal Wellness, My Diary & Focus** web app
 ## Features
 
 - **Warm Editorial UI + Night Mode:** Cream & sage daily planner layout with a Home dashboard, horizontal **Daily Pillars**, Mon–Sun **Schedule** timeline (with custom time-block creation), floating navigation, and a global `+` Quick Capture button.
-- **Daily Habits & Today's Top 3:** Track 10 built-in daily wellness habits alongside up to 3 must-do tasks (`+25 XP`), Backlog tasks (`+10 XP`), and subtasks.
+- **Daily Habits & Today's Top 3:** Track 6 calm core daily wellness habits alongside up to 3 must-do tasks (`+25 XP`), Backlog tasks (`+10 XP`), and subtasks.
 - **My Diary:** Private, date-organized digital diary for **Daily Thoughts**, **Quick Notes**, and **Important Tasks** (with inline editing, pinning, `→ Top 3` promotion, optional **`⏰` Reminders**, and live keyword/type search).
 - **PCOD / PCOS Low-Impact Workout:** 5 guided gentle exercises (*Butterfly Pose*, *Cat-Cow*, *Brisk Walk*, *Glute Bridges & Squats*, *Cobra + Anulom Vilom*) with a built-in step timer.
 - **Clear Skin, Long Hair & Hygiene Guides:** Natural home remedies (*Besan + Haldi + Curd*, *Aloe + Honey*, *Methi + Aloe*, *Warm Rosemary Oil*, *Rice Water Rinse*) plus oral, intimate/PCOD, hand/device, and linen hygiene checklists.

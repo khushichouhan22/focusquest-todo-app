@@ -496,15 +496,11 @@ const HYGIENE_TIPS = [
 
 const DEFAULT_HABITS = [
   { id: 'hab-spiritual', title: 'Morning & work-break prayer / remembering God', pillar: 'Spirituality', time: '6:45 AM', xp: 15 },
-  { id: 'hab-water', title: 'Warm methi/jeera water + 8 glasses hydration', pillar: 'Meals', time: '7:00 AM', xp: 15 },
   { id: 'hab-pcod', title: '20m PCOD low-impact workout & stretches', pillar: 'PCOD Workout', time: '7:30 AM', xp: 25 },
-  { id: 'hab-hygiene', title: 'Daily hygiene check (oral care, fresh clothes, post-workout rinse)', pillar: 'Hygiene', time: '8:05 AM', xp: 15 },
-  { id: 'hab-breakfast', title: 'High-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
-  { id: 'hab-skin', title: 'AM cleanse + SPF 30+ sunscreen', pillar: 'Clear Skin', time: '9:00 AM', xp: 15 },
+  { id: 'hab-hygiene', title: 'Morning hygiene, face cleanse & SPF 30+ sunscreen', pillar: 'Hygiene', time: '8:05 AM', xp: 15 },
+  { id: 'hab-nutrition', title: 'Warm methi/jeera water + high-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
   { id: 'hab-reading', title: '15m Reading (10m calm news + 10p self-analysis book)', pillar: 'Reading', time: '9:20 AM', xp: 20 },
-  { id: 'hab-introvert', title: '1 Introvert growth step (read aloud 2m or 1 kind check-in)', pillar: 'Introvert Care', time: '5:15 PM', xp: 20 },
-  { id: 'hab-outfit', title: 'Prep tomorrow’s outfit + 3-line self-reflection', pillar: 'Style', time: '8:45 PM', xp: 15 },
-  { id: 'hab-hair', title: '5m gentle scalp massage / loose night braid', pillar: 'Long Hair', time: '9:15 PM', xp: 15 }
+  { id: 'hab-introvert', title: '1 Introvert growth step (read aloud 2m or 1 kind check-in)', pillar: 'Introvert Care', time: '5:15 PM', xp: 20 }
 ];
 
 const DEFAULT_SCHEDULE = [

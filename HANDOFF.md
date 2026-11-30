@@ -15,7 +15,7 @@ FocusQuest is a zero-dependency static web app (plain HTML, CSS, JavaScript + PW
 1. **Home (`#view-home`):**
    - Customizable greeting (`userName`, defaults to `Khushi`), dark hero progress card, time-aware **What to Eat Next** banner, and **`🙏 Remember God`** quick pause button.
    - **8 Daily Pillars Carousel:** PCOD & PCOS, Clear Skin, Long Hair, Meals & Eat Next, Dressing Sense, Reading & Introvert, Spirituality, and Hygiene.
-   - **Daily Habits Checklist** (10 default habits with XP + daily tracking) and **Today's Tasks** summary.
+   - **Daily Habits Checklist** (6 core daily habits with XP + daily tracking) and **Today's Tasks** summary.
 2. **Schedule (`#view-schedule`):**
    - Horizontal Mon–Sun date strip with dark active pill, 10 expandable time-slotted daily routine cards (`6:45 AM` – `9:00 PM`), and a **+ Add Time Block** form to create/delete custom schedule blocks sorted chronologically.
 3. **Care & Guides (`#view-wellness`):**
@@ -47,7 +47,7 @@ FocusQuest is a zero-dependency static web app (plain HTML, CSS, JavaScript + PW
 - [data.js](file:///D:/Project/demo/data.js) — Static guides (`PCOD_WORKOUT_STEPS`, `SKIN_CARE_TIPS`, `HAIR_CARE_TIPS`, `MEAL_TIMELINE`, `DRESSING_GUIDE`, `READING_GUIDE`, `INTROVERT_STEPS`, `SPIRITUAL_REMINDERS`, `SPIRITUAL_PRACTICES`, `HYGIENE_TIPS`, `COMMUNICATION_SCENARIOS`, `COMMUNICATION_PROMPTS`, `DEFAULT_HABITS`, `DEFAULT_SCHEDULE`)
 - [app.js](file:///D:/Project/demo/app.js) — Pure state/gamification/diary/commitment helpers (`localStorage` key `focusquest_state_v1`) + DOM controller
 - [tests/app.test.js](file:///D:/Project/demo/tests/app.test.js) — Node `assert` unit test suite (11 test sections)
-- [sw.js](file:///D:/Project/demo/sw.js) — Offline PWA Service Worker (`CACHE_NAME = 'focusquest-v8'`)
+- [sw.js](file:///D:/Project/demo/sw.js) — Offline PWA Service Worker (`CACHE_NAME = 'focusquest-v9'`)
 - [manifest.webmanifest](file:///D:/Project/demo/manifest.webmanifest) & [icon.svg](file:///D:/Project/demo/icon.svg) — PWA manifest & vector icon
 - [README.md](file:///D:/Project/demo/README.md) — Updated project documentation covering all views and features
 

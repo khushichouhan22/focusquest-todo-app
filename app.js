@@ -12,15 +12,11 @@ const LEVEL_TITLES = ['Starter', 'Focused', 'Achiever', 'Builder', 'Master', 'Le
 
 const FALLBACK_DEFAULT_HABITS = [
   { id: 'hab-spiritual', title: 'Morning & work-break prayer / remembering God', pillar: 'Spirituality', time: '6:45 AM', xp: 15 },
-  { id: 'hab-water', title: 'Warm methi/jeera water + 8 glasses hydration', pillar: 'Meals', time: '7:00 AM', xp: 15 },
   { id: 'hab-pcod', title: '20m PCOD low-impact workout & stretches', pillar: 'PCOD Workout', time: '7:30 AM', xp: 25 },
-  { id: 'hab-hygiene', title: 'Daily hygiene check (oral care, fresh clothes, post-workout rinse)', pillar: 'Hygiene', time: '8:05 AM', xp: 15 },
-  { id: 'hab-breakfast', title: 'High-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
-  { id: 'hab-skin', title: 'AM cleanse + SPF 30+ sunscreen', pillar: 'Clear Skin', time: '9:00 AM', xp: 15 },
+  { id: 'hab-hygiene', title: 'Morning hygiene, face cleanse & SPF 30+ sunscreen', pillar: 'Hygiene', time: '8:05 AM', xp: 15 },
+  { id: 'hab-nutrition', title: 'Warm methi/jeera water + high-protein low-GI breakfast', pillar: 'Meals', time: '8:30 AM', xp: 20 },
   { id: 'hab-reading', title: '15m Reading (10m calm news + 10p self-analysis book)', pillar: 'Reading', time: '9:20 AM', xp: 20 },
-  { id: 'hab-introvert', title: '1 Introvert growth step (read aloud 2m or 1 kind check-in)', pillar: 'Introvert Care', time: '5:15 PM', xp: 20 },
-  { id: 'hab-outfit', title: 'Prep tomorrow’s outfit + 3-line self-reflection', pillar: 'Style', time: '8:45 PM', xp: 15 },
-  { id: 'hab-hair', title: '5m gentle scalp massage / loose night braid', pillar: 'Long Hair', time: '9:15 PM', xp: 15 }
+  { id: 'hab-introvert', title: '1 Introvert growth step (read aloud 2m or 1 kind check-in)', pillar: 'Introvert Care', time: '5:15 PM', xp: 20 }
 ];
 
 function getLocalDateString(date = new Date()) {
@@ -101,7 +97,8 @@ function createInitialState() {
     rolloverDismissedDate: null,
     migratedReadingV1: true,
     migratedSpiritV1: true,
-    migratedHygieneV1: true
+    migratedHygieneV1: true,
+    migratedCalmHabitsV2: true
   };
 }
 
@@ -1033,23 +1030,14 @@ if (typeof document !== 'undefined') {
       const parsed = JSON.parse(raw);
       const base = createInitialState();
       let habits = Array.isArray(parsed.habits) && parsed.habits.length > 0 ? parsed.habits : base.habits;
-      if (!parsed.migratedReadingV1) {
-        const extra = FALLBACK_DEFAULT_HABITS.filter((h) => h.id === 'hab-reading' || h.id === 'hab-introvert');
-        extra.forEach((h) => {
-          if (!habits.some((existing) => existing.id === h.id)) habits = [...habits, h];
+      if (!parsed.migratedCalmHabitsV2) {
+        const retiredIds = new Set(['hab-water', 'hab-breakfast', 'hab-skin', 'hab-outfit', 'hab-hair']);
+        const customOnly = habits.filter((h) => !retiredIds.has(h.id) && !FALLBACK_DEFAULT_HABITS.some((d) => d.id === h.id));
+        const keptDefaults = FALLBACK_DEFAULT_HABITS.map((def) => {
+          const existing = habits.find((h) => h.id === def.id);
+          return existing ? { ...def, ...existing, title: def.title } : { ...def };
         });
-      }
-      if (!parsed.migratedSpiritV1) {
-        const spiritHabit = FALLBACK_DEFAULT_HABITS.find((h) => h.id === 'hab-spiritual');
-        if (spiritHabit && !habits.some((existing) => existing.id === spiritHabit.id)) {
-          habits = [spiritHabit, ...habits];
-        }
-      }
-      if (!parsed.migratedHygieneV1) {
-        const hygieneHabit = FALLBACK_DEFAULT_HABITS.find((h) => h.id === 'hab-hygiene');
-        if (hygieneHabit && !habits.some((existing) => existing.id === hygieneHabit.id)) {
-          habits = [...habits, hygieneHabit];
-        }
+        habits = [...keptDefaults, ...customOnly];
       }
       return {
         ...base,
@@ -1066,7 +1054,8 @@ if (typeof document !== 'undefined') {
         dailyLog: parsed.dailyLog && typeof parsed.dailyLog === 'object' ? parsed.dailyLog : {},
         migratedReadingV1: true,
         migratedSpiritV1: true,
-        migratedHygieneV1: true
+        migratedHygieneV1: true,
+        migratedCalmHabitsV2: true
       };
     } catch {
       return createInitialState();
